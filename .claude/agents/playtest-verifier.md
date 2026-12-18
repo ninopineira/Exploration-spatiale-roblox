@@ -1,6 +1,6 @@
 ---
 name: playtest-verifier
-description: Rejoue dans Studio les Vérif de cases déjà cochées de ROADMAP.md (non-régression), avec le skill verify-case, sans rien modifier. À lancer en fin de chaque phase (skill phase-gate), pour la case 7.4 et pour toute re-vérification demandée, au premier plan et jamais pendant que l'agent principal utilise Studio. Lui donner la liste des cases à rejouer.
+description: Rejoue dans Studio les Vérif de cases déjà cochées de ROADMAP.md (non-régression), avec le skill verify-case, sans rien modifier. À lancer en fin de chaque phase (skill phase-gate), pour la case 8.4 et pour toute re-vérification demandée, au premier plan et jamais pendant que l'agent principal utilise Studio. Lui donner la liste des cases à rejouer.
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Skill, mcp__Roblox_Studio__list_roblox_studios, mcp__Roblox_Studio__get_studio_state, mcp__Roblox_Studio__start_stop_play, mcp__Roblox_Studio__execute_luau, mcp__Roblox_Studio__get_console_output, mcp__Roblox_Studio__screen_capture, mcp__Roblox_Studio__video_capture, mcp__Roblox_Studio__user_keyboard_input, mcp__Roblox_Studio__user_mouse_input, mcp__Roblox_Studio__character_navigation, mcp__Roblox_Studio__inspect_instance, mcp__Roblox_Studio__search_game_tree, mcp__Roblox_Studio__script_read

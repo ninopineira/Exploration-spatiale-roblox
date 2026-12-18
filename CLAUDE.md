@@ -23,7 +23,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Une Part ne dépasse pas 2 048 studs par axe.** Aucun astre, Soleil compris, ne dépasse 2 048 studs de diamètre : les tailles relatives sont compressées en conséquence.
 - **Chaque planète a deux représentations :**
   - une **sphère vue depuis l'espace**, dans `Workspace/Space` ;
-  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs et chacune de 1 000 × 1 000 studs au plus. Son contenu dépend du `surfaceType` de `Config/Planets` (zone au sol, astéroïde, station dans les nuages ou station en orbite), avec les mêmes règles de position et de taille.
+  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs et chacune de 1 000 × 1 000 studs au plus. Son contenu dépend du `surfaceType` de `Config/Planets` (zone au sol, astéroïde, station dans les nuages ou station en orbite), avec les mêmes règles de position et de taille. Comme les zones se voient entre elles, le client (`CameraController`) masque localement toutes les zones sauf la plus proche quand la caméra est au niveau des surfaces.
 - **Atterrissage et décollage** : le serveur reprend la network ownership du vaisseau, le déplace avec son pilote par `PivotTo` entre l'espace et la surface, puis la rend au joueur. Le client affiche un fondu.
 - **Verrouillage par stats, pas par des murs.** Chaque planète a un `requiredRange` dans `Config/Planets`. L'autonomie du vaisseau vaut capacité du réservoir / consommation par stud à vitesse de croisière, calculée dans le seul module `Shared/ShipStats`. Si l'autonomie est inférieure à `requiredRange`, la planète affiche « Hors de portée » et l'atterrissage est refusé.
   - `requiredRange` vaut l'aller-retour depuis la Terre : 2 × distance Terre → planète, arrondi à la centaine supérieure.
@@ -33,11 +33,12 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace.
 
 ### Réglages du place (posés en 0.4, revérifiés à chaque non-régression)
-- `Workspace.StreamingEnabled = false` : les planètes lointaines doivent rester visibles, et un déplacement vers une surface ne doit pas attendre le streaming. En contrepartie, on tient un budget de parts (voir 7.3).
+- `Workspace.StreamingEnabled = false` : les planètes lointaines doivent rester visibles, et un déplacement vers une surface ne doit pas attendre le streaming. En contrepartie, on tient un budget de parts (voir 8.3).
 - `Workspace.FallenPartsDestroyHeight` à la plus petite valeur acceptée. Avec la valeur par défaut (-500), le vaisseau serait détruit dès qu'il passe sous Y = -500.
 - `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
 - `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
-- Éclairage spatial : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Le client peut aligner la direction du soleil de `Lighting` sur le vecteur Soleil → vaisseau.
+- Éclairage spatial : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
+- Astres lointains : en qualité graphique Automatic, Roblox raccourcit la distance d'affichage et ne dessine plus les astres lointains. Des imposteurs côté client les gardent visibles (case 6.4).
 
 ### Planètes prévues
 Mercure, Vénus, Terre (avec la Lune et la station de départ), Mars, ceinture d'astéroïdes, Jupiter, Saturne, Uranus, Neptune. Les noms sont réels. Les descriptions en jeu restent courtes et factuellement correctes.
@@ -50,8 +51,15 @@ Vénus n'a pas de zone au sol mais une station flottante dans les nuages, les g�
 - **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais. Convention : `Hull` est l'intégrité courante et `HullMax` son maximum (la stat `Hull` de `ShipStats`) ; `Range` est l'autonomie, `OwnerUserId` le propriétaire (seul le propriétaire pilote : le serveur sait qui est assis par `ShipService`). Ces noms, et ceux des instances du vaisseau, sont lus dans `Config/Flight.names`, jamais codés en dur. Côté client, seul `ShipController` décide si le joueur pilote (`getPilotedShip()`, `onPilotedShipChanged(callback)`).
 - Le serveur calcule le carburant consommé à partir des positions qu'il observe. Il contrôle aussi la vitesse : au-delà de `MaxSpeed × BoostMultiplier × 1,2`, il reprend l'ownership et ramène la vitesse dans la limite.
 - **Non retenu** (anti-triche non critique) : ni compteur de violations ni expulsion après des excès de vitesse répétés ; pas de facturation du boost d'après la vitesse moyenne observée par positions, que le bruit de réplication fait surfacturer en vol normal (un client qui déplace son vaisseau par CFrame peut donc aller jusqu'à 2 × la limite au tarif de croisière).
+- **Soleil** : sans collision, mais entouré d'une zone de chaleur qui abîme la coque quand on s'en approche. Le serveur la détecte par la distance au Soleil, comme les impacts d'astéroïdes (case 4.2).
+- **Astéroïdes** : les dégâts d'un impact sont proportionnels à la vitesse d'impact, avec un plafond (case 4.2).
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
 - Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
+
+### Monétisation
+- **Pas d'achat aléatoire** : ni œuf, ni caisse, ni récompense tirée au sort contre des Robux.
+- **Tout ce qui est payant se gagne aussi en jouant** : chaque produit du catalogue (`Config/Monetization`) a un équivalent atteignable sans payer.
+- **Les achats ne sont accordés que par le serveur**, dans `ProcessReceipt` (MonetizationService), de façon idempotente (PurchaseId enregistré dans le profil). Aucun remote client n'accorde un achat. La possession des game passes est vérifiée côté serveur.
 
 ## 4. Architecture du code
 
@@ -69,6 +77,7 @@ ReplicatedStorage/
       Controls       -- touches de chaque action
       Flight         -- réglages communs du vol : forces, tolérance de vitesse, montée à bord, stationnement, pilotage, noms partagés (names)
       Theme          -- polices, couleurs, tailles, marges de l'UI
+      Monetization   -- developer products et game passes : ID, prix indicatif en Robux, effet (phase 7)
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
@@ -89,6 +98,7 @@ ServerScriptService/
     EconomyService   -- crédits et pièces
     FailureService   -- déclenchement des pannes et validation des réparations
     QuestService     -- quêtes actives, progression, récompenses
+    MonetizationService -- ProcessReceipt idempotent, game passes (phase 7)
     ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
   Dev/
     DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
@@ -181,7 +191,7 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 Agents (`.claude/agents/`), appelés selon le tag `exec:` des cases :
 - `luau-implementer` (sonnet) : implémente une case `exec: luau-implementer` et fait sa Vérif. Toujours au premier plan ; tu ne touches pas Studio pendant ce temps.
 - `luau-reviewer` (sonnet, lecture seule) : revue du code. Après toute case qui touche `Services/`, les Remotes ou le DataStore, et en fin de phase. Peut tourner en parallèle.
-- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, case 7.4, toute re-vérification. Jamais pendant que tu utilises Studio.
+- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, case 8.4, toute re-vérification. Jamais pendant que tu utilises Studio.
 - `game-data-author` (sonnet) : écrit et équilibre `Config/` (cases `exec: game-data-author` ou « données : game-data-author »). Pilote Studio : premier plan.
 - `roblox-docs` (haiku, lecture seule) : une question précise sur l'API Roblox. Peut tourner en parallèle.
 - `blender-modeler` (sonnet) : modèle low-poly exporté en FBX dans `assets/blender/`, puis ligne dans « Demandes à l'utilisateur ». Ne touche pas Studio : peut tourner en arrière-plan.
