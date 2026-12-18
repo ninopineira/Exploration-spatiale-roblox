@@ -130,6 +130,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 - 2026-12-18 — 0.2 — Module `Net` : liste centrale de 13 remotes (7 RemoteEvent, 6 RemoteFunction) créés par `Net.Init()` au démarrage du serveur dans `ReplicatedStorage/Remotes`, accès par `Net.get(nom)` — ReplicatedStorage/Shared/Net (nouveau), ServerScriptService/Main
 - 2026-12-18 — 0.3 — Configs de départ écrites par game-data-author : 11 corps célestes (diamètre ≤ 2 000, bord ≤ 14 600 studs, Y = 0), vaisseau `starter` (autonomie de base 6 000 studs), 4 améliorations × 5 niveaux, 4 pannes, touches ZQSD/WASD, thème UI, quêtes vides ; requiredRange = aller-retour depuis la Terre, Neptune seulement au réservoir niveau 5 — ReplicatedStorage/Shared/Config/{Planets, Ships, Upgrades, Failures, Controls, Theme, Quests}
 - 2026-12-18 — 0.4 — Baseplate et SpawnLocation supprimées ; StreamingEnabled false, FallenPartsDestroyHeight -50 000 (minimum), Gravity 196,2, EnableMouseLockOption false, Atmosphere supprimée, FogEnd 1e6, Sky.CelestialBodiesShown false ; `DevCommands` (Studio uniquement) crée `ServerStorage/DevBridge` avec la commande `ping` ; test : le cache `require` d'`execute_luau` n'est pas partagé (noté dans CLAUDE.md §5) ; `Net` : `Definitions` gelée et warning si un remote existant a la mauvaise classe (revue 0.2) — Workspace, Lighting, StarterPlayer, ServerScriptService/{Main, Dev/DevCommands (nouveau)}, ReplicatedStorage/Shared/Net, CLAUDE.md
+- 2026-12-18 — Phase 0 (revue) — Revue de phase sans bloquant ; corrigé : Lighting.SunRays et Lighting.DepthOfField désactivés (`Enabled = false`, à régler en 2.1), `Net` gelé (`table.freeze`) ; laissés pour plus tard (mineurs) : `pcall` autour des `Init()` dans les deux `Main`, timeout sur `Net.get`, `pcall` autour des commandes de DevCommands ; non-régression 0.1–0.4 : 4 PASS / 0 FAIL — Lighting, ReplicatedStorage/Shared/Net
 
 ## Blocages
 <!-- Case — problème — tentatives faites -->
@@ -137,7 +138,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 ## Demandes à l'utilisateur
 <!-- Ce qui nécessite une action manuelle : modèles Blender, accès API, publication… L'utilisateur coche quand c'est fait. -->
 - [ ] Publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security). Nécessaire pour 3.2.
-- [ ] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite.
+- [ ] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite. _(Constaté le 2026-12-18 : `save_place` fonctionne déjà, tu peux cocher.)_
 - [ ] Redémarrer Claude Code dans `C:\Projets\Jeu_roblox` pour charger `.claude/settings.json`, les 6 agents et les 3 skills.
 
 ## Questions ouvertes
