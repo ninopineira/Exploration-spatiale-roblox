@@ -47,7 +47,7 @@ Vénus n'a pas de zone au sol mais une station flottante dans les nuages, les g�
 - Le vaisseau est un Model avec une `PrimaryPart`, une seule assembly et un siège pilote. Il est piloté par `LinearVelocity` et `AlignOrientation`, jamais par des BodyMovers obsolètes.
 - Le pilote reçoit la network ownership de son vaisseau. Le client, propriétaire de la physique, règle localement `LinearVelocity` et `AlignOrientation` à partir de ses entrées.
 - **Pas de Server Authority** (`Workspace.AuthorityMode`), malgré les best practices Roblox : il impose `StreamingEnabled`, contraire à nos réglages, et l'anti-triche n'est pas critique pour ce jeu. On garde la network ownership du pilote et le contrôle de vitesse côté serveur ci-dessous.
-- **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais. Convention : `Hull` est l'intégrité courante et `HullMax` son maximum (la stat `Hull` de `ShipStats`) ; `Range` est l'autonomie, `OwnerUserId` le propriétaire, `PilotUserId` le pilote assis.
+- **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais. Convention : `Hull` est l'intégrité courante et `HullMax` son maximum (la stat `Hull` de `ShipStats`) ; `Range` est l'autonomie, `OwnerUserId` le propriétaire (seul le propriétaire pilote : le serveur sait qui est assis par `ShipService`). Ces noms, et ceux des instances du vaisseau, sont lus dans `Config/Flight.names`, jamais codés en dur. Côté client, seul `ShipController` décide si le joueur pilote (`getPilotedShip()`, `onPilotedShipChanged(callback)`).
 - Le serveur calcule le carburant consommé à partir des positions qu'il observe. Il contrôle aussi la vitesse : au-delà de `MaxSpeed × BoostMultiplier × 1,2`, il reprend l'ownership et ramène la vitesse dans la limite.
 - **Non retenu** (anti-triche non critique) : ni compteur de violations ni expulsion après des excès de vitesse répétés ; pas de facturation du boost d'après la vitesse moyenne observée par positions, que le bruit de réplication fait surfacturer en vol normal (un client qui déplace son vaisseau par CFrame peut donc aller jusqu'à 2 × la limite au tarif de croisière).
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
@@ -67,7 +67,7 @@ ReplicatedStorage/
       Quests         -- définitions des quêtes (données uniquement)
       Failures       -- types de pannes, probabilités, effets, réparation
       Controls       -- touches de chaque action
-      Flight         -- réglages communs du vol : forces, tolérance de vitesse, montée à bord, stationnement, pilotage
+      Flight         -- réglages communs du vol : forces, tolérance de vitesse, montée à bord, stationnement, pilotage, noms partagés (names)
       Theme          -- polices, couleurs, tailles, marges de l'UI
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
