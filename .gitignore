@@ -1,0 +1,11 @@
+# Sauvegardes locales du place (la source de vérité est le place sauvegardé par Studio)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Sauvegardes automatiques de Blender
+*.blend1
+
+# Réglages Claude Code personnels
+.claude/settings.local.json

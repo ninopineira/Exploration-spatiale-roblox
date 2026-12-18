@@ -1,0 +1,144 @@
+# ROADMAP.md — Jeu d'exploration spatiale
+
+Règles : une case à la fois, dans l'ordre. Une case n'est cochée qu'après avoir réussi sa **Vérif** pendant un playtest dans Studio, sans aucune erreur dans la console. Voir CLAUDE.md, section 6 (méthode, clôture de case, fin de phase).
+
+Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal) ou le sous-agent nommé. La vérification reste toujours sous la responsabilité de l'agent principal.
+
+---
+
+## Phase 0 — Mise en place
+
+- [ ] **0.1 Arborescence** `exec: principal` : créer les dossiers et modules vides décrits dans CLAUDE.md (section 4), avec `Main.server` et `Main.client` qui chargent tous les modules.
+  - Vérif : un playtest affiche dans la console un message d'initialisation par service et par contrôleur, sans erreur.
+- [ ] **0.2 Remotes** `exec: principal` : un module crée tous les RemoteEvents/RemoteFunctions nécessaires depuis une liste centrale.
+  - Vérif : `execute_luau` (Server) liste les remotes présents dans `ReplicatedStorage/Remotes`.
+- [ ] **0.3 Configs** `exec: game-data-author` : remplir `Planets`, `Ships`, `Upgrades`, `Failures`, `Controls`, `Theme` et `Quests` avec des données de départ (les quêtes peuvent rester vides). Planètes : diamètre ≤ 2 048 studs, distance à l'origine ≤ 15 000 studs, un `requiredRange` cohérent avec les niveaux du réservoir.
+  - Vérif : `execute_luau` charge chaque module de config et affiche le nombre d'entrées, et un contrôle automatique confirme les limites de taille et de distance des planètes.
+- [ ] **0.4 Réglages du place et outils de dev** `exec: principal` : supprimer la Baseplate et le SpawnLocation du modèle de départ (ils seraient au milieu du Soleil) ; appliquer les réglages de CLAUDE.md (section 3, « Réglages du place ») ; créer `Dev/DevCommands` et la BindableFunction `ServerStorage/DevBridge` ; tester si `execute_luau` (Server) partage le cache `require` des scripts du jeu et noter le résultat dans CLAUDE.md, section 5.
+  - Vérif : `execute_luau` (Server) affiche les valeurs des réglages, et `DevBridge:Invoke("ping")` renvoie `"pong"`.
+
+## Phase 1 — Vol du vaisseau
+
+- [ ] **1.1 Vaisseau de base** `exec: luau-implementer` : un modèle de vaisseau low-poly provisoire (Parts ou mesh généré) dans `ServerStorage/Assets/Ship`, avec une seule assembly, une PrimaryPart et un siège pilote. En parallèle, `blender-modeler` peut préparer la version finale.
+  - Vérif : `screen_capture` du vaisseau dans la scène.
+- [ ] **1.2 Apparition** `exec: principal` : ShipService fait apparaître un vaisseau par joueur sur une plateforme d'apparition provisoire `Workspace/Surfaces/Earth/SpawnPad` (la vraie station arrive en 2.4), et donne au joueur la network ownership quand il monte à bord.
+  - Vérif : en playtest, le vaisseau apparaît et `execute_luau` confirme le propriétaire réseau quand le joueur est assis.
+- [ ] **1.3 Monter / descendre** `exec: principal` : touche F près du vaisseau. Espace n'éjecte pas le pilote.
+  - Vérif : une entrée clavier simulée fait monter puis descendre le joueur ; un appui sur Espace en vol le laisse assis.
+- [ ] **1.4 Pilotage** `exec: principal` : poussée avant/arrière, roulis, orientation à la souris, avec une inertie légère et une vitesse max lue dans les Attributes publiés par le serveur. Le serveur ramène tout vaisseau trop rapide dans la limite.
+  - Vérif : des entrées simulées font avancer et tourner le vaisseau, et la position change de façon cohérente (positions avant/après affichées) ; une vitesse forcée au-delà de la limite est corrigée par le serveur.
+- [ ] **1.5 Boost** `exec: principal` : Shift augmente la vitesse et consomme du carburant (consommation calculée par le serveur).
+  - Vérif : la vitesse mesurée avec boost dépasse la vitesse sans boost, et le carburant baisse plus vite.
+- [ ] **1.6 Caméra** `exec: luau-implementer` : une caméra de vol qui suit le vaisseau avec un léger retard et revient en caméra normale à pied.
+  - Vérif : `screen_capture` en vol et à pied.
+- [ ] **1.7 HUD de vol** `exec: luau-implementer` : vitesse, carburant, état de la coque, construits par UIController avec `Config/Theme`.
+  - Vérif : `screen_capture` montrant le HUD avec des valeurs qui changent pendant le vol.
+
+## Phase 2 — Univers
+
+- [ ] **2.1 Ambiance spatiale** `exec: luau-implementer` : skybox étoilée, éclairage sombre, le Soleil au centre (réglages d'éclairage de CLAUDE.md, section 3).
+  - Vérif : `screen_capture` depuis l'espace, avec un seul soleil visible.
+- [ ] **2.2 Système solaire** `exec: luau-implementer` : les planètes de la config sont construites en datamodel Edit autour du Soleil, à des distances compressées, toutes dans un rayon d'environ 15 000 studs ; Saturne a ses anneaux.
+  - Vérif : `execute_luau` liste chaque planète avec sa position, son diamètre et sa distance à l'origine (aucune au-delà des limites) ; `screen_capture` d'au moins 3 planètes, dont une prise depuis plus de 5 000 studs pour montrer qu'elle reste visible de loin.
+- [ ] **2.3 Ceinture d'astéroïdes** `exec: principal` : 300 astéroïdes au plus entre Mars et Jupiter. Le serveur détecte les impacts (requête spatiale autour du vaisseau à intervalle court, avec un cooldown) et abîme la coque.
+  - Vérif : une collision simulée fait baisser l'état de la coque, une seule fois par cooldown.
+- [ ] **2.4 Surfaces** `exec: luau-implementer` : une petite zone de surface pour la Terre (la station de départ remplace le SpawnPad) et pour Mars, placées selon CLAUDE.md (Y = 20 000).
+  - Vérif : `screen_capture` de chaque surface, et le vaisseau apparaît désormais à la station terrestre.
+- [ ] **2.5 Atterrissage / décollage** `exec: principal` : près d'une planète, la touche E (« Atterrir ») déplace le joueur et son vaisseau vers la surface avec un fondu ; le décollage ramène en orbite. F est refusé dans l'espace.
+  - Vérif : un cycle atterrissage puis décollage simulé, positions avant/après affichées, ownership rendue au joueur, sans erreur ; un appui sur F dans l'espace ne fait pas descendre le joueur.
+- [ ] **2.6 Navigation** `exec: luau-implementer` : un marqueur à l'écran vers la destination active, avec la distance affichée. Tant que les quêtes n'existent pas, la destination se règle avec `DevBridge:Invoke("setDestination", ...)`.
+  - Vérif : `screen_capture` avec le marqueur et la distance qui diminue en approchant.
+- [ ] **2.7 Verrouillage par stats** `exec: principal` : une planète dont le `requiredRange` dépasse l'autonomie du vaisseau affiche « Hors de portée » et refuse l'atterrissage.
+  - Vérif : un test avec des stats de base sur une planète lointaine est refusé, puis accepté avec des stats boostées via DevBridge.
+- [ ] **2.8 Surfaces restantes** `exec: luau-implementer` : une zone de surface pour chaque autre planète ou lune atterrissable (pour les géantes gazeuses, une station en orbite).
+  - Vérif : un atterrissage réussi sur chacune, listé dans la console.
+
+## Phase 3 — Économie, améliorations et sauvegarde
+
+- [ ] **3.1 Profil joueur** `exec: principal` : DataService crée un profil versionné (crédits, pièces, niveaux d'amélioration, quêtes, planètes visitées).
+  - Vérif : `execute_luau` affiche le profil d'un joueur en playtest.
+- [ ] **3.2 Sauvegarde** `exec: principal` : DataStore avec `pcall`, sauvegarde à la sortie, sauvegarde périodique et `BindToClose`.
+  - Vérif : modifier les crédits, arrêter le playtest, relancer : les crédits sont conservés. (Nécessite la publication et l'accès API activés par l'utilisateur ; sinon, le noter dans « Demandes à l'utilisateur » et passer à la suite.)
+- [ ] **3.3 Crédits** `exec: principal` : EconomyService ajoute et retire des crédits, toujours côté serveur.
+  - Vérif : une tentative de dépense supérieure au solde est refusée.
+- [ ] **3.4 Améliorations** `exec: principal` (données : `game-data-author`) : vitesse max, réservoir de carburant, coque et fiabilité, avec 5 niveaux chacune ; les coûts et effets sont lus dans la config.
+  - Vérif : acheter un niveau de vitesse augmente la vitesse max mesurée en vol.
+- [ ] **3.5 Boutique** `exec: luau-implementer` : une UI de boutique à la station, qui affiche le niveau actuel, le coût et l'effet du niveau suivant.
+  - Vérif : `screen_capture` de la boutique et un achat simulé qui met l'UI à jour.
+- [ ] **3.6 Carburant** `exec: principal` : la consommation dépend de la distance et du boost ; on fait le plein payant aux stations ; à 0, le vaisseau dérive et le joueur peut demander un remorquage payant vers la station la plus proche.
+  - Vérif : carburant à 0 → vaisseau immobile → remorquage → retour à une station, crédits débités.
+
+## Phase 4 — Pannes et réparations
+
+- [ ] **4.1 Moteur de pannes** `exec: principal` (données : `game-data-author`) : FailureService tire des pannes pendant le vol, selon les probabilités de la config, réduites par l'amélioration de fiabilité.
+  - Vérif : `DevBridge:Invoke("forceFailure", ...)` force chaque type de panne et affiche son effet.
+- [ ] **4.2 Effets** `exec: principal` : moteur (vitesse max réduite), coque (perte d'intégrité progressive), navigation (marqueur brouillé), fuite de carburant (consommation accrue).
+  - Vérif : chaque effet est mesuré en vol après une panne forcée.
+- [ ] **4.3 Alertes** `exec: luau-implementer` : une notification et une alarme visuelle sur le HUD quand une panne survient.
+  - Vérif : `screen_capture` d'une alerte.
+- [ ] **4.4 Mini-jeux de réparation** `exec: principal` : au moins 2 mini-jeux simples (ex. reconnecter des câbles, appuyer au bon moment). Le serveur génère le défi (séquence ou graine, durée minimale), le client renvoie ses réponses, et le serveur vérifie les réponses et le délai.
+  - Vérif : réussir le mini-jeu (entrées simulées) supprime la panne ; un faux remote de réussite envoyé depuis `execute_luau` (Client) sans avoir joué est refusé, et la panne reste active.
+- [ ] **4.5 Pièces détachées** `exec: principal` : certaines réparations consomment des pièces, achetables ou gagnées en quête.
+  - Vérif : sans pièce, la réparation est impossible ; avec une pièce, elle est consommée.
+- [ ] **4.6 Coque à 0** `exec: principal` : le vaisseau est détruit, le joueur réapparaît à la dernière station et paie des frais de réparation.
+  - Vérif : coque forcée à 0 → réapparition → crédits débités, sans erreur.
+
+## Phase 5 — Quêtes
+
+- [ ] **5.1 Moteur de quêtes** `exec: principal` : QuestService gère des quêtes définies en données (types : livrer, visiter, collecter, réparer), suit leur progression et donne les récompenses.
+  - Vérif : `execute_luau` démarre, fait progresser et termine une quête de test.
+- [ ] **5.2 PNJ donneurs de quêtes** `exec: luau-implementer` : un PNJ par station, avec une interaction par la touche E et une boîte de dialogue.
+  - Vérif : une interaction simulée affiche la quête proposée (`screen_capture`).
+- [ ] **5.3 Journal de quêtes** `exec: luau-implementer` : une UI des quêtes actives et terminées, avec la quête suivie qui remplace la destination réglée par DevBridge.
+  - Vérif : `screen_capture` du journal ; suivre une quête change la destination du marqueur.
+- [ ] **5.4 Quêtes du système intérieur** `exec: game-data-author` : au moins 6 quêtes entre la Terre, la Lune, Mars, Vénus et Mercure.
+  - Vérif : chaque quête est terminée en playtest (trajets accélérés autorisés via `DevBridge:Invoke("teleportShip", ...)`).
+- [ ] **5.5 Quêtes du système extérieur** `exec: game-data-author` : au moins 6 quêtes vers la ceinture, Jupiter, Saturne, Uranus et Neptune, nécessitant des améliorations.
+  - Vérif : idem 5.4, et chaque quête est refusée tant que les stats sont insuffisantes.
+- [ ] **5.6 Fil rouge** `exec: game-data-author` : une suite de quêtes principales qui guide le joueur de la Terre jusqu'à Neptune.
+  - Vérif : enchaînement complet simulé, sans erreur.
+
+## Phase 6 — Interface et finitions
+
+- [ ] **6.1 Carte du système** `exec: luau-implementer` : touche M, planètes visitées et verrouillées, position du joueur.
+  - Vérif : `screen_capture`.
+- [ ] **6.2 Tutoriel** `exec: luau-implementer` : premières minutes guidées (monter dans le vaisseau, voler, atterrir sur la Lune, première amélioration).
+  - Vérif : un nouveau profil déclenche le tutoriel, un profil existant non.
+- [ ] **6.3 Sons** `exec: luau-implementer` : moteur, boost, alarme de panne, atterrissage, interface. Sons trouvés avec `search_asset` (audio public ou publié par Roblox uniquement) ; s'il manque un son convenable, l'ajouter aux « Demandes à l'utilisateur ».
+  - Vérif : `execute_luau` liste les Sounds présents et confirme qu'ils sont déclenchés aux bons événements.
+- [ ] **6.4 Effets visuels** `exec: luau-implementer` : traînée de réacteur, particules de boost, étincelles en cas de panne, fondu d'atterrissage.
+  - Vérif : `screen_capture` de chaque effet.
+- [ ] **6.5 Cohérence de l'UI** `exec: luau-implementer` : mêmes polices, couleurs et marges partout, toutes lues dans `Config/Theme` ; lisible en 1366×768.
+  - Vérif : `screen_capture` de chaque écran d'UI, et `script_grep` ne trouve aucune couleur ou police codée en dur hors de `Config/Theme`.
+
+## Phase 7 — Stabilité
+
+- [ ] **7.1 Multijoueur** `exec: principal` : test avec 2 joueurs : chacun son vaisseau et ses données, pas d'interférence.
+  - Vérif : playtest serveur local avec 2 clients, sans erreur. Si le MCP ne sait pas lancer 2 clients, ajouter aux « Demandes à l'utilisateur » un test manuel précis (Test > Clients and Servers) et passer à la suite.
+- [ ] **7.2 Sécurité des remotes** `exec: principal` (revue : `luau-reviewer`) : chaque remote rejette les arguments invalides et le spam.
+  - Vérif : un script de test, lancé avec `execute_luau` (Client), envoie des valeurs invalides à chaque remote ; tout est refusé proprement.
+- [ ] **7.3 Performance** `exec: principal` : pas de boucle `while true` sans attente, connexions nettoyées, nombre de parts raisonnable (compte affiché).
+  - Vérif : un vol de 2 minutes en playtest, sans warning ni chute notable (observations notées).
+- [ ] **7.4 Non-régression complète** `exec: playtest-verifier` : rejouer les vérifications de toutes les phases.
+  - Vérif : un récapitulatif, case par case, de la vérification rejouée.
+
+---
+
+## Journal
+<!-- Une ligne par case validée : date — case — ce qui a été fait — fichiers touchés -->
+
+## Blocages
+<!-- Case — problème — tentatives faites -->
+
+## Demandes à l'utilisateur
+<!-- Ce qui nécessite une action manuelle : modèles Blender, accès API, publication… L'utilisateur coche quand c'est fait. -->
+- [ ] Publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security). Nécessaire pour 3.2.
+- [ ] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite.
+- [ ] Redémarrer Claude Code dans `C:\Projets\Jeu_roblox` pour charger `.claude/settings.json`, les 6 agents et les 3 skills.
+
+## Questions ouvertes
+<!-- Choix de game design à faire valider. Les choix ci-dessous sont déjà appliqués à titre provisoire et ne bloquent rien. -->
+- Planètes fixes, sans orbite animée.
+- Impossible de descendre du vaisseau dans l'espace (pas de sortie extravéhiculaire).
+- Verrouillage par autonomie uniquement (`requiredRange`), pas par vitesse max.
+- Le pilote ne peut pas être éjecté par la touche Espace.

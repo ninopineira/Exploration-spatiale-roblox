@@ -1,0 +1,181 @@
+# CLAUDE.md — Jeu Roblox d'exploration spatiale
+
+Ce fichier décrit le projet, son architecture et les règles de travail. Lis-le en entier au début de chaque session, puis ouvre `ROADMAP.md` pour savoir quoi faire ensuite.
+
+## 1. Le jeu en une phrase
+
+Le joueur pilote un vaisseau à travers une version réduite du vrai système solaire. Il accomplit des quêtes, gagne des crédits, améliore son vaisseau pour aller plus vite et plus loin, et doit régulièrement réparer des pannes.
+
+## 2. Boucle de jeu principale
+
+1. Le joueur prend une quête dans une station (ex. « livre ce module sur Mars »).
+2. Il décolle, navigue jusqu'à la destination et atterrit.
+3. Pendant le trajet, des pannes peuvent survenir : moteur, coque, carburant, navigation. Il faut les réparer.
+4. Il termine la quête et reçoit des crédits et parfois des pièces.
+5. Il dépense ses crédits en améliorations : vitesse, carburant, coque, fiabilité.
+6. Ces améliorations débloquent des destinations plus lointaines, donc de nouvelles quêtes.
+
+## 3. Décisions techniques (ne pas les remettre en cause sans demander)
+
+### Monde : un seul place, un système solaire à échelle réduite
+- **Tout le jeu tient dans un seul place**, sans TeleportService : un seul état serveur à valider, des transitions instantanées, et tout se teste dans un playtest Studio.
+- **Distances compressées.** Les planètes gardent leur ordre et des tailles relatives plausibles. Le système tient dans un rayon d'environ 15 000 studs autour de l'origine, à peu près dans le plan Y = 0.
+- **Une Part ne dépasse pas 2 048 studs par axe.** Aucun astre, Soleil compris, ne dépasse 2 048 studs de diamètre : les tailles relatives sont compressées en conséquence.
+- **Chaque planète a deux représentations :**
+  - une **sphère vue depuis l'espace**, dans `Workspace/Space` ;
+  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs et chacune de 1 000 × 1 000 studs au plus.
+- **Atterrissage et décollage** : le serveur reprend la network ownership du vaisseau, le déplace avec son pilote par `PivotTo` entre l'espace et la surface, puis la rend au joueur. Le client affiche un fondu.
+- **Verrouillage par stats, pas par des murs.** Chaque planète a un `requiredRange` dans `Config/Planets`. L'autonomie du vaisseau vaut capacité du réservoir / consommation par stud à vitesse de croisière, calculée dans le seul module `Shared/ShipStats`. Si l'autonomie est inférieure à `requiredRange`, la planète affiche « Hors de portée » et l'atterrissage est refusé.
+- **Planètes fixes** (pas d'orbite animée) dans cette version.
+- **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace.
+
+### Réglages du place (posés en 0.4, revérifiés à chaque non-régression)
+- `Workspace.StreamingEnabled = false` : les planètes lointaines doivent rester visibles, et un déplacement vers une surface ne doit pas attendre le streaming. En contrepartie, on tient un budget de parts (voir 7.3).
+- `Workspace.FallenPartsDestroyHeight` à la plus petite valeur acceptée. Avec la valeur par défaut (-500), le vaisseau serait détruit dès qu'il passe sous Y = -500.
+- `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
+- `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
+- Éclairage spatial : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Le client peut aligner la direction du soleil de `Lighting` sur le vecteur Soleil → vaisseau.
+
+### Planètes prévues
+Mercure, Vénus, Terre (avec la Lune et la station de départ), Mars, ceinture d'astéroïdes, Jupiter, Saturne, Uranus, Neptune. Les noms sont réels. Les descriptions en jeu restent courtes et factuellement correctes.
+
+### Vol du vaisseau
+- Le vaisseau est un Model avec une `PrimaryPart`, une seule assembly et un siège pilote. Il est piloté par `LinearVelocity` et `AlignOrientation`, jamais par des BodyMovers obsolètes.
+- Le pilote reçoit la network ownership de son vaisseau. Le client, propriétaire de la physique, règle localement `LinearVelocity` et `AlignOrientation` à partir de ses entrées.
+- **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais.
+- Le serveur calcule le carburant consommé à partir des positions qu'il observe. Il contrôle aussi la vitesse : au-delà de `MaxSpeed × BoostMultiplier × 1,2`, il reprend l'ownership et ramène la vitesse dans la limite.
+- La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
+- Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir.
+
+## 4. Architecture du code
+
+Tout le code est en Luau. Chaque système vit dans un ModuleScript, et les Scripts et LocalScripts ne font qu'initialiser les modules.
+
+```
+ReplicatedStorage/
+  Shared/
+    Config/
+      Planets        -- nom, position, rayon, requiredRange, description
+      Ships          -- stats de base du vaisseau
+      Upgrades       -- niveaux, coûts et effets de chaque amélioration
+      Quests         -- définitions des quêtes (données uniquement)
+      Failures       -- types de pannes, probabilités, effets, réparation
+      Controls       -- touches de chaque action
+      Theme          -- polices, couleurs, tailles, marges de l'UI
+    ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
+    Util/            -- Signal, Maid/Trove, formatage
+  Remotes/           -- RemoteEvents / RemoteFunctions, créés par un module dédié
+
+ServerStorage/
+  Assets/            -- modèles sources (vaisseau, station, astéroïde), imports Blender
+  DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
+
+ServerScriptService/
+  Main.server        -- initialise tous les services dans l'ordre
+  Services/
+    DataService      -- profils joueurs, DataStore, sauvegarde automatique
+    ShipService      -- apparition des vaisseaux, ownership, stats côté serveur, carburant
+    UpgradeService   -- achat et application des améliorations
+    EconomyService   -- crédits et pièces
+    FailureService   -- déclenchement des pannes et validation des réparations
+    QuestService     -- quêtes actives, progression, récompenses
+    ZoneService      -- atterrissage/décollage, verrouillage des destinations
+  Dev/
+    DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
+
+StarterPlayer/StarterPlayerScripts/
+  Main.client        -- initialise tous les contrôleurs
+  Controllers/
+    ShipController     -- entrées de vol, réglage local des contraintes
+    CameraController   -- caméra de vol / caméra à pied
+    UIController       -- construit et met à jour toutes les ScreenGui
+    RepairController   -- mini-jeux de réparation côté client
+    NavController      -- carte, cap vers la destination, distance
+
+StarterGui/          -- vide : UIController construit HUD, ShopUI, QuestUI, MapUI et RepairUI à partir de Config/Theme
+
+Workspace/
+  Space/             -- Soleil, planètes, ceinture d'astéroïdes
+  Surfaces/<NomPlanète>/
+  Ships/             -- vaisseaux des joueurs, créés au runtime
+```
+
+### Règles de code
+- **Données d'abord.** Les quêtes, améliorations, pannes, planètes et touches sont décrites dans `Config/`. Ajouter une quête ne doit demander aucune nouvelle logique.
+- **Le serveur fait autorité.** Tout ce qui touche aux crédits, aux stats, à la progression des quêtes et aux réparations est validé côté serveur. On ne fait jamais confiance à une valeur envoyée par le client.
+- **Remotes** : un seul module crée les remotes, et chaque remote reçu est validé (types, distances, cooldown).
+- **DataStore** : tous les appels sont enveloppés dans `pcall`, avec un schéma versionné (`version` dans le profil), une sauvegarde à la déconnexion, une sauvegarde périodique et `BindToClose`.
+- **Monde statique construit en datamodel Edit** (planètes, surfaces, gabarit du vaisseau) et sauvegardé dans le place. Seul ce qui est dynamique (vaisseaux des joueurs, effets) est créé au runtime.
+- **DevCommands** expose les commandes de test (`ping`, `setFuel`, `setHull`, `addCredits`, `setUpgradeLevel`, `forceFailure`, `setDestination`, `teleportShip`, `advanceQuest`…) via `ServerStorage/DevBridge:Invoke(commande, nomJoueur, ...)`. Les vérifications passent par ce pont plutôt que par un `require` direct, qui peut renvoyer une autre copie du module que celle du jeu. Rien de tout cela n'existe hors de Studio.
+- **Logs** : chaque `print`/`warn` est préfixé par `[NomDuModule]`, pour distinguer nos messages de ceux de Studio et des plugins.
+- **Pas de modèles gratuits contenant des scripts.** Un asset inséré depuis la Toolbox ou le Creator Store est nettoyé de tout Script ou LocalScript avant usage.
+- Noms en anglais dans le code, textes affichés au joueur en français.
+- Pas de `wait()`, `spawn()` ou `delay()` : on utilise `task.wait`, `task.spawn` et `task.delay`.
+
+## 5. Outils disponibles
+
+### MCP Roblox Studio
+- Appelle d'abord `list_roblox_studios` pour obtenir le `studio_id`, et rappelle-le si le place a été fermé ou rouvert (l'identifiant peut changer).
+- Avant d'éditer ou de lancer un playtest, vérifie le mode avec `get_studio_state`. **Les scripts et le monde s'éditent playtest arrêté.**
+- `execute_luau` demande un `datamodel_type` : `Edit` modifie le place (et c'est conservé), `Server` et `Client` agissent sur le playtest en cours (et c'est perdu à l'arrêt).
+- Scripts : `script_read`, `multi_edit`, `script_search`, `script_grep`. Exploration : `search_game_tree`, `inspect_instance`.
+- Playtest : `start_stop_play`, `get_console_output`, `screen_capture` (position de caméra réglable), `user_keyboard_input`, `user_mouse_input`, `character_navigation`.
+- Doc officielle Roblox : `http_get`. Utilise-le, ou l'agent `roblox-docs`, avant d'employer une API dont tu n'es pas sûr.
+- Assets : `generate_mesh`, `generate_procedural_model`, `generate_material`, `search_asset`, `insert_asset`.
+- `save_place` enregistre une nouvelle version avec une note. Ne publie jamais.
+- N'utilise pas `close_place`, `open_place` ni `upload_image`.
+- Si `screen_capture` renvoie une image uniforme (noire ou magenta), note-le dans « Blocages » et apporte une autre preuve (valeurs lues par `execute_luau`, `inspect_instance`).
+- Résultat du test de 0.4 sur le contexte d'`execute_luau` : _(à compléter en 0.4)_
+
+### Règle Studio partagé
+**Un seul agent à la fois pilote Studio** (édition, `execute_luau` en Edit, playtest). Deux playtests ou deux éditions en parallèle se marchent dessus. Les agents en lecture seule (`luau-reviewer`, `roblox-docs`) et `blender-modeler` peuvent tourner en parallèle.
+
+### MCP Blender
+Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur. En attendant, continue avec un modèle provisoire en Parts.
+
+### Visuel
+- Par défaut, construis en Parts, Unions et MeshParts générés (`generate_mesh` / `generate_procedural_model`), dans un style low-poly cohérent.
+- Planètes : sphères aux matériaux et couleurs distincts, anneaux pour Saturne, atmosphère simulée par une sphère légèrement transparente.
+- Espace : skybox étoilée, éclairage sombre, Soleil en Neon (voir section 3).
+
+## 6. Méthode de travail (obligatoire)
+
+1. **Une case de ROADMAP.md à la fois**, dans l'ordre, sauf si une case dépend d'une autre non faite.
+2. **Avant de coder**, relis les modules concernés. Réutilise l'existant et ne duplique pas un système.
+3. **Délégation.** Chaque case porte un tag `exec:` qui dit qui l'implémente : `principal` (toi), ou un sous-agent de `.claude/agents/`. Donne au sous-agent la case, les modules concernés et la règle Studio partagé. Tu restes responsable de la vérification : **ne coche jamais une case sur la seule parole d'un sous-agent**, relis sa preuve ou refais la Vérif.
+4. **Après chaque modification :**
+   - lance un playtest (`start_stop_play`) ;
+   - lis la console (`get_console_output`) : **zéro erreur** et zéro warning venant de nos scripts (préfixes `[NomDuModule]`) ;
+   - teste réellement la fonctionnalité, en simulant les entrées si besoin, et prends un `screen_capture` quand c'est visuel ;
+   - arrête le playtest.
+5. **Ne coche une case que si sa vérification est réussie**, et montre la preuve dans la conversation : extrait de console, résultat d'`execute_luau`, description de la capture.
+6. **Clôture d'une case** : `save_place` avec la note « Case X.Y validée », une ligne dans le Journal de ROADMAP.md (ce qui a été fait, fichiers touchés), puis commit git de `ROADMAP.md` et `CLAUDE.md`.
+7. **Fin de phase** : l'agent `luau-reviewer` relit le code de la phase et tu corriges tout point bloquant ; l'agent `playtest-verifier` rejoue les Vérif de toutes les cases déjà cochées ; si quelque chose est cassé, répare-le avant d'avancer ; `save_place` avec la note « Phase N validée ».
+8. **Si tu es bloqué** après 3 tentatives sur la même case, écris le problème dans « Blocages » et passe à la case suivante si elle est indépendante.
+9. **Choix de game design non couverts ici** : prends l'option la plus simple et la plus facile à défaire, note-la dans « Questions ouvertes », et continue.
+10. **Pas d'arrêt pour faire un point.** Ne termine pas un tour par un résumé qui annonce l'étape suivante, ni par une proposition d'attendre ou une liste de décisions qui ne bloquent rien. Mets tes notes d'état dans le même message que ton prochain appel d'outil et continue. Tu ne t'arrêtes que si plus rien ne peut avancer sans l'utilisateur.
+11. Ne publie jamais le jeu. `save_place` suffit, et la publication est faite par l'utilisateur.
+
+## 7. Ce qui nécessite l'utilisateur
+
+- Garder Studio ouvert sur le place, avec « Enable Studio as MCP server » activé.
+- Avoir sauvegardé le place une fois à la main (`save_place` ne fonctionne qu'ensuite).
+- Pour tester le DataStore : publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security).
+- Importer les modèles Blender listés dans « Demandes à l'utilisateur ».
+- Valider ou modifier les choix notés dans « Questions ouvertes ».
+- Publier le jeu.
+
+## 8. Agents et skills
+
+Agents (`.claude/agents/`), appelés selon le tag `exec:` des cases :
+- `luau-implementer` (sonnet) : implémente une case `exec: luau-implementer` et fait sa Vérif. Toujours au premier plan ; tu ne touches pas Studio pendant ce temps.
+- `luau-reviewer` (sonnet, lecture seule) : revue du code. Après toute case qui touche `Services/`, les Remotes ou le DataStore, et en fin de phase. Peut tourner en parallèle.
+- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, case 7.4, toute re-vérification. Jamais pendant que tu utilises Studio.
+- `game-data-author` (sonnet) : écrit et équilibre `Config/` (cases `exec: game-data-author` ou « données : game-data-author »). Pilote Studio : premier plan.
+- `roblox-docs` (haiku, lecture seule) : une question précise sur l'API Roblox. Peut tourner en parallèle.
+- `blender-modeler` (sonnet) : modèle low-poly exporté en FBX dans `assets/blender/`, puis ligne dans « Demandes à l'utilisateur ». Ne touche pas Studio : peut tourner en arrière-plan.
+
+Skills (`.claude/skills/`) :
+- `verify-case` : vérification d'une case par playtest, avec bloc de preuve PASS/FAIL (section 6, points 4 et 5). Après chaque modification, avant de cocher.
+- `close-case` : coche, Journal, `save_place` « Case X.Y validée », commit des `.md` (point 6). Juste après une preuve PASS.
+- `phase-gate` : revue, non-régression, `save_place` « Phase N validée », état de ROADMAP.md (point 7). Après la dernière case d'une phase.
