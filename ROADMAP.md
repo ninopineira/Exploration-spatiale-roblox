@@ -31,7 +31,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
   - Vérif : la vitesse mesurée avec boost dépasse la vitesse sans boost, et le carburant baisse plus vite.
 - [x] **1.6 Caméra** `exec: luau-implementer` : une caméra de vol qui suit le vaisseau avec un léger retard et revient en caméra normale à pied.
   - Vérif : `screen_capture` en vol et à pied.
-- [ ] **1.7 HUD de vol** `exec: luau-implementer` : vitesse, carburant, état de la coque, construits par UIController avec `Config/Theme`.
+- [x] **1.7 HUD de vol** `exec: luau-implementer` : vitesse, carburant, état de la coque, construits par UIController avec `Config/Theme`.
   - Vérif : `screen_capture` montrant le HUD avec des valeurs qui changent pendant le vol.
 
 ## Phase 2 — Univers
@@ -139,6 +139,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 - 2026-12-18 — 1.5 — Shift (Input Action System) multiplie la vitesse visée par BoostMultiplier côté client ; ShipService mesure toutes les 0,5 s la distance parcourue d’après les positions observées et débite `Fuel` à FuelPerStud, ×BoostFuelMultiplier quand la vitesse de l’assembly dépasse MaxSpeed × 1,05 ; un déplacement de plus de 2 × la limite par échantillon est corrigé (téléportation). Revue 1.4 appliquée : orientation figée et garde NaN pendant la correction de vitesse, jeton de correction, `Net.Init` idempotent ; côté client, delta souris lu au rendu, orientation orthonormalisée, contraintes mises en cache — ServerScriptService/Services/ShipService, StarterPlayerScripts/Controllers/ShipController, ReplicatedStorage/Shared/{Config/Flight, Net}
 - 2026-12-18 — 1.6 — CameraController (luau-implementer) : en vol, caméra Scriptable liée au rendu (Camera+1), placée derrière et au-dessus du vaisseau dans un repère lissé (1 − e^(−k·dt), position et rotation séparées), regard devant le vaisseau, FOV 75 ; à pied, mort ou respawn : caméra Custom sur le Humanoid et FOV d’origine ; réglages dans `Config/Flight.camera` — StarterPlayerScripts/Controllers/CameraController, ReplicatedStorage/Shared/Config/Flight
 - 2026-12-18 — Revue 1.5 appliquée — trajet facturé au tarif boost (jusqu’à la distance plausible) pendant une correction de vitesse ou après un déplacement anormal, `PreRender` au lieu de `RenderStepped` (obsolète), consigne locale remise à zéro à la descente, variables renommées ; re-vérification : vol à 49,4 studs/s, 0,0205 carburant/stud, 0 erreur — ServerScriptService/Services/ShipService, StarterPlayerScripts/Controllers/ShipController
+- 2026-12-18 — 1.7 — UIController (luau-implementer) construit au runtime la ScreenGui `FlightHUD` (panneau en bas au centre : vitesse en u/s, carburant « x / max », coque en %, avec barres qui passent en warning sous 25 % et en danger sous 10 %), entièrement stylée par `Config/Theme` (nouvelle table `hud`), visible seulement en pilotage ; carburant et coque mis à jour par les Attributes, vitesse au PreRender ; le haut du panneau touche le bas du vaisseau à l’écran, à revoir en 6.5 — StarterPlayerScripts/Controllers/UIController, ReplicatedStorage/Shared/Config/Theme
 
 ## Blocages
 <!-- Case — problème — tentatives faites -->
