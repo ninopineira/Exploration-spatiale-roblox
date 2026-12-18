@@ -12,7 +12,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
   - Vérif : un playtest affiche dans la console un message d'initialisation par service et par contrôleur, sans erreur.
 - [x] **0.2 Remotes** `exec: principal` : un module crée tous les RemoteEvents/RemoteFunctions nécessaires depuis une liste centrale.
   - Vérif : `execute_luau` (Server) liste les remotes présents dans `ReplicatedStorage/Remotes`.
-- [ ] **0.3 Configs** `exec: game-data-author` : remplir `Planets`, `Ships`, `Upgrades`, `Failures`, `Controls`, `Theme` et `Quests` avec des données de départ (les quêtes peuvent rester vides). Planètes : diamètre ≤ 2 048 studs, distance à l'origine ≤ 15 000 studs, un `requiredRange` cohérent avec les niveaux du réservoir.
+- [x] **0.3 Configs** `exec: game-data-author` : remplir `Planets`, `Ships`, `Upgrades`, `Failures`, `Controls`, `Theme` et `Quests` avec des données de départ (les quêtes peuvent rester vides). Planètes : diamètre ≤ 2 048 studs, distance à l'origine ≤ 15 000 studs, un `requiredRange` cohérent avec les niveaux du réservoir.
   - Vérif : `execute_luau` charge chaque module de config et affiche le nombre d'entrées, et un contrôle automatique confirme les limites de taille et de distance des planètes.
 - [ ] **0.4 Réglages du place et outils de dev** `exec: principal` : supprimer la Baseplate et le SpawnLocation du modèle de départ (ils seraient au milieu du Soleil) ; appliquer les réglages de CLAUDE.md (section 3, « Réglages du place ») ; créer `Dev/DevCommands` et la BindableFunction `ServerStorage/DevBridge` ; tester si `execute_luau` (Server) partage le cache `require` des scripts du jeu et noter le résultat dans CLAUDE.md, section 5.
   - Vérif : `execute_luau` (Server) affiche les valeurs des réglages, et `DevBridge:Invoke("ping")` renvoie `"pong"`.
@@ -128,6 +128,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 <!-- Une ligne par case validée : date — case — ce qui a été fait — fichiers touchés -->
 - 2026-12-18 — 0.1 — Arborescence de CLAUDE.md §4 créée : services et contrôleurs vides avec `Init()`, configs vides, `Main` serveur et client qui initialisent tout dans l'ordre (scripts nommés `Main` dans Studio) — ReplicatedStorage/Shared/{Config/*, ShipStats, Util/{Signal,Trove,Format}}, ServerScriptService/{Main, Services/*, Dev/}, StarterPlayerScripts/{Main, Controllers/*}, ServerStorage/Assets, Workspace/{Space,Surfaces,Ships}
 - 2026-12-18 — 0.2 — Module `Net` : liste centrale de 13 remotes (7 RemoteEvent, 6 RemoteFunction) créés par `Net.Init()` au démarrage du serveur dans `ReplicatedStorage/Remotes`, accès par `Net.get(nom)` — ReplicatedStorage/Shared/Net (nouveau), ServerScriptService/Main
+- 2026-12-18 — 0.3 — Configs de départ écrites par game-data-author : 11 corps célestes (diamètre ≤ 2 000, bord ≤ 14 600 studs, Y = 0), vaisseau `starter` (autonomie de base 6 000 studs), 4 améliorations × 5 niveaux, 4 pannes, touches ZQSD/WASD, thème UI, quêtes vides ; requiredRange = aller-retour depuis la Terre, Neptune seulement au réservoir niveau 5 — ReplicatedStorage/Shared/Config/{Planets, Ships, Upgrades, Failures, Controls, Theme, Quests}
 
 ## Blocages
 <!-- Case — problème — tentatives faites -->
@@ -145,3 +146,6 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 - Verrouillage par autonomie uniquement (`requiredRange`), pas par vitesse max.
 - Le pilote ne peut pas être éjecté par la touche Espace.
 - Les best practices Roblox (déc. 2026) recommandent Server Authority (`Workspace.AuthorityMode`, prédiction client) plutôt que `SetNetworkOwner` pour l'anti-triche. CLAUDE.md §3 impose la network ownership au pilote : ce choix est conservé ; à trancher avant la phase 1 si tu veux basculer.
+- `requiredRange` = aller-retour depuis la Terre (2 × distance Terre → planète). Progression : niveau 0 du réservoir → Lune, Vénus, Mercure, Mars ; puis ceinture (1), Jupiter (2), Saturne (3), Uranus (4), Neptune (5).
+- Vénus a une zone de surface (comme Mercure et Mars) malgré son atmosphère hostile ; les géantes gazeuses ont une station en orbite ; la ceinture a un astéroïde atterrissable type Cérès.
+- Coûts des améliorations et probabilités de pannes : valeurs de départ non équilibrées, à ajuster en playtest.
