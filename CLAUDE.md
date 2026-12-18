@@ -28,6 +28,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Verrouillage par stats, pas par des murs.** Chaque planète a un `requiredRange` dans `Config/Planets`. L'autonomie du vaisseau vaut capacité du réservoir / consommation par stud à vitesse de croisière, calculée dans le seul module `Shared/ShipStats`. Si l'autonomie est inférieure à `requiredRange`, la planète affiche « Hors de portée » et l'atterrissage est refusé.
   - `requiredRange` vaut l'aller-retour depuis la Terre : 2 × distance Terre → planète, arrondi à la centaine supérieure.
   - Progression par niveau du réservoir : niveau 0 → Lune, Vénus, Mercure, Mars ; 1 → ceinture d'astéroïdes ; 2 → Jupiter ; 3 → Saturne ; 4 → Uranus ; 5 → Neptune.
+  - L'autonomie comparée à `requiredRange` est celle **sans panne** (base + améliorations) : une panne, comme une fuite de carburant, ne verrouille jamais une destination.
 - **Planètes fixes** (pas d'orbite animée) dans cette version.
 - **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace.
 
@@ -48,6 +49,7 @@ Vénus n'a pas de zone au sol mais une station flottante dans les nuages, les g�
 - **Pas de Server Authority** (`Workspace.AuthorityMode`), malgré les best practices Roblox : il impose `StreamingEnabled`, contraire à nos réglages, et l'anti-triche n'est pas critique pour ce jeu. On garde la network ownership du pilote et le contrôle de vitesse côté serveur ci-dessous.
 - **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais. Convention : `Hull` est l'intégrité courante et `HullMax` son maximum (la stat `Hull` de `ShipStats`) ; `Range` est l'autonomie, `OwnerUserId` le propriétaire, `PilotUserId` le pilote assis.
 - Le serveur calcule le carburant consommé à partir des positions qu'il observe. Il contrôle aussi la vitesse : au-delà de `MaxSpeed × BoostMultiplier × 1,2`, il reprend l'ownership et ramène la vitesse dans la limite.
+- **Non retenu** (anti-triche non critique) : ni compteur de violations ni expulsion après des excès de vitesse répétés ; pas de facturation du boost d'après la vitesse moyenne observée par positions, que le bruit de réplication fait surfacturer en vol normal (un client qui déplace son vaisseau par CFrame peut donc aller jusqu'à 2 × la limite au tarif de croisière).
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
 - Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
 
@@ -158,7 +160,7 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 5. **Ne coche une case que si sa vérification est réussie**, et montre la preuve dans la conversation : extrait de console, résultat d'`execute_luau`, description de la capture.
 6. **Clôture d'une case** : `save_place` avec la note « Case X.Y validée », une ligne dans le Journal de ROADMAP.md (ce qui a été fait, fichiers touchés), puis commit git de `ROADMAP.md` et `CLAUDE.md`.
 7. **Fin de phase** : l'agent `luau-reviewer` relit le code de la phase et tu corriges tout point bloquant ; l'agent `playtest-verifier` rejoue les Vérif de toutes les cases déjà cochées ; si quelque chose est cassé, répare-le avant d'avancer ; `save_place` avec la note « Phase N validée ».
-8. **Si tu es bloqué** après 3 tentatives sur la même case, écris le problème dans « Blocages » et passe à la case suivante si elle est indépendante.
+8. **Si tu es bloqué** après 3 tentatives sur la même case, écris le problème dans « Blocages » et passe à la case suivante si elle est indépendante. Une remarque de revue à traiter plus tard va sous la case concernée de ROADMAP.md, jamais dans Blocages.
 9. **Choix de game design non couverts ici** : prends l'option la plus simple et la plus facile à défaire, note-la dans « Questions ouvertes », et continue.
 10. **Pas d'arrêt pour faire un point.** Ne termine pas un tour par un résumé qui annonce l'étape suivante, ni par une proposition d'attendre ou une liste de décisions qui ne bloquent rien. Mets tes notes d'état dans le même message que ton prochain appel d'outil et continue. Tu ne t'arrêtes que si plus rien ne peut avancer sans l'utilisateur.
 11. Ne publie jamais le jeu. `save_place` suffit, et la publication est faite par l'utilisateur.

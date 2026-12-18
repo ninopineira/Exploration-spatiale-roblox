@@ -36,6 +36,8 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 ## Phase 2 — Univers
 
+- [ ] **2.0 Refactor client et noms partagés** `exec: principal` : centraliser dans ShipController le critère « je pilote mon vaisseau » (Humanoid.SeatPart = `PilotSeat` du vaisseau dont `OwnerUserId` est le joueur), aujourd'hui recopié dans ShipController, CameraController et UIController, avec `getPilotedShip()` et `onPilotedShipChanged(callback)`, et y abonner CameraController et UIController ; regrouper dans `Config/Flight.names` les noms partagés codés en dur dans ShipService et les trois contrôleurs (Attributes `OwnerUserId`, `Fuel`, `Hull`, `HullMax`… ; instances `PilotSeat`, `Thrust`, `Steering`, `ThrustAttachment`, `ExitAttachment`, `Ships`) ; `PilotUserId`, lu par personne, est supprimé ou utilisé (par ZoneService en 2.5).
+  - Vérif : `script_grep` ne trouve plus le critère de pilotage hors de ShipController ni ces noms codés en dur hors de `Config/Flight` ; la non-régression de la phase 1 (1.1–1.7) passe.
 - [ ] **2.1 Ambiance spatiale** `exec: luau-implementer` : skybox étoilée, éclairage sombre, le Soleil au centre (réglages d'éclairage de CLAUDE.md, section 3).
   - Vérif : `screen_capture` depuis l'espace, avec un seul soleil visible.
 - [ ] **2.2 Système solaire** `exec: luau-implementer` : les planètes de la config sont construites en datamodel Edit autour du Soleil, à des distances compressées, toutes dans un rayon d'environ 15 000 studs ; Saturne a ses anneaux.
@@ -46,6 +48,9 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
   - Vérif : `screen_capture` de chaque surface, et le vaisseau apparaît désormais à la station terrestre.
 - [ ] **2.5 Atterrissage / décollage** `exec: principal` : près d'une planète, la touche E (« Atterrir ») déplace le joueur et son vaisseau vers la surface avec un fondu ; le décollage ramène en orbite. F est refusé dans l'espace.
   - Vérif : un cycle atterrissage puis décollage simulé, positions avant/après affichées, ownership rendue au joueur, sans erreur ; un appui sur F dans l'espace ne fait pas descendre le joueur.
+  - À faire aussi : refuser F dans l'espace dans `onToggleBoard` (ShipService) à partir d'un état posé/amarré fourni par ZoneService (par ex. un Attribute `Zone` sur le Model), sans dupliquer la logique de zone.
+  - À faire aussi : vaisseau orphelin — si le pilote meurt ou quitte le jeu en plein vol, son vaisseau ne reste pas figé dans l'espace : il est ramené à la station la plus proche (ou à la station terrestre) quand le joueur réapparaît. Vérif : pilote tué en vol → vaisseau ramené.
+  - À faire aussi : exposer `ShipService.resetSample(player)` (remet `lastSamplePosition` à nil) et l'appeler autour du `PivotTo` d'atterrissage et de décollage, sinon `correctSpeed` se déclenche à tort et le carburant est surfacturé. Vérif : aucune correction de vitesse ni débit anormal de carburant pendant le cycle.
 - [ ] **2.6 Navigation** `exec: luau-implementer` : un marqueur à l'écran vers la destination active, avec la distance affichée. Tant que les quêtes n'existent pas, la destination se règle avec `DevBridge:Invoke("setDestination", ...)`.
   - Vérif : `screen_capture` avec le marqueur et la distance qui diminue en approchant.
 - [ ] **2.7 Verrouillage par stats** `exec: principal` : une planète dont le `requiredRange` dépasse l'autonomie du vaisseau affiche « Hors de portée » et refuse l'atterrissage.
@@ -57,16 +62,20 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 - [ ] **3.1 Profil joueur** `exec: principal` : DataService crée un profil versionné (crédits, pièces, niveaux d'amélioration, quêtes, planètes visitées).
   - Vérif : `execute_luau` affiche le profil d'un joueur en playtest.
+  - À faire aussi : `DataService` est encore un stub ; `pcall` sur chaque appel DataStore et champ `version` dans le profil font partie de la Vérif.
 - [ ] **3.2 Sauvegarde** `exec: principal` : DataStore avec `pcall`, sauvegarde à la sortie, sauvegarde périodique et `BindToClose`.
   - Vérif : modifier les crédits, arrêter le playtest, relancer : les crédits sont conservés. (Nécessite la publication et l'accès API activés par l'utilisateur ; sinon, le noter dans « Demandes à l'utilisateur » et passer à la suite.)
+  - À faire aussi : sauvegarde à la sortie, sauvegarde périodique et `BindToClose` font partie de la Vérif.
 - [ ] **3.3 Crédits** `exec: principal` : EconomyService ajoute et retire des crédits, toujours côté serveur.
   - Vérif : une tentative de dépense supérieure au solde est refusée.
 - [ ] **3.4 Améliorations** `exec: principal` (données : `game-data-author`) : vitesse max, réservoir de carburant, coque et fiabilité, avec 5 niveaux chacune ; les coûts et effets sont lus dans la config.
   - Vérif : acheter un niveau de vitesse augmente la vitesse max mesurée en vol.
+  - À faire aussi : `ship.stats` n'est calculé qu'au spawn. Ajouter `ShipService.refreshStats(player)` (`ShipStats.compute` avec les niveaux d'amélioration et les pannes actives, puis republication des Attributes), appelé à chaque achat (et par FailureService à chaque panne, 4.1), sinon la limite de vitesse et le HUD divergent des vraies stats. Vérif : après l'achat, les Attributes et le HUD montrent la nouvelle vitesse max sans réapparition du vaisseau.
 - [ ] **3.5 Boutique** `exec: luau-implementer` : une UI de boutique à la station, qui affiche le niveau actuel, le coût et l'effet du niveau suivant.
   - Vérif : `screen_capture` de la boutique et un achat simulé qui met l'UI à jour.
 - [ ] **3.6 Carburant** `exec: principal` : la consommation dépend de la distance et du boost ; on fait le plein payant aux stations ; à 0, le vaisseau dérive et le joueur peut demander un remorquage payant vers la station la plus proche.
   - Vérif : carburant à 0 → vaisseau immobile → remorquage → retour à une station, crédits débités.
+  - À faire aussi : `Config/Ships` n'a ni prix du plein ni prix du remorquage : ajouter `RefuelCostPerUnit`, `TowCost` et `TowFuelRefill` (game-data-author). Vérif : le plein et le remorquage débitent les montants lus dans la config.
 
 ## Phase 4 — Pannes et réparations
 
@@ -80,6 +89,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
   - Vérif : réussir le mini-jeu (entrées simulées) supprime la panne ; un faux remote de réussite envoyé depuis `execute_luau` (Client) sans avoir joué est refusé, et la panne reste active.
 - [ ] **4.5 Pièces détachées** `exec: principal` : certaines réparations consomment des pièces, achetables ou gagnées en quête.
   - Vérif : sans pièce, la réparation est impossible ; avec une pièce, elle est consommée.
+  - À faire aussi : `Config/Ships` n'a pas de pièces de départ : ajouter `StartingParts` (game-data-author). Vérif : un nouveau profil reçoit `StartingParts` pièces.
 - [ ] **4.6 Coque à 0** `exec: principal` : le vaisseau est détruit, le joueur réapparaît à la dernière station et paie des frais de réparation.
   - Vérif : coque forcée à 0 → réapparition → crédits débités, sans erreur.
 
@@ -110,6 +120,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
   - Vérif : `screen_capture` de chaque effet.
 - [ ] **6.5 Cohérence de l'UI** `exec: luau-implementer` : mêmes polices, couleurs et marges partout, toutes lues dans `Config/Theme` ; lisible en 1366×768.
   - Vérif : `screen_capture` de chaque écran d'UI, et `script_grep` ne trouve aucune couleur ou police codée en dur hors de `Config/Theme`.
+  - À faire aussi : les libellés du HUD (« Vitesse », « Carburant », « Coque », « u/s ») sont codés en dur dans UIController : les déplacer dans `Config/Theme.hud` ou un `Config/Strings`, et `script_grep` ne les trouve plus hors de `Config/`. Revoir aussi le haut du panneau du HUD, qui touche le bas du vaisseau à l'écran (Journal 1.7).
 
 ## Phase 7 — Stabilité
 
@@ -142,32 +153,18 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 - 2026-12-18 — 1.7 — UIController (luau-implementer) construit au runtime la ScreenGui `FlightHUD` (panneau en bas au centre : vitesse en u/s, carburant « x / max », coque en %, avec barres qui passent en warning sous 25 % et en danger sous 10 %), entièrement stylée par `Config/Theme` (nouvelle table `hud`), visible seulement en pilotage ; carburant et coque mis à jour par les Attributes, vitesse au PreRender ; le haut du panneau touche le bas du vaisseau à l’écran, à revoir en 6.5 — StarterPlayerScripts/Controllers/UIController, ReplicatedStorage/Shared/Config/Theme
 - 2026-12-18 — Revue de fin de phase 1 (luau-reviewer) : 0 bloquant. Corrigé : ShipService vérifie la présence de `ServerStorage.Assets`, `Workspace.Surfaces`, `Workspace.Ships`, ainsi que de `ThrustAttachment` et `ExitAttachment` du gabarit ; `park` annule une correction de vitesse en cours ; `Init` est idempotent ; ShipController renonce au vol avec un warning si `Thrust` ou `Steering` manque. Re-revue : 0 bloquant, 0 à corriger. Points reportés en début de phase 2 (« Blocages ») : critère de pilotage dupliqué dans trois contrôleurs, table des noms partagés, libellés du HUD, facturation du boost d’après les positions. Fichiers : ServerScriptService/Services/ShipService, StarterPlayerScripts/Controllers/ShipController
 - 2026-12-18 — Phase 1 validée. Revue luau-reviewer : 0 bloquant ; les points « À corriger » sont corrigés ou reportés dans « Blocages ». Non-régression playtest-verifier : 11 PASS / 0 FAIL (0.1–0.4, 1.1–1.7) ; la rotation à la souris de 1.4 reste à tester par l’utilisateur.
+- 2026-12-18 — Remise en ordre avant la phase 2 — test manuel de 1.4 par l’utilisateur : souris et ZQSD OK ; « Blocages » vidé (aucune case bloquée après 3 tentatives) : points résolus supprimés, points ouverts déplacés en « À faire aussi » sous 2.5, 3.1, 3.2, 3.4, 3.6, 4.5 et 6.5 ; nouvelle case 2.0 (refactor client et noms partagés) ; autonomie sans panne et décisions « Non retenu » inscrites dans CLAUDE.md §3 ; règle des remarques de revue dans CLAUDE.md §6 et dans le skill phase-gate — ROADMAP.md, CLAUDE.md, .claude/skills/phase-gate/SKILL.md
 
 ## Blocages
-<!-- Case — problème — tentatives faites -->
-- Revue phase 0, à traiter avec les cases indiquées (rien d'exploitable aujourd'hui : modules encore vides, aucun remote écouté) :
-  - 1.2/1.3 — `Shared/Util/Signal` et `Shared/Util/Trove` sont vides : les implémenter avant la première connexion d'événement. — Trove résolu le 2026-12-18 (1.2) ; Signal à écrire quand un module en aura besoin.
-  - 1.3 — `Net` n'a pas de limiteur de cadence commun : ajouter un helper (ex. `Net.RateLimit(player, remoteName, cooldown)`) avant le premier `OnServerEvent` (`ToggleBoard`), et l'exiger dans chaque case qui écoute un remote. — résolu le 2026-12-18 (`Net.RateLimit`, 1.3)
-  - 1.4/2.7 — `Shared/ShipStats` est vide : stats effectives et autonomie à implémenter avant le contrôle de vitesse et ZoneService. — résolu le 2026-12-18 (1.2)
-  - 3.1/3.2 — `DataService` est un stub : `pcall`, `version`, sauvegarde à la sortie, sauvegarde périodique et `BindToClose` font partie de la Vérif.
-  - 3.6/4.5 — `Config/Ships` n'a ni prix du plein, ni prix du remorquage, ni pièces de départ : ajouter `RefuelCostPerUnit`, `TowCost`, `TowFuelRefill` et `StartingParts` (game-data-author).
-- Revue 1.4, à traiter avec 3.4 et 4.1 : `ship.stats` est calculé une fois au spawn. Ajouter `ShipService.refreshStats(player)` (`ShipStats.compute` avec les niveaux d'amélioration et les pannes actives, puis republication des Attributes) et l'appeler à chaque achat ou panne, sinon la limite de vitesse et le HUD divergent des vraies stats. Non retenu : compteur de violations ou expulsion après des excès de vitesse répétés (anti-triche non critique, CLAUDE.md §3).
-- Revue 1.2, à traiter en 2.5 : si le pilote meurt ou quitte le jeu en plein vol, son vaisseau reste figé dans l'espace et le joueur réapparaît sur Terre. Proposition : ramener le vaisseau à la station la plus proche (ou sur le SpawnPad) quand le pilote réapparaît. Revue 1.3, même case : refuser F dans l’espace dans `onToggleBoard` (ShipService) à partir d’un état posé/amarré fourni par ZoneService (par ex. un Attribute `Zone` sur le Model), sans dupliquer la logique de zone. Revue 1.5, même case : les atterrissages et décollages déplacent le vaisseau bien au-delà de la limite de vitesse ; exposer `ShipService.resetSample(player)` (remet `lastSamplePosition` à nil) et l’appeler autour du `PivotTo`, sinon `correctSpeed` se déclenche à tort.
-
-- Revue de fin de phase 1, à traiter en début de phase 2 (avant 2.5 et 2.6, qui ajoutent ZoneService et NavController) :
-  - Client — le critère « je pilote mon vaisseau » (Humanoid.SeatPart = `PilotSeat` du vaisseau dont `OwnerUserId` est le joueur) est recopié dans ShipController, CameraController et UIController. Le centraliser dans ShipController avec `getPilotedShip()` et `onPilotedShipChanged(callback)`, puis y abonner les autres contrôleurs.
-  - Noms partagés (Attributes `OwnerUserId`, `Fuel`, `Hull`, `HullMax`… ; instances `PilotSeat`, `Thrust`, `Steering`, `ThrustAttachment`, `ExitAttachment`, `Ships`) codés en dur dans ShipService et dans les trois contrôleurs : les regrouper dans une table (par ex. `Config/Flight.names`). `PilotUserId` n’est lu par personne : le supprimer ou le consommer dans ZoneService.
-  - Libellés du HUD (« Vitesse », « Carburant », « Coque », « u/s ») codés en dur dans UIController : à déplacer dans `Config/Theme.hud` ou un futur `Config/Strings` (case 6.5 au plus tard).
-  - Non retenu (anti-triche non critique, CLAUDE.md §3) : facturer le boost d’après la vitesse moyenne observée par positions (`math.max(AssemblyLinearVelocity, averageSpeed)`). Le premier essai de 1.5 a montré que cette moyenne, bruitée par les paquets de réplication, surfacture le vol normal. Un client qui déplace son vaisseau par CFrame peut donc aller jusqu’à 2 × la limite au tarif de croisière.
+<!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
 
 ## Demandes à l'utilisateur
 <!-- Ce qui nécessite une action manuelle : modèles Blender, accès API, publication… L'utilisateur coche quand c'est fait. -->
 - [x] Publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security). Nécessaire pour 3.2.
 - [x] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite.
 - [x] Redémarrer Claude Code dans `C:\Projets\Jeu_roblox` pour charger `.claude/settings.json`, les 6 agents et les 3 skills.
-- [ ] Tester à la main l'orientation à la souris en vol (case 1.4) : en playtest, monte à bord avec F, puis bouge la souris. Le vaisseau doit tourner à gauche et à droite, monter et piquer. Le MCP ne peut pas la simuler : ses mouvements de souris sont des positions absolues, et la souris est verrouillée au centre. Signale si le sens ou la sensibilité (`Config/Controls.mouse`) ne conviennent pas.
+- [x] Tester à la main l'orientation à la souris en vol (case 1.4) : en playtest, monte à bord avec F, puis bouge la souris. Le vaisseau doit tourner à gauche et à droite, monter et piquer. Le MCP ne peut pas la simuler : ses mouvements de souris sont des positions absolues, et la souris est verrouillée au centre. Signale si le sens ou la sensibilité (`Config/Controls.mouse`) ne conviennent pas.
 
 ## Questions ouvertes
 <!-- Choix de game design à faire valider. Les choix ci-dessous sont déjà appliqués à titre provisoire et ne bloquent rien. -->
 - Coûts des améliorations et probabilités de pannes : valeurs de départ non équilibrées, à ajuster en playtest.
-- Le verrouillage par `requiredRange` utilisera l'autonomie **sans panne** (base + améliorations). Sinon, une fuite de carburant (consommation × 1,8) bloquerait l'atterrissage sur Mars avec le réservoir de base.

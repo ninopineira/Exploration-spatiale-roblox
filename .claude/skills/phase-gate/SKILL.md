@@ -17,7 +17,7 @@ Lance l'agent `luau-reviewer` avec la phase, la liste des scripts touchés et l'
 
 ## 3. Corriger
 - **Bloquant** : corrige tout, puis refais la Vérif des cases touchées avec `verify-case`.
-- **À corriger** : corrige ce qui est rapide et sans risque. Le reste va dans « Blocages » avec le chemin du script et la correction proposée.
+- **À corriger** : corrige ce qui est rapide et sans risque. Le reste va sous la case concernée de ROADMAP.md, en sous-ligne « À faire aussi : … » qui fait partie de sa Vérif, avec le chemin du script et la correction proposée (jamais dans « Blocages »).
 - **Mineur** : corrige s'il n'y a presque rien à faire, sinon ignore.
 Si une correction change du code, relance `luau-reviewer` sur les scripts modifiés seulement.
 
