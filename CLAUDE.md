@@ -70,6 +70,7 @@ ReplicatedStorage/
       Flight         -- réglages communs du vol : forces, tolérance de vitesse, montée à bord, stationnement, pilotage, noms partagés (names)
       Theme          -- polices, couleurs, tailles, marges de l'UI
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
+    Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
     Util/            -- Signal, Maid/Trove, formatage
   Remotes/           -- RemoteEvents / RemoteFunctions, créés par un module dédié
@@ -88,7 +89,7 @@ ServerScriptService/
     EconomyService   -- crédits et pièces
     FailureService   -- déclenchement des pannes et validation des réparations
     QuestService     -- quêtes actives, progression, récompenses
-    ZoneService      -- atterrissage/décollage, verrouillage des destinations
+    ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
   Dev/
     DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
 
