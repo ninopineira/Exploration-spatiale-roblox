@@ -10,7 +10,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 - [x] **0.1 Arborescence** `exec: principal` : créer les dossiers et modules vides décrits dans CLAUDE.md (section 4), avec `Main.server` et `Main.client` qui chargent tous les modules.
   - Vérif : un playtest affiche dans la console un message d'initialisation par service et par contrôleur, sans erreur.
-- [ ] **0.2 Remotes** `exec: principal` : un module crée tous les RemoteEvents/RemoteFunctions nécessaires depuis une liste centrale.
+- [x] **0.2 Remotes** `exec: principal` : un module crée tous les RemoteEvents/RemoteFunctions nécessaires depuis une liste centrale.
   - Vérif : `execute_luau` (Server) liste les remotes présents dans `ReplicatedStorage/Remotes`.
 - [ ] **0.3 Configs** `exec: game-data-author` : remplir `Planets`, `Ships`, `Upgrades`, `Failures`, `Controls`, `Theme` et `Quests` avec des données de départ (les quêtes peuvent rester vides). Planètes : diamètre ≤ 2 048 studs, distance à l'origine ≤ 15 000 studs, un `requiredRange` cohérent avec les niveaux du réservoir.
   - Vérif : `execute_luau` charge chaque module de config et affiche le nombre d'entrées, et un contrôle automatique confirme les limites de taille et de distance des planètes.
@@ -127,6 +127,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 ## Journal
 <!-- Une ligne par case validée : date — case — ce qui a été fait — fichiers touchés -->
 - 2026-12-18 — 0.1 — Arborescence de CLAUDE.md §4 créée : services et contrôleurs vides avec `Init()`, configs vides, `Main` serveur et client qui initialisent tout dans l'ordre (scripts nommés `Main` dans Studio) — ReplicatedStorage/Shared/{Config/*, ShipStats, Util/{Signal,Trove,Format}}, ServerScriptService/{Main, Services/*, Dev/}, StarterPlayerScripts/{Main, Controllers/*}, ServerStorage/Assets, Workspace/{Space,Surfaces,Ships}
+- 2026-12-18 — 0.2 — Module `Net` : liste centrale de 13 remotes (7 RemoteEvent, 6 RemoteFunction) créés par `Net.Init()` au démarrage du serveur dans `ReplicatedStorage/Remotes`, accès par `Net.get(nom)` — ReplicatedStorage/Shared/Net (nouveau), ServerScriptService/Main
 
 ## Blocages
 <!-- Case — problème — tentatives faites -->
