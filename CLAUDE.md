@@ -125,7 +125,8 @@ Workspace/
 - `save_place` enregistre une nouvelle version avec une note. Ne publie jamais.
 - N'utilise pas `close_place`, `open_place` ni `upload_image`.
 - Si `screen_capture` renvoie une image uniforme (noire ou magenta), note-le dans « Blocages » et apporte une autre preuve (valeurs lues par `execute_luau`, `inspect_instance`).
-- Résultat du test de 0.4 sur le contexte d'`execute_luau` : _(à compléter en 0.4)_
+- Résultat du test de 0.4 sur le contexte d'`execute_luau` (2026-12-18) : **le cache `require` n'est pas partagé**. Un `require` fait dans `execute_luau` (Server) renvoie une autre copie du module que celle du jeu (`DevCommands.initialized` vaut `false` alors que `Main` l'a initialisé). Pour lire ou modifier l'état du jeu, passe toujours par `ServerStorage/DevBridge:Invoke(...)`, ou par les Attributes et les instances. Les modules de pures données (`Config/`) peuvent être lus par `require` sans risque.
+- `Workspace.FallenPartsDestroyHeight` : la plus petite valeur acceptée est -50 000.
 
 ### Règle Studio partagé
 **Un seul agent à la fois pilote Studio** (édition, `execute_luau` en Edit, playtest). Deux playtests ou deux éditions en parallèle se marchent dessus. Les agents en lecture seule (`luau-reviewer`, `roblox-docs`) et `blender-modeler` peuvent tourner en parallèle.
