@@ -82,7 +82,8 @@ ServerScriptService/
   Main.server        -- initialise tous les services dans l'ordre
   Services/
     DataService      -- profils joueurs, DataStore, sauvegarde automatique
-    ShipService      -- apparition des vaisseaux, ownership, stats côté serveur, carburant
+    ShipService      -- apparition des vaisseaux, ownership, stats côté serveur, carburant, coque, déplacement (moveShip)
+    AsteroidService  -- impacts des astéroïdes de la ceinture sur la coque
     UpgradeService   -- achat et application des améliorations
     EconomyService   -- crédits et pièces
     FailureService   -- déclenchement des pannes et validation des réparations
