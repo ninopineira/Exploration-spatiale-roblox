@@ -50,7 +50,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
   - Vérif : `screen_capture` avec le marqueur et la distance qui diminue en approchant.
 - [ ] **2.7 Verrouillage par stats** `exec: principal` : une planète dont le `requiredRange` dépasse l'autonomie du vaisseau affiche « Hors de portée » et refuse l'atterrissage.
   - Vérif : un test avec des stats de base sur une planète lointaine est refusé, puis accepté avec des stats boostées via DevBridge.
-- [ ] **2.8 Surfaces restantes** `exec: luau-implementer` : une zone de surface pour chaque autre planète ou lune atterrissable (pour les géantes gazeuses, une station en orbite).
+- [ ] **2.8 Surfaces restantes** `exec: luau-implementer` : une zone de surface pour chaque autre planète ou lune atterrissable (pour Vénus, une station flottante dans les nuages ; pour les géantes gazeuses, une station en orbite).
   - Vérif : un atterrissage réussi sur chacune, listé dans la console.
 
 ## Phase 3 — Économie, améliorations et sauvegarde
@@ -131,23 +131,24 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 - 2026-12-18 — 0.3 — Configs de départ écrites par game-data-author : 11 corps célestes (diamètre ≤ 2 000, bord ≤ 14 600 studs, Y = 0), vaisseau `starter` (autonomie de base 6 000 studs), 4 améliorations × 5 niveaux, 4 pannes, touches ZQSD/WASD, thème UI, quêtes vides ; requiredRange = aller-retour depuis la Terre, Neptune seulement au réservoir niveau 5 — ReplicatedStorage/Shared/Config/{Planets, Ships, Upgrades, Failures, Controls, Theme, Quests}
 - 2026-12-18 — 0.4 — Baseplate et SpawnLocation supprimées ; StreamingEnabled false, FallenPartsDestroyHeight -50 000 (minimum), Gravity 196,2, EnableMouseLockOption false, Atmosphere supprimée, FogEnd 1e6, Sky.CelestialBodiesShown false ; `DevCommands` (Studio uniquement) crée `ServerStorage/DevBridge` avec la commande `ping` ; test : le cache `require` d'`execute_luau` n'est pas partagé (noté dans CLAUDE.md §5) ; `Net` : `Definitions` gelée et warning si un remote existant a la mauvaise classe (revue 0.2) — Workspace, Lighting, StarterPlayer, ServerScriptService/{Main, Dev/DevCommands (nouveau)}, ReplicatedStorage/Shared/Net, CLAUDE.md
 - 2026-12-18 — Phase 0 (revue) — Revue de phase sans bloquant ; corrigé : Lighting.SunRays et Lighting.DepthOfField désactivés (`Enabled = false`, à régler en 2.1), `Net` gelé (`table.freeze`) ; laissés pour plus tard (mineurs) : `pcall` autour des `Init()` dans les deux `Main`, timeout sur `Net.get`, `pcall` autour des commandes de DevCommands ; non-régression 0.1–0.4 : 4 PASS / 0 FAIL — Lighting, ReplicatedStorage/Shared/Net
+- 2026-12-18 — Phase 0 (seconde revue, rapports précédents non conservés) — Réponses aux Questions ouvertes appliquées : pas de Server Authority, `requiredRange` aller-retour et progression par réservoir inscrits dans CLAUDE.md §3 ; Vénus en `cloudStation` (station flottante dans les nuages, description revue). luau-reviewer : 0 bloquant ; corrigé : `pcall` + warning nommé autour des `Init()` des deux `Main`, préfixe client `[Main.client]`, timeout de 10 s sur `Net.get`, `pcall` autour des commandes DevBridge, CLAUDE.md (`surfaceType` dans `Surfaces/`, `Net` dans l'arborescence, touche M) ; non-régression 0.1–0.4 : 4 PASS / 0 FAIL, puis playtest après corrections sans erreur — ReplicatedStorage/Shared/{Net, Config/Planets}, ServerScriptService/{Main, Dev/DevCommands}, StarterPlayerScripts/Main, CLAUDE.md
 
 ## Blocages
 <!-- Case — problème — tentatives faites -->
+- Revue phase 0, à traiter avec les cases indiquées (rien d'exploitable aujourd'hui : modules encore vides, aucun remote écouté) :
+  - 1.2/1.3 — `Shared/Util/Signal` et `Shared/Util/Trove` sont vides : les implémenter avant la première connexion d'événement.
+  - 1.3 — `Net` n'a pas de limiteur de cadence commun : ajouter un helper (ex. `Net.RateLimit(player, remoteName, cooldown)`) avant le premier `OnServerEvent` (`ToggleBoard`), et l'exiger dans chaque case qui écoute un remote.
+  - 1.4/2.7 — `Shared/ShipStats` est vide : stats effectives et autonomie à implémenter avant le contrôle de vitesse et ZoneService.
+  - 3.1/3.2 — `DataService` est un stub : `pcall`, `version`, sauvegarde à la sortie, sauvegarde périodique et `BindToClose` font partie de la Vérif.
+  - 3.6/4.5 — `Config/Ships` n'a ni prix du plein, ni prix du remorquage, ni pièces de départ : ajouter `RefuelCostPerUnit`, `TowCost`, `TowFuelRefill` et `StartingParts` (game-data-author).
 
 ## Demandes à l'utilisateur
 <!-- Ce qui nécessite une action manuelle : modèles Blender, accès API, publication… L'utilisateur coche quand c'est fait. -->
 - [x] Publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security). Nécessaire pour 3.2.
-- [ ] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite. _(Constaté le 2026-12-18 : `save_place` fonctionne déjà, tu peux cocher.)_
-- [ ] Redémarrer Claude Code dans `C:\Projets\Jeu_roblox` pour charger `.claude/settings.json`, les 6 agents et les 3 skills.
+- [x] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite.
+- [x] Redémarrer Claude Code dans `C:\Projets\Jeu_roblox` pour charger `.claude/settings.json`, les 6 agents et les 3 skills.
 
 ## Questions ouvertes
 <!-- Choix de game design à faire valider. Les choix ci-dessous sont déjà appliqués à titre provisoire et ne bloquent rien. -->
-- Planètes fixes, sans orbite animée.
-- Impossible de descendre du vaisseau dans l'espace (pas de sortie extravéhiculaire).
-- Verrouillage par autonomie uniquement (`requiredRange`), pas par vitesse max.
-- Le pilote ne peut pas être éjecté par la touche Espace.
-- Les best practices Roblox (déc. 2026) recommandent Server Authority (`Workspace.AuthorityMode`, prédiction client) plutôt que `SetNetworkOwner` pour l'anti-triche. CLAUDE.md §3 impose la network ownership au pilote : ce choix est conservé ; à trancher avant la phase 1 si tu veux basculer.
-- `requiredRange` = aller-retour depuis la Terre (2 × distance Terre → planète). Progression : niveau 0 du réservoir → Lune, Vénus, Mercure, Mars ; puis ceinture (1), Jupiter (2), Saturne (3), Uranus (4), Neptune (5).
-- Vénus a une zone de surface (comme Mercure et Mars) malgré son atmosphère hostile ; les géantes gazeuses ont une station en orbite ; la ceinture a un astéroïde atterrissable type Cérès.
 - Coûts des améliorations et probabilités de pannes : valeurs de départ non équilibrées, à ajuster en playtest.
+- Le verrouillage par `requiredRange` utilisera l'autonomie **sans panne** (base + améliorations). Sinon, une fuite de carburant (consommation × 1,8) bloquerait l'atterrissage sur Mars avec le réservoir de base.

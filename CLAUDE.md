@@ -23,9 +23,11 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Une Part ne dépasse pas 2 048 studs par axe.** Aucun astre, Soleil compris, ne dépasse 2 048 studs de diamètre : les tailles relatives sont compressées en conséquence.
 - **Chaque planète a deux représentations :**
   - une **sphère vue depuis l'espace**, dans `Workspace/Space` ;
-  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs et chacune de 1 000 × 1 000 studs au plus.
+  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs et chacune de 1 000 × 1 000 studs au plus. Son contenu dépend du `surfaceType` de `Config/Planets` (zone au sol, astéroïde, station dans les nuages ou station en orbite), avec les mêmes règles de position et de taille.
 - **Atterrissage et décollage** : le serveur reprend la network ownership du vaisseau, le déplace avec son pilote par `PivotTo` entre l'espace et la surface, puis la rend au joueur. Le client affiche un fondu.
 - **Verrouillage par stats, pas par des murs.** Chaque planète a un `requiredRange` dans `Config/Planets`. L'autonomie du vaisseau vaut capacité du réservoir / consommation par stud à vitesse de croisière, calculée dans le seul module `Shared/ShipStats`. Si l'autonomie est inférieure à `requiredRange`, la planète affiche « Hors de portée » et l'atterrissage est refusé.
+  - `requiredRange` vaut l'aller-retour depuis la Terre : 2 × distance Terre → planète, arrondi à la centaine supérieure.
+  - Progression par niveau du réservoir : niveau 0 → Lune, Vénus, Mercure, Mars ; 1 → ceinture d'astéroïdes ; 2 → Jupiter ; 3 → Saturne ; 4 → Uranus ; 5 → Neptune.
 - **Planètes fixes** (pas d'orbite animée) dans cette version.
 - **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace.
 
@@ -38,14 +40,16 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 
 ### Planètes prévues
 Mercure, Vénus, Terre (avec la Lune et la station de départ), Mars, ceinture d'astéroïdes, Jupiter, Saturne, Uranus, Neptune. Les noms sont réels. Les descriptions en jeu restent courtes et factuellement correctes.
+Vénus n'a pas de zone au sol mais une station flottante dans les nuages, les géantes gazeuses ont une station en orbite, et la ceinture un astéroïde atterrissable type Cérès (champ `surfaceType` de `Config/Planets`).
 
 ### Vol du vaisseau
 - Le vaisseau est un Model avec une `PrimaryPart`, une seule assembly et un siège pilote. Il est piloté par `LinearVelocity` et `AlignOrientation`, jamais par des BodyMovers obsolètes.
 - Le pilote reçoit la network ownership de son vaisseau. Le client, propriétaire de la physique, règle localement `LinearVelocity` et `AlignOrientation` à partir de ses entrées.
+- **Pas de Server Authority** (`Workspace.AuthorityMode`), malgré les best practices Roblox : il impose `StreamingEnabled`, contraire à nos réglages, et l'anti-triche n'est pas critique pour ce jeu. On garde la network ownership du pilote et le contrôle de vitesse côté serveur ci-dessous.
 - **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais.
 - Le serveur calcule le carburant consommé à partir des positions qu'il observe. Il contrôle aussi la vitesse : au-delà de `MaxSpeed × BoostMultiplier × 1,2`, il reprend l'ownership et ramène la vitesse dans la limite.
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
-- Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir.
+- Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
 
 ## 4. Architecture du code
 
@@ -63,6 +67,7 @@ ReplicatedStorage/
       Controls       -- touches de chaque action
       Theme          -- polices, couleurs, tailles, marges de l'UI
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
+    Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
     Util/            -- Signal, Maid/Trove, formatage
   Remotes/           -- RemoteEvents / RemoteFunctions, créés par un module dédié
 
