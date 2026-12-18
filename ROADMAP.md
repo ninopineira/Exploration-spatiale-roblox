@@ -8,7 +8,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 ## Phase 0 — Mise en place
 
-- [ ] **0.1 Arborescence** `exec: principal` : créer les dossiers et modules vides décrits dans CLAUDE.md (section 4), avec `Main.server` et `Main.client` qui chargent tous les modules.
+- [x] **0.1 Arborescence** `exec: principal` : créer les dossiers et modules vides décrits dans CLAUDE.md (section 4), avec `Main.server` et `Main.client` qui chargent tous les modules.
   - Vérif : un playtest affiche dans la console un message d'initialisation par service et par contrôleur, sans erreur.
 - [ ] **0.2 Remotes** `exec: principal` : un module crée tous les RemoteEvents/RemoteFunctions nécessaires depuis une liste centrale.
   - Vérif : `execute_luau` (Server) liste les remotes présents dans `ReplicatedStorage/Remotes`.
@@ -126,6 +126,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 ## Journal
 <!-- Une ligne par case validée : date — case — ce qui a été fait — fichiers touchés -->
+- 2026-12-18 — 0.1 — Arborescence de CLAUDE.md §4 créée : services et contrôleurs vides avec `Init()`, configs vides, `Main` serveur et client qui initialisent tout dans l'ordre (scripts nommés `Main` dans Studio) — ReplicatedStorage/Shared/{Config/*, ShipStats, Util/{Signal,Trove,Format}}, ServerScriptService/{Main, Services/*, Dev/}, StarterPlayerScripts/{Main, Controllers/*}, ServerStorage/Assets, Workspace/{Space,Surfaces,Ships}
 
 ## Blocages
 <!-- Case — problème — tentatives faites -->
@@ -142,3 +143,4 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 - Impossible de descendre du vaisseau dans l'espace (pas de sortie extravéhiculaire).
 - Verrouillage par autonomie uniquement (`requiredRange`), pas par vitesse max.
 - Le pilote ne peut pas être éjecté par la touche Espace.
+- Les best practices Roblox (déc. 2026) recommandent Server Authority (`Workspace.AuthorityMode`, prédiction client) plutôt que `SetNetworkOwner` pour l'anti-triche. CLAUDE.md §3 impose la network ownership au pilote : ce choix est conservé ; à trancher avant la phase 1 si tu veux basculer.
