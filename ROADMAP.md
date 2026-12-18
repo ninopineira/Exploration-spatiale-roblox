@@ -137,7 +137,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 ## Demandes à l'utilisateur
 <!-- Ce qui nécessite une action manuelle : modèles Blender, accès API, publication… L'utilisateur coche quand c'est fait. -->
-- [ ] Publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security). Nécessaire pour 3.2.
+- [x] Publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security). Nécessaire pour 3.2.
 - [ ] Sauvegarder le place une fois à la main dans Studio, si ce n'est pas déjà fait : `save_place` ne fonctionne qu'ensuite. _(Constaté le 2026-12-18 : `save_place` fonctionne déjà, tu peux cocher.)_
 - [ ] Redémarrer Claude Code dans `C:\Projets\Jeu_roblox` pour charger `.claude/settings.json`, les 6 agents et les 3 skills.
 
