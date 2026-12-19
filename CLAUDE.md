@@ -113,7 +113,8 @@ StarterPlayer/StarterPlayerScripts/
     UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI et le repère de navigation)
     RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
     NavController      -- carte, cap vers la destination, distance
-    QuestController    -- dialogue des PNJ, journal de quêtes, échantillons à ramasser (construit QuestUI)
+    QuestController    -- dialogue des PNJ, échantillons à ramasser (construit QuestUI)
+    JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
 
 StarterGui/          -- vide : UIController construit HUD, ShopUI et MapUI, RepairController construit RepairUI, QuestController construit QuestUI, à partir de Config/Theme
 
