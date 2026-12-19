@@ -81,6 +81,7 @@ ReplicatedStorage/
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
+    QuestRules       -- règles des quêtes : état, quêtes proposées par une station, position des échantillons (serveur et client)
     Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
     Util/            -- Signal, Maid/Trove, formatage
   Remotes/           -- RemoteEvents / RemoteFunctions, créés par un module dédié
@@ -109,11 +110,12 @@ StarterPlayer/StarterPlayerScripts/
   Controllers/
     ShipController     -- entrées de vol, réglage local des contraintes
     CameraController   -- caméra de vol / caméra à pied
-    UIController       -- construit et met à jour les ScreenGui (sauf RepairUI et le repère de navigation)
+    UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI et le repère de navigation)
     RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
     NavController      -- carte, cap vers la destination, distance
+    QuestController    -- dialogue des PNJ, journal de quêtes, échantillons à ramasser (construit QuestUI)
 
-StarterGui/          -- vide : UIController construit HUD, ShopUI, QuestUI et MapUI, RepairController construit RepairUI, à partir de Config/Theme
+StarterGui/          -- vide : UIController construit HUD, ShopUI et MapUI, RepairController construit RepairUI, QuestController construit QuestUI, à partir de Config/Theme
 
 Workspace/
   Space/             -- Soleil, planètes, ceinture d'astéroïdes
