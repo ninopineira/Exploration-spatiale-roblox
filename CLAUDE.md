@@ -86,6 +86,7 @@ ReplicatedStorage/
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
     QuestRules       -- règles des quêtes : état, quêtes proposées par une station, position des échantillons (serveur et client)
+    Perks            -- règles des game passes et des livrées (serveur et boutique)
     Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
     Util/            -- Signal, Maid/Trove, formatage
   Remotes/           -- RemoteEvents / RemoteFunctions, créés par un module dédié
@@ -104,7 +105,7 @@ ServerScriptService/
     EconomyService   -- crédits et pièces
     FailureService   -- déclenchement des pannes et validation des réparations
     QuestService     -- quêtes actives, progression, récompenses
-    MonetizationService -- ProcessReceipt idempotent, game passes (phase 7)
+    MonetizationService -- ProcessReceipt idempotent, game passes, choix de la livrée (phase 7)
     ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
     TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
   Dev/
