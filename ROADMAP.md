@@ -117,7 +117,7 @@ Le tag `exec:` indique qui implémente la case : `principal` (l'agent principal)
 
 ## Phase 6 — Interface et finitions
 
-- [ ] **6.1 Carte du système** `exec: luau-implementer` : touche M, planètes visitées et verrouillées, position du joueur.
+- [x] **6.1 Carte du système** `exec: luau-implementer` : touche M, planètes visitées et verrouillées, position du joueur.
   - Vérif : `screen_capture`.
 - [ ] **6.2 Tutoriel** `exec: luau-implementer` : premières minutes guidées (monter dans le vaisseau, voler, atterrir sur la Lune, première amélioration).
   - Vérif : un nouveau profil déclenche le tutoriel, un profil existant non.
@@ -219,6 +219,7 @@ Règles de CLAUDE.md §3 (« Monétisation ») : pas d'achat aléatoire, tout ce
 - 2026-12-19 — **5.6 Fil rouge** : 8 chapitres (Lune, Mars, ceinture, Jupiter, Saturne, Uranus, Neptune, retour sur Terre), chacun pris là où le précédent se termine. Vérif : enchaînement complet simulé en playtest depuis un profil neuf, sans erreur ni warning ; les 5 réservoirs achetés à l'atelier avec les seuls gains des quêtes, carburant payé (2 103 crédits) ; une seule quête à répéter (`uranus_haul` × 2 avant le réservoir à 10 000) ; fin à 10 417 crédits et 22 pièces — ReplicatedStorage/Shared/Config/Quests
 - 2026-12-19 — Revue de fin de phase 5 (luau-reviewer) : 0 bloquant, 1 à corriger. Corrigé : accepter une quête ou ramasser un échantillon exige aussi que le vaisseau soit posé à la station (position du personnage falsifiable) ; une quête de réparation avec `failure` n'avance que pour cette panne ; tolérance de vitesse non prolongée par une autre panne ; `repair_nav` à 30 crédits. Re-vérifié en playtest. Le journal ouvert en vol suspend le pilotage, comme la réparation (assumé). Duplication de l'UI reportée sous 6.5 — ServerScriptService/Services/{QuestService, ShipService}, Config/Quests
 - 2026-12-19 — **Phase 5 validée** : revue sans bloquant, correction re-vérifiée, non-régression playtest-verifier 0.1 à 5.6 : 38 PASS / 0 FAIL, aucun warning de nos scripts (5.4 à 5.6 échantillonnées, rejouées en entier juste avant ; rotation à la souris de 1.4 non simulable ; plafond de dégâts de 4.2 inatteignable en jeu, garanti par le code). Place enregistrée avec la note « Phase 5 validée »
+- 2026-12-19 — **6.1 Carte du système** : nouveau `MapController` (touche M ou bouton « Carte [M] ») : vue de dessus à échelle radiale compressée, planètes visitées (contour vert), accessibles, hors de portée (grisées) selon l'autonomie, destination suivie, position et cap du joueur, volet d'infos au clic ou au survol ; planètes visitées publiées en Attributes `Visited_<id>` par ZoneService. Vérif : captures à pied sur Terre avec un profil neuf (Terre visitée, ceinture et au-delà verrouillées) et en vol près de Jupiter avec le réservoir 2 (ceinture et Jupiter déverrouillées) ; console propre. Place enregistrée avec la note « Case 6.1 validée » — StarterPlayerScripts/Controllers/{MapController, JournalController}, Main.client, ServerScriptService/Services/ZoneService, Config/{Theme, Flight}
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
