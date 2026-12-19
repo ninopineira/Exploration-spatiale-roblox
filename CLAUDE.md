@@ -81,6 +81,7 @@ ReplicatedStorage/
       Tutorial       -- étapes et textes du tutoriel
       Sounds         -- assets, volumes et réglages des sons
       Effects        -- réglages des effets visuels et des imposteurs du ciel
+      Strings        -- textes affichés au joueur, par écran
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
@@ -112,11 +113,12 @@ ServerScriptService/
 StarterPlayer/StarterPlayerScripts/
   Main.client        -- initialise tous les contrôleurs
   Controllers/
+    UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
     ShipController     -- entrées de vol, réglage local des contraintes
     CameraController   -- caméra de vol / caméra à pied
     UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
     RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
-    NavController      -- cap vers la destination, distance
+    NavController      -- cap vers la destination, distance (construit son repère NavMarker)
     QuestController    -- dialogue des PNJ, échantillons à ramasser (construit QuestUI)
     JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
     MapController      -- carte du système, touche M (construit MapUI)
