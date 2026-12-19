@@ -116,6 +116,7 @@ StarterPlayer/StarterPlayerScripts/
   Controllers/
     UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
     ShipController     -- entrées de vol, réglage local des contraintes
+    StoreController    -- onglets Boutique (Robux) et Livrées du panneau ShopUI
     CameraController   -- caméra de vol / caméra à pied
     UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
     RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
