@@ -79,6 +79,7 @@ ReplicatedStorage/
       Theme          -- polices, couleurs, tailles, marges de l'UI
       Monetization   -- developer products et game passes : ID, prix indicatif en Robux, effet (phase 7)
       Tutorial       -- étapes et textes du tutoriel
+      Sounds         -- assets, volumes et réglages des sons
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
@@ -119,6 +120,7 @@ StarterPlayer/StarterPlayerScripts/
     JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
     MapController      -- carte du système, touche M (construit MapUI)
     TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
+    SoundController    -- sons du vol, des pannes et de l'interface (AudioPlayer, côté client)
 
 StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairController RepairUI, QuestController QuestUI, MapController MapUI, TutorialController TutorialUI, à partir de Config/Theme
 
