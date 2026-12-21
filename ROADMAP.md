@@ -243,13 +243,14 @@ Règles de CLAUDE.md §3 (« Monétisation ») : pas d'achat aléatoire, tout ce
   - fichiers : Services/{ZoneService, ShipService, QuestService}, Config/Strings.
   Laissés (mineurs) : `getPilotedShip` en double (ZoneService, FailureService), `updatePrompt` recalculé à chaque image, valeurs de délai dans DataService, `busy` non levé si `onWrecked` plantait, coque basse à la station de départ réparée seulement à un atterrissage.
 - 2026-12-22 — 8.4 — Non-régression complète par playtest-verifier (place v105, après les corrections de la revue de phase 8) : 44 cases de 0.1 à 8.3, 0 FAIL, 30 PASS, 14 PASS partiels (souris en vol, BillboardGui, quêtes 5.4-5.6 terminées par DevBridge, sons achat/récompense/clic non entendus, multijoueur non relancé, achats Robux et vrai DataStore non testables, 1366×768 non rejoué). 2.0 complétée par un balayage des sources (aucun nom d'Attribute, couleur ou police en dur hors Config ; `SeatPart` lu côté client par ShipController seul). Playtest de contrôle refait ensuite (atelier, décollage, vol, Lune, descente) : console sans erreur
+- 2026-12-22 — **Phase 8 validée** : revue de fin de phase (luau-reviewer) 0 bloquant, point à corriger traité et vérifié (zone gardée au-dessus de la plateforme, remorquage et réapparition vers la dernière station) ; non-régression playtest-verifier 0.1–8.3 : 0 FAIL (case 8.4) ; place enregistrée avec la note « Phase 8 validée » (version 105, celle des corrections, sans changement depuis)
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
 
 ## Demandes à l'utilisateur
 <!-- Ce qui nécessite une action manuelle : modèles Blender, accès API, publication… L'utilisateur coche quand c'est fait. -->
-- [ ] Rouvrir le place dans Roblox Studio avec « Enable Studio as MCP server » activé (2026-12-21 : aucun Studio connecté au MCP). Restent ensuite : corrections de la revue de fin de phase 8, case 8.4, clôture « Phase 8 validée ».
+- [x] Rouvrir le place dans Roblox Studio avec « Enable Studio as MCP server » activé (2026-12-21 : aucun Studio connecté au MCP). Restent ensuite : corrections de la revue de fin de phase 8, case 8.4, clôture « Phase 8 validée ».
 - [ ] Limiter le serveur à 15 joueurs au plus (Creator Dashboard > Places > Access, « Server size ») : il est à 60, alors que les plateformes ont 15 emplacements de stationnement. Au-delà, les vaisseaux apparaissent hors de la plateforme.
 - [ ] Créer sur le Creator Dashboard les developer products (packs de crédits, plein instantané, remorquage instantané, kit de pièces) et les game passes (VIP, cosmétiques du vaisseau) de la phase 7, et donner leurs IDs. En attendant, Claude travaille avec les IDs provisoires de `Config/Monetization`.
 - [ ] Pour la case 7.4 : faire à la main un achat de test dans Studio depuis l'onglet Robux de la boutique (Studio simule l'achat, sans débit réel) et dire si le produit a bien été accordé.
