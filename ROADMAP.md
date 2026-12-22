@@ -273,7 +273,7 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
   - Vérif : le modèle calé donne de 2 h 33 à 3 h 27 entre l'arrivée à Neptune et la fin du second fil rouge ; enchaînement rejoué en playtest.
 - [x] **11.5 Poids des achats Robux** `exec: game-data-author` : le modèle rejoué avec chaque produit acheté une fois, puis chaque pass, puis tout ensemble. Ajuster `Config/Monetization` si besoin, et recalculer les équivalents en temps de jeu affichés dans la boutique.
   - Vérif : chaque achat pris seul fait gagner 30 % du parcours au plus ; aucun palier n'exige un achat ; valeur du cumul affichée.
-- [ ] **11.6 Bilan avant/après** `exec: principal` : tableau de progression final et dernière mesure de performance dans les deux lieux.
+- [x] **11.6 Bilan avant/après** `exec: principal` : tableau de progression final et dernière mesure de performance dans les deux lieux.
   - Vérif : tableau avant/après par palier dans le Journal (crédits par heure, coût cumulé, temps estimé) ; parts et images/s dans le budget.
 - [ ] **11.7 Non-régression complète** `exec: playtest-verifier` : rejouer les vérifications de toutes les phases, de 0 à 11, dans les deux lieux.
   - Vérif : un récapitulatif case par case (PASS, partiel ou FAIL, avec sa preuve), 0 FAIL ; chaque partiel dit ce qui manque et qui peut le tester.
@@ -436,6 +436,25 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 - 2026-12-22 — 11.3 — Système solaire équilibré : Neptune en 3 h 42 dans le modèle calé (3 h 35 à 4 h 15 selon le boost, les erreurs et la lecture), 3 répétitions au plus par palier, paliers de 16 / 30 / 45 / 59 / 61 / 11 min, aucun tour à perte. Réservoirs 1 500 / 2 500 / 4 800 / 6 500 / 11 000 ; niveaux 4 et 5 des autres améliorations moins chers ; plein à 0,25 crédit l'unité au lieu de 0,5 ; récompenses à partir de Jupiter proches de la durée du trajet (elles doublaient à chaque palier, et le moindre bonus sautait des paliers) ; 8 frets répétables ajoutés (faits vérifiés, sources NASA/ESA). Une première version (carburant à 0,5) a été écartée : trop sensible au boost et au VIP. Playtest : de 100 crédits à Neptune, 145 trajets (vols abrégés, carburant déduit), 5 réservoirs payés par les gains, solde jamais à 0, 0 avertissement ; les 14 fiches du donneur de la Terre s'affichent sans coupure. À chaque niveau de réservoir, un fret au départ de la Terre rapporte au moins 4 fois le plein — Config/{Quests, Upgrades, Economy}
 - 2026-12-22 — 11.4 — Second système équilibré : 3 h 01 de Neptune à `zel_story_5` dans le modèle calé (2 h 49 à 3 h 18 selon le boost et les erreurs pris séparément ; 3 h 38 au pire si les deux s'ajoutent), Neptune inchangé à 3 h 42, 3 répétitions au plus par palier. Odyssée à 10 000 crédits au lieu de 15 000, améliorations × 1,4 au lieu de 1,5, récompenses `zel_` proches de la durée du trajet, 8 frets répétables ajoutés. Paliers : achat et saut 29 min, puis 13 / 18 / 37 / 38 / 38 / 8 min. Playtest : Odyssée achetée à la Terre (10 176 → 176 crédits, refusée sans le chapitre 7), puis les 5 chapitres de Zelvaris en 90 trajets avec ce solde (lieu solaire, système forcé, vols abrégés), 5 réservoirs payés, solde jamais sous 105, 0 avertissement — Config/{Quests, Ships}
 - 2026-12-22 — 11.5 — Poids des achats dans le modèle (parcours complet de 6 h 43 sans achat) : petit pack 4,0 %, moyen 9,7 %, grand 18,4 %, plein 0,7 %, remorquage 0,7 %, pièces 4,5 %, VIP 27,9 % (22,6 à 28,5 % selon les variantes), cosmétiques 0 %, tout ensemble 41,7 %. Le VIP passe de +50 % à +15 % de crédits (à +50 %, il faisait gagner 53 % du parcours) ; montants et prix en Robux des packs inchangés ; équivalents en jeu recalculés ; plein sans objet converti en 80 crédits. Aucun palier n'exige un achat (parcours sans achat joué en 11.3 et 11.4). Playtest : `deliver_mars` 180 → 207 crédits avec le VIP, plein acheté réservoir plein → +80, tous les textes de l'onglet Boutique tiennent, 0 avertissement — Config/Monetization
+- 2026-12-22 — 11.6 — Bilan avant/après (modèle calé, joueur sans achat). « Avant » : valeurs mesurées en 11.1, avant calage. Coût cumulé : réservoir qui clôt le palier compris.
+
+  | Palier | Durée avant → après | Cumul après | Crédits/h avant → après | Coût cumulé avant → après | Répétitions max avant → après |
+  |---|---|---|---|---|---|
+  | Pionnier 0 (Lune, Vénus, Mercure, Mars) | 9 → 16 min | 0 h 15 | 3 074 → 6 616 | 450 → 1 700 | 1 → 2 |
+  | Pionnier 1 (ceinture) | 24 → 31 min | 0 h 46 | 4 623 → 7 120 | 1 650 → 4 700 | 4 → 3 |
+  | Pionnier 2 (Jupiter) | 10 → 45 min | 1 h 31 | 15 481 → 8 172 | 3 600 → 9 650 | 1 → 3 |
+  | Pionnier 3 (Saturne) | 10 → 59 min | 2 h 30 | 36 642 → 9 803 | 9 500 → 17 550 | 1 → 3 |
+  | Pionnier 4 (Uranus) | 11 → 61 min | 3 h 31 | 57 073 → 13 119 | 19 500 → 28 550 | 1 → 3 |
+  | Pionnier 5 (Neptune) | 8 → 11 min | **3 h 42** | 42 440 → 13 594 | 19 500 → 28 550 | 1 → 1 |
+  | Achat de l'Odyssée, saut | 12 → 29 min | 4 h 11 | 62 153 → 18 638 | 34 500 → 38 550 | 2 → 3 |
+  | Odyssée 0 (Nacrine, Sirocelle) | 0 → 13 min | 4 h 24 | — → 10 454 | 34 875 → 40 650 | 0 → 3 |
+  | Odyssée 1 (Ignavelle) | 1 → 18 min | 4 h 42 | — → 14 149 | 36 225 → 44 430 | 0 → 3 |
+  | Odyssée 2 (Ceinture des Éclats) | 15 → 37 min | 5 h 19 | 18 777 → 14 110 | 39 675 → 51 850 | 1 → 3 |
+  | Odyssée 3 (Cristavel) | 10 → 38 min | 5 h 58 | 44 195 → 18 549 | 46 725 → 61 230 | 1 → 3 |
+  | Odyssée 4 (Volutaire, Tessèle) | 19 → 38 min | 6 h 36 | 66 026 → 29 976 | 63 525 → 78 310 | 3 → 3 |
+  | Odyssée 5 (Frimaze, fin) | 7 → 8 min | **6 h 43** | 88 981 → 31 402 | 63 525 → 78 310 | 1 → 1 |
+
+  Neptune : 1 h 13 → 3 h 42 (cible 3 h 24 à 4 h 36). Second système : 1 h 03 → 3 h 01 (cible 2 h 33 à 3 h 27). Performances, lieu solaire : 2 109 parts, 237 au plus par zone (Terre) ; parcours fixe de 9.1 : 59,6 images/s à pied, 59,9 en vol, 60,0 à l'atterrissage sur Mars. Second lieu : 2 091 parts, 242 au plus par zone (Ondrelle), 59,9 à 60,1 images/s dans 4 zones, à pied seulement (le vol attend le code, 10.3) — aucun fichier du jeu modifié
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
