@@ -146,6 +146,7 @@ ServerScriptService/
       EconomyService   -- crédits et pièces
       FailureService   -- déclenchement des pannes et validation des réparations
       QuestService     -- quêtes actives, progression, récompenses
+      HangarService    -- achat et choix du vaisseau actif
       MonetizationService -- ProcessReceipt idempotent, game passes, choix de la livrée (phase 7)
       ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
       TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
