@@ -70,7 +70,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - **Soleil** : sans collision, mais entouré d'une zone de chaleur qui abîme la coque quand on s'en approche. Le serveur la détecte par la distance au Soleil, comme les impacts d'astéroïdes (case 4.2).
 - **Astéroïdes** : les dégâts d'un impact sont proportionnels à la vitesse d'impact, avec un plafond (case 4.2).
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
-- Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
+- Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant) et, à pied, pour courir (`Flight.runSpeed`), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
 
 ### Vaisseaux (phase 10)
 - `Config/Ships` est un catalogue. Le Pionnier est le vaisseau de départ. Le second vaisseau, plus grand, a de meilleures stats de base et un hyperpropulseur ; il s'achète à l'atelier de la Terre, **en crédits seulement**, une fois Neptune atteinte (`story_neptune`). Il navigue aussi dans tout le système solaire, avec les mêmes règles que le Pionnier.
@@ -173,8 +173,9 @@ StarterPlayer/StarterPlayerScripts/
       LightingController -- applique à Lighting le profil de la zone affichée ou de l'espace
       UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
       RepairController   -- panneau RepairUI et mini-jeux de réparation côté client (pannes, installations des quêtes)
-      NavController      -- cap vers la destination, distance (construit son repère NavMarker)
-      QuestController    -- PNJ ou installation le plus proche et invite [E] (registerTalker), dialogue des donneurs, repère de l'étape des quêtes à pied (construit QuestUI)
+      WalkController     -- course à pied (Shift)
+      NavController      -- repère NavMarker : destination en vol, étape de la quête suivie à pied, avec la distance
+      QuestController    -- PNJ ou installation le plus proche et invite [E] (registerTalker), dialogue des donneurs et « ! » au-dessus de ceux qui ont une quête disponible, cristal de l'étape des quêtes à pied (construit QuestUI)
       JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
       MapController      -- carte du système, touche M (construit MapUI)
       TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
