@@ -21,7 +21,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Chaque système stellaire est un lieu (place) distinct de la même expérience** (phase 10). Le système solaire est le lieu de départ. À l'intérieur d'un système, tout tient dans un seul lieu : espace et surfaces, sans TeleportService.
 - **Chaque lieu sait quel système il héberge** par `Config/Systems` (PlaceId → système). Un PlaceId inconnu vaut le système solaire, avec un warning. Le code ne lit les astres que par `Shared/Systems`, qui ne renvoie que ceux du système courant. Les ids d'astres et de quêtes sont uniques entre systèmes.
 - **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. La conversion en package et la publication d'une version sont faites à la main par l'utilisateur ; avant tout test dans le second lieu, on compare les empreintes du code des deux lieux.
-- **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Un écran de chargement personnalisé couvre le trajet. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
+- **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Le saut est gratuit et ne consomme pas de carburant. Un écran de chargement personnalisé couvre le trajet. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
 - **Profil et saut** : le profil est bloqué, sauvegardé, puis libéré avant le saut, et rechargé à l'arrivée. Pas de saut si la sauvegarde échoue ; si le saut échoue, le serveur reprend le verrou. Le verrou de session s'appuie sur un identifiant créé au démarrage du serveur, pas sur `game.JobId`, qui est vide dans les tests Studio.
 - **Ajouter un système** ne demande que des données (`Config/Systems`, `Planets`, `Quests`, `Npcs`) et un lieu construit, aucune nouvelle logique.
 - **Distances compressées.** Les planètes gardent leur ordre et des tailles relatives plausibles. Chaque système tient dans un rayon d'environ 15 000 studs autour de l'origine, à peu près dans le plan Y = 0.
@@ -72,7 +72,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
 
 ### Vaisseaux (phase 10)
-- `Config/Ships` est un catalogue. Le Pionnier est le vaisseau de départ. Le second vaisseau, plus grand, a de meilleures stats de base et un hyperpropulseur ; il s'achète à l'atelier de la Terre, **en crédits seulement**, une fois Neptune atteinte (`story_neptune`).
+- `Config/Ships` est un catalogue. Le Pionnier est le vaisseau de départ. Le second vaisseau, plus grand, a de meilleures stats de base et un hyperpropulseur ; il s'achète à l'atelier de la Terre, **en crédits seulement**, une fois Neptune atteinte (`story_neptune`). Il navigue aussi dans tout le système solaire, avec les mêmes règles que le Pionnier.
 - Le joueur choisit son vaisseau actif dans une station. Chaque vaisseau garde ses propres niveaux d'amélioration, son carburant et sa coque. Hors du système solaire, seul un vaisseau à hyperpropulseur peut être actif.
 - Un vaisseau tient dans un emplacement de stationnement (30 studs d'écart) : 26 × 28 studs au plus.
 
@@ -80,7 +80,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - **Atelier** : il s'ouvre par le bouton « Atelier [B] » ou la touche B dès que le vaisseau est posé à une station, à pied ou à bord, sans terminal ni PNJ. Une amélioration achetée garde le carburant et la coque courants.
 - **Carburant** : un joueur n'est jamais bloqué. Le remorquage ne prend jamais plus que le solde, et un plein de secours gratuit remonte le carburant jusqu'à `TowFuelRefill`. Carburant et coque sont gardés d'une session à l'autre.
 - **Réparations** : depuis le cockpit (touche H), vaisseau à l'arrêt. Un mini-jeu raté se recommence sans pénalité. La panne de navigation se répare sans pièce.
-- **Coque** : aujourd'hui, se poser à une station la répare gratuitement. La règle définitive (gratuite, ou payante à l'atelier) reste à choisir par l'utilisateur : case 9.3 et « Questions ouvertes ».
+- **Coque** : se poser à une station la répare gratuitement. À 0, le vaisseau explose puis repart remis à neuf de sa dernière station, pour `WreckCost` crédits au plus (jamais plus que le solde).
 - **Quêtes répétables** : une quête `repeatable` se reprend après avoir été terminée, pour qu'un joueur ait toujours un revenu.
 - **Abandon** (case 9.2) : une quête en cours s'abandonne depuis le journal, sans pénalité. Seule sa progression est perdue.
 
