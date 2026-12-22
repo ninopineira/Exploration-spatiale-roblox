@@ -103,7 +103,7 @@ L'arborescence ci-dessous est la cible des phases 9 et 10 ; ce qui n'existe pas 
 ReplicatedStorage/
   Shared/            -- [package]
     Config/
-      Systems        -- (10.2) systèmes stellaires : PlaceId, étoile, lumière, station principale, point de saut
+      Systems        -- systèmes stellaires : PlaceId, étoile, lumière, station principale, point de saut
       Planets        -- système, nom, position, rayon, requiredRange, description
       Ships          -- catalogue des vaisseaux : stats de base, prix, déblocage, hyperpropulseur (catalogue : 10.10)
       Npcs           -- PNJ d'ambiance : zone, nom, position, répliques
@@ -118,7 +118,7 @@ ReplicatedStorage/
       Sounds         -- assets, volumes et réglages des sons
       Effects        -- réglages des effets visuels et des imposteurs du ciel
       Strings        -- textes affichés au joueur, par écran
-    Systems          -- (10.2) système du lieu courant et ses astres ; seul lecteur de Config/Planets
+    Systems          -- système du lieu courant et ses astres ; seul lecteur de Config/Planets
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
@@ -188,7 +188,7 @@ Workspace/
 - **Remotes** : un seul module crée les remotes, et chaque remote reçu est validé (types, distances, cooldown).
 - **DataStore** : tous les appels sont enveloppés dans `pcall`, avec un schéma versionné (`version` dans le profil), une sauvegarde à la déconnexion, une sauvegarde périodique et `BindToClose`.
 - **Monde statique construit en datamodel Edit** (planètes, surfaces, gabarit du vaisseau) et sauvegardé dans le place. Seul ce qui est dynamique (vaisseaux des joueurs, effets) est créé au runtime, avec les PNJ d'ambiance, placés d'après `Config/Npcs`.
-- **DevCommands** expose les commandes de test (`ping`, `setFuel`, `setHull`, `addCredits`, `setUpgradeLevel`, `forceFailure`, `setDestination`, `teleportShip`, `advanceQuest`…) via `ServerStorage/DevBridge:Invoke(commande, nomJoueur, ...)`. Les vérifications passent par ce pont plutôt que par un `require` direct, qui peut renvoyer une autre copie du module que celle du jeu. Rien de tout cela n'existe hors de Studio.
+- **DevCommands** expose les commandes de test (`ping`, `setFuel`, `setHull`, `addCredits`, `setUpgradeLevel`, `forceFailure`, `setDestination`, `teleportShip`, `advanceQuest`, `setSystem`…) via `ServerStorage/DevBridge:Invoke(commande, nomJoueur, ...)`. Les vérifications passent par ce pont plutôt que par un `require` direct, qui peut renvoyer une autre copie du module que celle du jeu. Rien de tout cela n'existe hors de Studio.
 - **Logs** : chaque `print`/`warn` est préfixé par `[NomDuModule]`, pour distinguer nos messages de ceux de Studio et des plugins.
 - **Pas de modèles gratuits contenant des scripts.** Un asset inséré depuis la Toolbox ou le Creator Store est nettoyé de tout Script ou LocalScript avant usage.
 - Noms en anglais dans le code, textes affichés au joueur en français.
