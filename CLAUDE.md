@@ -106,7 +106,7 @@ ReplicatedStorage/
       Systems        -- (10.2) systèmes stellaires : PlaceId, étoile, lumière, station principale, point de saut
       Planets        -- système, nom, position, rayon, requiredRange, description
       Ships          -- catalogue des vaisseaux : stats de base, prix, déblocage, hyperpropulseur (catalogue : 10.10)
-      Npcs           -- (9.5) PNJ d'ambiance : zone, nom, position, répliques
+      Npcs           -- PNJ d'ambiance : zone, nom, position, répliques
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
       Failures       -- types de pannes, probabilités, effets, réparation
@@ -131,7 +131,7 @@ ReplicatedStorage/
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
     Buildings/       -- (9.8) kit de bâtiments des quartiers
-    Npc              -- (9.5) gabarit des PNJ d'ambiance
+    Npc              -- gabarit des PNJ d'ambiance
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
 ServerScriptService/
@@ -148,7 +148,7 @@ ServerScriptService/
       MonetizationService -- ProcessReceipt idempotent, game passes, choix de la livrée (phase 7)
       ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
       TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
-      NpcService       -- (9.5) place les PNJ d'ambiance du système courant
+      NpcService       -- place les PNJ d'ambiance du système courant
       JumpService      -- (10.7) saut entre systèmes : contrôles, libération du profil, TeleportAsync, reprise après échec
     Dev/
       DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
@@ -164,14 +164,14 @@ StarterPlayer/StarterPlayerScripts/
       UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
       RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
       NavController      -- cap vers la destination, distance (construit son repère NavMarker)
-      QuestController    -- dialogue des PNJ, échantillons à ramasser (construit QuestUI)
+      QuestController    -- PNJ le plus proche et invite [E] (registerTalker), dialogue des donneurs de quêtes, échantillons à ramasser (construit QuestUI)
       JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
       MapController      -- carte du système, touche M (construit MapUI)
       TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
       SoundController    -- sons du vol, des pannes et de l'interface (AudioPlayer, côté client)
       EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
       SkyController      -- imposteurs des astres lointains
-      NpcController      -- (9.5) invite et répliques des PNJ d'ambiance
+      NpcController      -- répliques des PNJ d'ambiance (construit NpcUI), inscrits auprès de QuestController
       JumpController     -- (10.8) invite du point de saut et écran de chargement (construit JumpUI)
 
 StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairController RepairUI, QuestController QuestUI, MapController MapUI, TutorialController TutorialUI, à partir de Config/Theme
