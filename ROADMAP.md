@@ -575,6 +575,10 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
   | Atterrissage (8 s) | 58,3 i/s, p99 27,8 ms | 57,2 i/s, p99 26,9 ms | non mesuré | 59,9 i/s, p99 19,0 ms | 55 i/s : tenu |
 
   Le lieu solaire perd 1 à 3 images/s, cause non établie (les deux fenêtres de Studio étaient ouvertes). Saut : 4 à 7 s entre la sauvegarde au départ et la reprise du profil à l'arrivée. Empreintes identiques dans les deux lieux — aucun fichier modifié
+- 2026-12-22 — Phase 10 validée — Relecture des corrections (`luau-reviewer`) : 0 bloquant, 0 à corriger, 4 mineurs laissés. Non-régression complète des phases 0 à 11 (`playtest-verifier`) : 93 cases, 79 PASS, 14 partiels, 0 FAIL ; 0 erreur et 0 warning de nos scripts en jeu normal. Quatre partiels complétés par l'agent principal le même jour : 10.3 (publication réelle), 10.5 (verrou étranger : 4 attentes, puis dernière version chargée), 10.9 (3 allers-retours, copie de l'écran d'arrivée), 10.10 (stats des deux vaisseaux aux niveaux 0 et 5 ; le repli `DEFAULT_SHIP` de ShipService est voulu). Restent 10 partiels :
+  - à faire par l'utilisateur : 1.4 (orientation à la souris, déjà testée à la main), 6.5 et 10.13 (lisibilité à l'œil en 1366×768), 7.4 (achat de test), 8.1 (deux joueurs) ;
+  - prouvés le jour de la case, non rejoués : 9.5 (PNJ ajouté par la config seule), 9.12 (tableau des sources), 10.2 (système de test à 2 astres), 10.4 (vrai profil v1), 11.2 (5 boucles chronométrées).
+  - Vu en petite fenêtre (643×404) : les boutons Carte et Quêtes recouvrent la jauge de vitesse et les invites [E] ; le panneau du tutoriel cache le vaisseau. Accord à corriger : « [R] Plein — 1 crédits ». Ondrelle est à 249 parts sur 250. Rien de corrigé ici.
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
