@@ -38,6 +38,22 @@ local PALETTES = {
 		pine = rgb(44, 100, 66), trunk = rgb(110, 76, 48), water = rgb(58, 132, 190), stone = rgb(170, 166, 154),
 		rock = rgb(170, 166, 154),
 	},
+	moon = {
+		wall = rgb(232, 234, 240), wallSand = rgb(196, 198, 206), wallClay = rgb(168, 172, 184), wallSteel = rgb(214, 220, 230),
+		roof = rgb(64, 112, 190), roofDark = rgb(70, 76, 92), trim = rgb(250, 200, 56), dark = rgb(52, 58, 72),
+		metal = rgb(130, 138, 152), metalLight = rgb(222, 226, 234), window = rgb(120, 180, 235), windowCool = rgb(80, 170, 255),
+		light = rgb(225, 240, 255), beacon = rgb(80, 170, 255), path = rgb(116, 122, 142), floor = rgb(140, 146, 160),
+		warning = rgb(250, 196, 40), panel = rgb(40, 70, 140), rock = rgb(128, 128, 134), rockLight = rgb(158, 158, 164),
+		ice = rgb(190, 225, 240), regolith = rgb(146, 146, 152), foil = rgb(214, 170, 72),
+	},
+	mercury = {
+		wall = rgb(190, 134, 74), wallSand = rgb(212, 164, 94), wallClay = rgb(142, 92, 54), wallSteel = rgb(166, 118, 72),
+		roof = rgb(112, 76, 48), roofDark = rgb(74, 54, 42), trim = rgb(255, 122, 30), dark = rgb(48, 40, 36),
+		metal = rgb(128, 104, 84), metalLight = rgb(224, 194, 144), window = rgb(214, 128, 52), windowCool = rgb(255, 170, 80),
+		light = rgb(255, 214, 160), beacon = rgb(255, 128, 32), path = rgb(82, 68, 58), floor = rgb(110, 90, 72),
+		warning = rgb(255, 122, 30), panel = rgb(52, 44, 60), rock = rgb(98, 88, 80), rockLight = rgb(126, 112, 100),
+		ice = rgb(200, 232, 244), regolith = rgb(112, 100, 90), foil = rgb(226, 170, 90),
+	},
 }
 
 local function makeZone(zoneName, palette)
@@ -678,6 +694,136 @@ local function makeZone(zoneName, palette)
 		cylinder(add, "Wheel", 0, 2.9, -7.9, 0.4, 2.6, P.roofRed, Metal, { rot = alongZ })
 		cylinder(add, "Pipe", 0, 0.5, -7, 16, 0.9, P.metal, Metal, { rot = CFrame.identity })
 		return model
+	end
+
+	B.part, B.world, B.light = part, world, light
+	return B
+end
+
+--------------------------------------------------------------------------------
+-- Avant-postes sans atmosphère (Lune et Mercure, 12.12) : à appliquer sur le résultat de makeZone,
+--   local B = addOutposts(makeZone("Mercury", PALETTES.mercury))
+-- Palettes avec les clés regolith et foil (moon, mercury).
+--------------------------------------------------------------------------------
+local function addOutposts(B)
+	local P, V = B.palette, Vector3.new
+	local Metal, Neon, Smooth = Enum.Material.Metal, Enum.Material.Neon, Enum.Material.SmoothPlastic
+	local Rock, Sand, Foil = Enum.Material.Rock, Enum.Material.Sand, Enum.Material.Foil
+	local alongZ = CFrame.Angles(0, math.rad(90), 0)
+	local upright = CFrame.Angles(0, 0, math.rad(90))
+	local function cyl(add, name, x, y, z, height, diameter, color, material, rot)
+		return add(name, x, y, z, V(height, diameter, diameter), color, material, { shape = Enum.PartType.Cylinder, rot = rot or upright })
+	end
+
+	-- WedgePart dans le repère d'un Model : pente vers -Z, tournée de `turn` (rad) autour de Y.
+	function B.pivotWedge(model, name, x, y, z, size, color, material, turn)
+		local p = Instance.new("WedgePart")
+		p.Name, p.Anchored, p.Size, p.Color, p.Material = name, true, size, color, material or Smooth
+		p.CFrame = model.WorldPivot * CFrame.new(x, y, z) * CFrame.Angles(0, turn or 0, 0)
+		p.Parent = model
+		return p
+	end
+
+	-- Module pressurisé à demi enterré (9 parts), porte vers -Z.
+	function B.buriedModule(parent, name, x, z, yaw, band)
+		local add, m = B.model(parent, name, x, z, yaw, "closed")
+		cyl(add, "Hull", 0, 3.5, 0, 22, 14, P.wall, Metal, alongZ)
+		cyl(add, "Band", 0, 3.5, -5, 2.4, 14.6, band, Smooth, alongZ)
+		B.pivotWedge(m, "BermLeft", -9, 3, 1, V(20, 6, 6), P.regolith, Sand, math.rad(90))
+		B.pivotWedge(m, "BermRight", 9, 3, 1, V(20, 6, 6), P.regolith, Sand, math.rad(-90))
+		B.pivotWedge(m, "BermBack", 0, 3, 14, V(14, 6, 6), P.regolith, Sand, math.pi)
+		add("Porch", 0, 4, -12, V(8, 8, 3), P.wallClay, Metal)
+		add("Door", 0, 3, -13.6, V(4.6, 6, 0.3), band)
+		add("DoorLight", 0, 7, -13.7, V(3, 0.4, 0.3), P.light, Neon)
+		cyl(add, "Hatch", 0, 10.8, 3, 1, 5, band, Metal)
+		return m
+	end
+
+	-- Casemate basse à bouclier thermique (8 parts), porte vers -Z.
+	function B.bunker(parent, name, x, z, yaw, wall)
+		local add, m = B.model(parent, name, x, z, yaw, "closed")
+		add("Body", 0, 4, 0, V(18, 8, 13), wall or P.wall, Metal)
+		B.pivotWedge(m, "ButtressLeft", -11.5, 3.5, 0, V(13, 7, 5), P.roofDark, Metal, math.rad(90))
+		B.pivotWedge(m, "ButtressRight", 11.5, 3.5, 0, V(13, 7, 5), P.roofDark, Metal, math.rad(-90))
+		add("Shield", 0, 11.6, -1, V(25, 0.8, 19), P.foil, Foil, { rot = CFrame.Angles(math.rad(-9), 0, 0) })
+		add("ShieldStruts", 0, 9.4, 1, V(14, 3, 1), P.dark, Metal)
+		add("Door", -4.5, 3, -6.6, V(4.4, 6, 0.3), P.trim)
+		add("Slit", 3.5, 5.2, -6.6, V(8, 1.2, 0.3), P.window, Neon)
+		add("Vent", 5, 9, 4, V(4, 2, 3), P.roofDark, Metal)
+		return m
+	end
+
+	-- Ombrière (6 parts), on passe dessous.
+	function B.sunShade(parent, name, x, z, yaw)
+		local add, m = B.model(parent, name, x, z, yaw)
+		add("Roof", 0, 10, 0, V(16, 0.6, 12), P.foil, Foil, { rot = CFrame.Angles(math.rad(10), 0, 0) })
+		add("Edge", 0, 8.9, -6, V(16.4, 0.8, 0.6), P.trim)
+		for i, p in { { -7, -5 }, { 7, -5 }, { -7, 5 }, { 7, 5 } } do
+			add("Post" .. i, p[1], p[2] < 0 and 4.6 or 5.5, p[2], V(0.7, p[2] < 0 and 9.2 or 11, 0.7), P.dark, Metal)
+		end
+		return m
+	end
+
+	-- Passage surélevé entre deux points { x, z } : tube et deux étais (3 parts) ajoutés au Model `m`.
+	function B.tube(m, name, a, b, height)
+		local pa, pb = B.world(a[1], a[2], height), B.world(b[1], b[2], height)
+		B.part(m, name, CFrame.lookAt((pa + pb) / 2, pb), V((pb - pa).Magnitude, 4.6, 4.6), P.wall, Metal,
+			{ shape = Enum.PartType.Cylinder, rot = alongZ })
+		for i, t in { 0.33, 0.67 } do
+			local at = pa:Lerp(pb, t)
+			B.part(m, name .. "Strut" .. i, CFrame.new(at.X, B.spot.Y - 1 + (height - 2.3) / 2, at.Z), V(0.8, height - 2.3, 0.8),
+				P.metal, Metal)
+		end
+	end
+
+	-- Galerie de mine praticable (26 parts, 1 PointLight) : entrée vers -Z, filon au fond.
+	function B.mineTunnel(parent, x, z, yaw)
+		local add, m = B.model(parent, "MineTunnel", x, z, yaw)
+		add("Floor", 0, 0.1, -2, V(14, 0.2, 40), P.floor, Enum.Material.Slate, { nc = true })
+		add("WallLeft", -10, 6, -1, V(7, 13, 38), P.rock, Rock, { rot = CFrame.Angles(0, 0, math.rad(-6)) })
+		add("WallRight", 10, 6, -1, V(7, 13, 38), P.rock, Rock, { rot = CFrame.Angles(0, 0, math.rad(6)) })
+		add("WallBack", 0, 6.5, 20, V(27, 13, 7), P.rock, Rock)
+		add("Roof", 0, 14.4, 0, V(28, 4, 42), P.rockLight, Rock)
+		add("HumpA", -4, 19, 6, V(18, 6, 22), P.rock, Rock, { rot = CFrame.Angles(0, math.rad(20), math.rad(7)) })
+		add("HumpB", 6, 18.4, -9, V(14, 5, 16), P.rock, Rock, { rot = CFrame.Angles(0, math.rad(-28), math.rad(-6)) })
+		for i, lz in { -20, -6, 8 } do
+			add("PostLeft" .. i, -6.2, 5.8, lz, V(1, 11.6, 1.2), P.warning, Metal)
+			add("PostRight" .. i, 6.2, 5.8, lz, V(1, 11.6, 1.2), P.warning, Metal)
+			add("Beam" .. i, 0, 12, lz, V(14, 1.2, 1.4), P.warning, Metal)
+		end
+		add("RailLeft", -2, 0.3, -6, V(0.5, 0.3, 36), P.metalLight, Metal, { nc = true })
+		add("RailRight", 2, 0.3, -6, V(0.5, 0.3, 36), P.metalLight, Metal, { nc = true })
+		add("Cart", 3, 2.4, 6, V(4.6, 3, 6), P.wallClay, Enum.Material.CorrodedMetal)
+		add("CartOre", 3, 4.3, 6, V(3.8, 1.2, 5), P.rockLight, Rock)
+		add("CartBase", 3, 0.7, 6, V(3.6, 1.2, 4), P.dark, Metal)
+		for i, v in { { -3.4, 4.6, 1.2, 4, 24 }, { 0.6, 6, 0.9, 6, -34 }, { 3.6, 3.4, 1, 3.4, 50 } } do
+			add("Vein" .. i, v[1], v[2], 16.4, V(v[3], v[4], 0.5), P.beacon, Neon, { rot = CFrame.Angles(0, 0, math.rad(v[5])) })
+		end
+		B.light(add("LampDeep", 0, 11, 9, V(3, 0.5, 1), P.light, Neon), 26, P.windowCool)
+		add("LampMouth", 0, 11.1, -19.2, V(3, 0.6, 0.5), P.beacon, Neon)
+		return m
+	end
+
+	-- Foreuse géante (16 parts), pupitre côté +X (installation).
+	function B.giantDrill(parent, x, z, yaw)
+		local add, m = B.model(parent, "GiantDrill", x, z, yaw)
+		add("TrackLeft", -6, 1.8, 0, V(4, 3.6, 18), P.dark, Metal)
+		add("TrackRight", 6, 1.8, 0, V(4, 3.6, 18), P.dark, Metal)
+		add("Chassis", 0, 4.4, 1, V(11, 2.4, 15), P.roofDark, Metal)
+		add("Engine", 0, 8, 5, V(10, 5, 7), P.wall, Metal)
+		add("Cab", -2.6, 8.2, -2, V(5, 5.6, 5), P.wallSand, Metal)
+		add("CabWindow", -2.6, 9, -4.6, V(4, 2, 0.3), P.window, Neon)
+		cyl(add, "Exhaust", 3.4, 13, 6, 6, 1.8, P.dark, Metal)
+		add("Boom", 2.6, 11, -6, V(2.4, 2.4, 16), P.warning, Metal, { rot = CFrame.Angles(math.rad(24), 0, 0) })
+		add("BoomRam", 2.6, 7.6, -5, V(1.2, 1.2, 11), P.metalLight, Metal, { rot = CFrame.Angles(math.rad(34), 0, 0) })
+		cyl(add, "Shaft", 2.6, 9, -13.4, 11, 2.4, P.metalLight, Metal)
+		cyl(add, "BitCollar", 2.6, 4, -13.4, 2.4, 6.4, P.dark, Metal)
+		cyl(add, "Bit", 2.6, 1.8, -13.4, 2.2, 4, P.metalLight, Metal)
+		B.pivotWedge(m, "SpoilA", -3, 1.2, -16, V(7, 2.6, 5), P.rock, Rock, math.rad(30))
+		add("SpoilB", 8, 0.8, -17, V(4, 2, 3.4), P.rockLight, Rock, { rot = CFrame.Angles(math.rad(12), math.rad(35), 0) })
+		add("Console", 11, 2, 5, V(2.4, 4, 3.4), P.wallSteel, Metal)
+		add("ConsoleScreen", 12.3, 3, 5, V(0.2, 1.4, 2.4), P.beacon, Neon)
+		return m
 	end
 
 	return B
