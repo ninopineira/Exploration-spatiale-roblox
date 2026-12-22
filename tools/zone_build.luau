@@ -54,6 +54,20 @@ local PALETTES = {
 		warning = rgb(255, 122, 30), panel = rgb(52, 44, 60), rock = rgb(98, 88, 80), rockLight = rgb(126, 112, 100),
 		ice = rgb(200, 232, 244), regolith = rgb(112, 100, 90), foil = rgb(226, 170, 90),
 	},
+	venus = {
+		wall = rgb(240, 228, 196), wallSand = rgb(222, 190, 132), roof = rgb(214, 132, 34), roofDark = rgb(122, 76, 40),
+		trim = rgb(255, 160, 42), dark = rgb(70, 56, 50), metal = rgb(150, 136, 118), metalLight = rgb(236, 228, 210),
+		window = rgb(255, 190, 80), light = rgb(255, 228, 170), beacon = rgb(255, 170, 50), floor = rgb(172, 150, 116),
+		path = rgb(140, 100, 66), deck = rgb(190, 180, 160), rail = rgb(70, 75, 85), glass = rgb(114, 67, 18),
+		bag = rgb(246, 232, 194), leaf = rgb(92, 150, 70), leafLight = rgb(140, 180, 72),
+	},
+	belt = {
+		wall = rgb(104, 110, 114), wallSand = rgb(132, 136, 138), roof = rgb(46, 52, 58), roofDark = rgb(64, 70, 76),
+		trim = rgb(36, 188, 160), dark = rgb(30, 34, 38), metal = rgb(92, 98, 106), metalLight = rgb(176, 184, 188),
+		window = rgb(50, 152, 136), light = rgb(200, 255, 235), beacon = rgb(50, 240, 190), floor = rgb(74, 78, 84),
+		path = rgb(52, 56, 62), rock = rgb(84, 76, 72), rockDark = rgb(60, 55, 54), salt = rgb(236, 246, 250),
+		ore = rgb(140, 112, 96), ice = rgb(178, 224, 232),
+	},
 }
 
 local function makeZone(zoneName, palette)
@@ -826,5 +840,249 @@ local function addOutposts(B)
 		return m
 	end
 
+	return B
+end
+
+--------------------------------------------------------------------------------
+-- Vénus et ceinture (12.13). Utilisation :
+--   local B = addDecks(makeZone("Venus", PALETTES.venus))     -- aussi pour les stations des géantes (12.14, 12.15)
+--   local B = addRockBase(makeZone("X", PALETTES.belt))
+--------------------------------------------------------------------------------
+-- add, cyl (debout par défaut), ball, model
+local function solids(B, parent, name, x, z, yaw, building)
+	local add, model = B.model(parent, name, x, z, yaw, building)
+	local upright = CFrame.Angles(0, 0, math.rad(90))
+	local function cyl(n, lx, ly, lz, height, diameter, color, material, opts)
+		opts = if opts then table.clone(opts) else {}
+		opts.shape, opts.rot = Enum.PartType.Cylinder, opts.rot or upright
+		return add(n, lx, ly, lz, Vector3.new(height, diameter, diameter), color, material, opts)
+	end
+	local function ball(n, lx, ly, lz, diameter, color, material, opts)
+		opts = if opts then table.clone(opts) else {}
+		opts.shape = Enum.PartType.Ball
+		return add(n, lx, ly, lz, Vector3.new(diameter, diameter, diameter), color, material, opts)
+	end
+	return add, cyl, ball, model
+end
+
+-- Station agrandie : nacelles octogonales à garde-corps reliées par des passerelles au disque central.
+local function addDecks(B)
+	local P, V = B.palette, Vector3.new
+	local HALF = 9.75 -- demi-largeur d'une passerelle
+
+	-- Muret et vitre, comme le garde-corps d'origine ; `pos` relatif au ShipSpot, `normal` vers le vide.
+	function B.rail(parent, pos, normal, length)
+		local function at(height)
+			local p = B.world(pos.X, pos.Z, height)
+			return CFrame.lookAt(p, p + normal)
+		end
+		B.part(parent, "Wall", at(0.75), V(length, 3.5, 1.5), P.rail, Enum.Material.Metal)
+		B.part(parent, "Glass", at(8.75), V(length, 12.5, 0.5), P.glass, Enum.Material.Neon, { t = 0.7, shadow = false })
+	end
+
+	-- Nacelle (21 parts) et sa passerelle (8). `angle` en degrés depuis `center`, `distance` au centre de la nacelle,
+	-- `apothem` du garde-corps central. L'angle doit tomber au milieu d'un pan central, à ouvrir avec B.openRail.
+	-- Renvoie { c, u } : centre (relatif au ShipSpot) et direction vers l'extérieur.
+	function B.deckPod(parent, name, center, angle, distance, radius, apothem)
+		local th = math.rad(angle)
+		local u = V(math.cos(th), 0, math.sin(th))
+		local c = center + u * distance
+		local a = (radius - 1) * math.cos(math.rad(22.5))
+		local side = 2 * (radius - 1) * math.sin(math.rad(22.5))
+		local _, cyl, ball, model = solids(B, parent, name, c.X, c.Z, 0)
+		cyl("Deck", 0, -2, 0, 4, radius * 2, P.deck, Enum.Material.Metal, { shadow = false })
+		cyl("Rim", 0, -2.5, 0, 2, radius * 2 + 6, P.trim, nil, { shadow = false })
+		ball("FloatBag", 0, -4 - radius * 0.675, 0, radius * 1.35, P.bag, nil, { nc = true, shadow = false })
+		for k = 0, 7 do
+			local n = th + math.pi + k * math.pi / 4
+			local normal = V(math.cos(n), 0, math.sin(n))
+			local tangent = V(-normal.Z, 0, normal.X)
+			local mid = c + normal * a
+			if k == 0 then
+				local length = side / 2 - HALF + 0.75
+				for _, s in { -1, 1 } do
+					B.rail(model, mid + tangent * s * (HALF - 0.15 + length / 2), normal, length)
+				end
+			else
+				B.rail(model, mid, normal, side + 0.7)
+			end
+		end
+		local r1 = distance - a
+		local walk = select(2, B.model(parent, name .. "Walkway", c.X, c.Z, 0))
+		local across = V(-u.Z, 0, u.X)
+		local function along(r, offset, height)
+			local p = center + u * r + across * offset
+			return B.world(p.X, p.Z, height)
+		end
+		local mid = (apothem + r1) / 2
+		local function slab(partName, offset, height, size, color, material, opts)
+			B.part(walk, partName, CFrame.lookAt(along(mid, offset, height), along(mid + 1, offset, height)), size, color,
+				material, opts)
+		end
+		slab("Deck", 0, -1.45, V(HALF * 2 + 1.5, 3, r1 - apothem + 4), P.deck, Enum.Material.Metal, { shadow = false })
+		slab("Beam", 0, -5, V(4, 4, r1 - apothem), P.rail, Enum.Material.Metal, { nc = true })
+		for _, s in { -1, 1 } do
+			local from, to = apothem - 1.1, r1 + 0.4
+			B.rail(walk, center + u * ((from + to) / 2) + across * s * HALF, across * s, to - from)
+			slab("EdgeLight", s * (HALF - 1.6), 0.12, V(0.5, 0.12, r1 - apothem - 4), P.beacon, Enum.Material.Neon, { nc = true })
+		end
+		return { c = c, u = u }
+	end
+
+	-- Ouvre un pan existant { Wall, Glass } au droit d'une passerelle.
+	function B.openRail(segment)
+		for _, original in segment:GetChildren() do
+			local length = (original.Size.X - (HALF - 0.15) * 2) / 2
+			for _, s in { -1, 1 } do
+				local p = original:Clone()
+				p.Size = V(length, original.Size.Y, original.Size.Z)
+				p.CFrame = original.CFrame * CFrame.new(s * (HALF - 0.15 + length / 2), 0, 0)
+				p.Parent = segment
+			end
+			original:Destroy()
+		end
+	end
+
+	-- Rien de solide à plus de 3 studs du sol à moins de 8 studs d'une vitre.
+	function B.railCheck()
+		local params = OverlapParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { B.zone }
+		params.MaxParts = 0
+		local bad = {}
+		for _, glass in B.zone:GetDescendants() do
+			if glass.Name == "Glass" and glass:IsA("BasePart") and glass.Material == Enum.Material.Neon then
+				local box = CFrame.new(glass.Position.X, B.spot.Y + 22, glass.Position.Z) * glass.CFrame.Rotation
+				for _, p in workspace:GetPartBoundsInBox(box, V(glass.Size.X - 2, 40, 16), params) do
+					if p.CanCollide and p.Name ~= "Glass" and p.Name ~= "Wall" then
+						table.insert(bad, p:GetFullName())
+					end
+				end
+			end
+		end
+		return if #bad == 0 then "garde-corps dégagés" else table.concat(bad, ", ")
+	end
+	return B
+end
+
+-- Balayage des bords : remplit depuis le ShipSpot par pas de `step`, avec des rayons à `height` studs du sol ; tout
+-- vide atteint est une fuite. Vaut aussi pour le relief d'une zone au sol. Faire à 4 et à 8,5 studs.
+local function floodEdges(zoneName, step, height)
+	local zone = workspace.Surfaces[zoneName]
+	local spot = zone:FindFirstChild("ShipSpot", true).Position
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { zone }
+	-- décalage non entier : un rayon qui part à l'intérieur d'une vitre ne la voit pas
+	local origin = Vector3.new(spot.X + 0.0731, spot.Y - 1 + height, spot.Z + 0.0417)
+	local seen, queue, head, leaks = { ["0,0"] = true }, { { 0, 0 } }, 1, {}
+	while queue[head] do
+		local x, z = queue[head][1], queue[head][2]
+		head += 1
+		if head % 20000 == 0 then
+			task.wait()
+		end
+		if math.max(math.abs(x), math.abs(z)) * step > 600 then
+			table.insert(leaks, "hors bornes")
+			break
+		end
+		local here = origin + Vector3.new(x * step, 0, z * step)
+		for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+			local nx, nz = x + d[1], z + d[2]
+			local key = nx .. "," .. nz
+			local dir = Vector3.new(d[1] * step, 0, d[2] * step)
+			if not seen[key] and not workspace:Raycast(here, dir, params) and not workspace:Raycast(here + dir, -dir, params) then
+				seen[key] = true
+				if workspace:Raycast(here + dir, Vector3.new(0, -height - 3, 0), params) then
+					table.insert(queue, { nx, nz })
+				elseif #leaks < 6 then
+					table.insert(leaks, ("%.0f,%.0f"):format(nx * step, nz * step))
+				end
+			end
+		end
+	end
+	return ("%s : %d cellules, vides atteints : %s"):format(zoneName, #queue, if #leaks == 0 then "aucun" else table.concat(leaks, " "))
+end
+
+-- Base sur un petit corps rocheux (ceinture) ; palette `belt`.
+local function addRockBase(B)
+	local P, V = B.palette, Vector3.new
+	local Metal, Neon, Plate, Rock = Enum.Material.Metal, Enum.Material.Neon, Enum.Material.DiamondPlate, Enum.Material.Rock
+
+	-- Module arrimé par trois haubans (9 parts).
+	function B.anchorDome(parent, name, x, z, yaw)
+		local add, cyl, ball, model = solids(B, parent, name, x, z, yaw, "closed")
+		cyl("Drum", 0, 3, 0, 6, 17, P.wall, Metal)
+		ball("Dome", 0, 5.5, 0, 14, P.wallSand, Metal)
+		cyl("Band", 0, 6.2, 0, 1, 17.6, P.trim)
+		add("Porch", 0, 3.5, -8.6, V(7, 7, 3), P.roofDark, Metal)
+		add("Door", 0, 3, -10.2, V(4.2, 6, 0.3), P.trim)
+		add("Window", 0, 9.6, -6.4, V(5, 2, 0.6), P.window, Neon)
+		for i, a in { 90, 210, 330 } do
+			local dir = V(math.sin(math.rad(a)), 0, math.cos(math.rad(a)))
+			local from, to = dir * 4 + V(0, 11, 0), dir * 14
+			add("Cable" .. i, (from.X + to.X) / 2, 5.5, (from.Z + to.Z) / 2, V(0.4, 0.4, (to - from).Magnitude), P.metalLight,
+				Metal, { rot = CFrame.lookAt(Vector3.zero, to - from), nc = true })
+		end
+		return model
+	end
+
+	-- Galerie praticable ouverte aux deux bouts (26 parts, 1 PointLight), axe Z local.
+	function B.boreGallery(parent, name, x, z, yaw, vein)
+		local add, _, _, model = solids(B, parent, name, x, z, yaw, "open")
+		add("Floor", 0, 0.1, 0, V(14, 0.2, 40), P.floor, Enum.Material.Slate, { nc = true })
+		add("WallLeft", -10, 6, 0, V(7, 13, 36), P.rock, Rock, { rot = CFrame.Angles(0, 0, math.rad(-7)) })
+		add("WallRight", 10, 6, 0, V(7, 13, 36), P.rockDark, Rock, { rot = CFrame.Angles(0, 0, math.rad(7)) })
+		add("Roof", 0, 14, 0, V(27, 4, 36), P.rock, Rock)
+		add("HumpA", -5, 18.5, 5, V(17, 7, 21), P.rockDark, Rock, { rot = CFrame.Angles(0, math.rad(24), math.rad(9)) })
+		add("HumpB", 7, 17.4, -9, V(13, 5, 15), P.rock, Rock, { rot = CFrame.Angles(0, math.rad(-31), math.rad(-8)) })
+		for i, lz in { -19, 19 } do
+			add("PostLeft" .. i, -6.4, 5.8, lz, V(1.2, 11.6, 2.4), P.trim, Metal)
+			add("PostRight" .. i, 6.4, 5.8, lz, V(1.2, 11.6, 2.4), P.trim, Metal)
+			add("Beam" .. i, 0, 12, lz, V(15.6, 1.4, 2.6), P.trim, Metal)
+			add("BeamLight" .. i, 0, 12, lz + (if lz < 0 then -1.4 else 1.4), V(6, 0.5, 0.2), P.beacon, Neon)
+		end
+		add("RailLeft", -3.6, 0.25, 0, V(0.5, 0.25, 40), P.metalLight, Metal, { nc = true })
+		add("RailRight", -1.2, 0.25, 0, V(0.5, 0.25, 40), P.metalLight, Metal, { nc = true })
+		for i, v in { { -6.35, 6, -5, 4.6, 30 }, { 6.35, 5, -4, 6, -38 }, { -6.35, 3, -10, 4, 62 } } do
+			add("Vein" .. i, v[1], v[2], v[3], V(0.4, v[4], 1), vein, Neon, { rot = CFrame.Angles(math.rad(v[5]), 0, 0) })
+		end
+		B.light(add("Lamp", 0, 11.6, 0, V(3, 0.5, 1.4), P.light, Neon), 24, vein)
+		return model
+	end
+
+	-- Entrepôt de minerai à deux pentes et bennes (9 parts).
+	function B.oreWarehouse(parent, name, x, z, yaw)
+		local add, _, _, model = solids(B, parent, name, x, z, yaw, "closed")
+		add("Body", 0, 4.5, 2, V(34, 9, 16), P.wall, Metal)
+		for i, lz in { -2.5, 6.5 } do
+			local p = Instance.new("WedgePart")
+			p.Name, p.Anchored, p.Size, p.Color, p.Material = "Roof", true, V(35, 4, 9), P.roof, Metal
+			p.CFrame = model.WorldPivot * CFrame.new(0, 11, lz) * CFrame.Angles(0, (i - 1) * math.pi, 0)
+			p.Parent = model
+		end
+		add("Door", -6, 4, -6.1, V(12, 8, 0.3), P.roofDark, Plate)
+		add("Stripe", 0, 8.4, -6.1, V(34, 0.8, 0.3), P.trim)
+		add("BinLeft", 7, 1.8, -8.6, V(6, 3.6, 5), P.roofDark, Metal)
+		add("BinRight", 14, 1.8, -8.6, V(6, 3.6, 5), P.roofDark, Metal)
+		add("OreLeft", 7, 4, -8.6, V(4.6, 2, 3.8), P.ore, Enum.Material.Slate)
+		add("OreRight", 14, 4, -8.6, V(4.6, 2, 3.8), P.rock, Enum.Material.Slate)
+		return model
+	end
+
+	-- Tour relais sur quatre montants (9 parts).
+	function B.relayTower(parent, name, x, z, yaw)
+		local add, _, ball, model = solids(B, parent, name, x, z, yaw, "closed")
+		for i, at in { { -4, -4 }, { 4, -4 }, { -4, 4 }, { 4, 4 } } do
+			add("Leg" .. i, at[1], 11, at[2], V(1, 22.4, 1), P.roofDark, Metal,
+				{ rot = CFrame.Angles(math.rad(at[2] * 1.1), 0, math.rad(-at[1] * 1.1)) })
+		end
+		add("Cab", 0, 25, 0, V(11, 6, 11), P.wall, Metal)
+		add("CabWindow", 0, 25.6, -5.6, V(8, 2.4, 0.3), P.window, Neon)
+		add("CabRoof", 0, 28.5, 0, V(13, 1, 13), P.roof, Metal)
+		add("Antenna", 0, 33, 0, V(0.5, 8, 0.5), P.dark, Metal)
+		ball("Beacon", 0, 37.6, 0, 1.6, P.beacon, Neon)
+		return model
+	end
 	return B
 end
