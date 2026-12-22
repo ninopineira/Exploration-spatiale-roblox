@@ -191,7 +191,7 @@ Budget de la phase, par lieu et hors vaisseaux : 250 parts au plus par zone (PNJ
   - Vérif : comme 9.8, pour chaque zone.
 - [x] **9.12 Répliques des PNJ** `exec: game-data-author` : au moins 3 PNJ d'ambiance par zone et 2 répliques courtes chacun (120 caractères au plus), en français, avec au moins 3 faits exacts par astre, vérifiés sur le web.
   - Vérif : contrôle automatique des nombres, des longueurs et des positions (sol sous chaque PNJ, aucun dans un mur) ; tableau « fait — source » dans la conversation ; un PNJ par zone lu en playtest.
-- [ ] **9.13 Mesure de fin** `exec: principal` : rejouer le parcours de 9.1.
+- [x] **9.13 Mesure de fin** `exec: principal` : rejouer le parcours de 9.1.
   - Vérif : tableau avant/après dans le Journal, chaque ligne comparée au budget ; les 28 quêtes restent réalisables (échantillonnage : une par type et par famille de zone).
 
 ## Phase 10 — Nouveau vaisseau et second système
@@ -379,6 +379,19 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 - 2026-12-22 — 9.10 — Quartiers de Vénus (labo visitable, logements, hangar, mât météo, réservoirs ; 62 parts, plateforme non agrandie) et de la ceinture (cantine visitable, hangar à minerai, logements, foreuse, convoyeur ; 66 parts), à partir du kit (luau-implementer) ; lampes de la cantine de la ceinture renforcées. Vérif : entrée et sortie à pied, 23 volumes libres par zone sans aucune part, 6 essais de sauts contre le garde-corps de Vénus près des bâtiments sans sortie, un cycle atterrissage/décollage par zone, captures ; zones à 156 et 176 parts PNJ compris. Places libres pour les PNJ (x, z ; y = −1) : Vénus (104, 30), (104, −40), (20, 112) ; ceinture (104, 20), (104, −28), (72, 108) — Workspace/Surfaces/{Venus, AsteroidBelt}/District (nouveaux)
 - 2026-12-22 — 9.11 — Quartiers des 4 stations orbitales (luau-implementer) : disposition commune en L (module visitable, hangar, logements, passerelle et conduits lumineux), couleurs et équipement propres à chacune : observatoire de la Tache rouge (Jupiter, labo, 65 parts), atelier des anneaux (Saturne, cantine, 69), réservoirs d'hélium-3 (Uranus, labo, 66), antenne longue portée (Neptune, cantine, 69). Vérif : entrée et sortie à pied dans les 4 zones, 23 volumes libres par zone sans aucune part, 8 essais de sauts contre le garde-corps sans sortie, un cycle atterrissage/décollage par zone, captures ; `perfReport` : 1 879 parts au total. Places libres pour les PNJ, communes aux 4 zones (x, z ; y = −1) : (90, 8), (90, −38), (16, 96) — Workspace/Surfaces/{Jupiter, Saturn, Uranus, Neptune}/District (nouveaux)
 - 2026-12-22 — 9.12 — 30 PNJ d'ambiance, 3 par zone, 2 répliques chacun (game-data-author) : 27 ajoutés, 60 répliques de 103 caractères au plus. Faits vérifiés sur le web, 3 au moins par astre : pages « Facts » de science.nasa.gov (chaque planète, Lune, Cérès, astéroïdes, Titan, Ganymède, Triton), nssdc.gsfc.nasa.gov (traces de pas lunaires), usgs.gov (fonds marins), jpl.nasa.gov (glace de Mercure). Vérif : nombres, longueurs, sol et murs contrôlés (0 écart) ; un PNJ par zone lu par un appui réel sur E dans les 10 zones ; conseils de jeu comparés à `Config/Controls` — Config/Npcs. Note : la version 121 du place (case 9.11) n'a pas de titre, la modération de Roblox l'a refusé ; le titre de la version suivante le mentionne
+- 2026-12-22 — 9.13 — Mesure de fin, même parcours qu'en 9.1 (PNJ compris) :
+
+  | Mesure | Avant (9.1) | Après (9.13) | Budget |
+  |---|---|---|---|
+  | Parts Terre / Lune / Mars / Mercure / ceinture | 82 / 46 / 77 / 46 / 45 | 237 / 173 / 212 / 176 / 176 | 250 : tenu |
+  | Parts Vénus / Jupiter / Saturne / Uranus / Neptune | 43 / 35 / 35 / 34 / 35 | 156 / 151 / 155 / 151 / 155 | 250 : tenu |
+  | Parts de l'espace | 326 | 326 | — |
+  | Total hors vaisseaux et personnages | 804 | 2 068 | 3 000 : tenu |
+  | 1 min à pied sur la Terre | 60,0 i/s, p99 18,6 ms | 59,9 i/s, p99 19,4 ms (960 studs) | 55 i/s : tenu |
+  | 1 min de vol | 59,9 i/s, p99 18,9 ms | 60,0 i/s, p99 19,0 ms (2 951 studs) | 55 i/s : tenu |
+  | Atterrissage sur Mars (8 s) | 60,0 i/s, p99 18,9 ms | 58,3 i/s, p99 27,8 ms (une image à 82 ms) | 55 i/s : tenu |
+
+  Quêtes : 10 jouées par les vrais remotes, trajets à pied compris, 10 terminées : visite (Lune, Mercure), livraison (Vénus, ceinture, Jupiter), collecte (Lune, Mercure, ceinture, Jupiter), réparation (moteur). Donneur, points de ramassage et retour au vaisseau atteints à pied dans chaque zone jouée ; console sans erreur ni warning
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
