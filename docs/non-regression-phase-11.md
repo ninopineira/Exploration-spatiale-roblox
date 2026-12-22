@@ -154,7 +154,7 @@ Total : 68 PASS / 0 FAIL (17 partiels, 7 en attente).
 | Case | Bilan | Preuve |
 |---|---|---|
 | 1.4 | complet | orientation à la souris testée à la main par l'utilisateur (« Demandes à l'utilisateur », cochée) |
-| 7.4 | attend l'utilisateur | achat de test, une fois les produits créés |
+| 7.4 | complet | achat de test du petit pack fait par l'utilisateur (Journal, 2026-12-22) |
 | 8.1 | complet | deux joueurs simulés par `StudioTestService` (Journal, 2026-12-22) |
 | 9.5 | complet | PNJ ajouté dans `Config/Npcs` seul : placé, réplique lue par un appui réel sur E ; PNJ des 9 autres zones masqués (21/21 pièces chacune) |
 | 9.12 | complet | tableau « fait — source » affiché dans la conversation (23 lignes, nasa.gov et usgs.gov) |

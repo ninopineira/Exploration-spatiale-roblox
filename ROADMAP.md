@@ -588,6 +588,7 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
   - 10.2 : système de test à 2 astres : la carte et `Landing` ne voient qu'eux ;
   - 10.4 : 13 vrais profils v1 relus dans l'historique du DataStore, migrés sans écart, migration rejouée sans effet ;
   - 11.2 : 5 boucles rechronométrées, celles de Zelvaris dans le vrai second lieu. Mesuré / modèle : 10,7 / 11,1 s, 11,8 / 12,8 s, 66,8 / 68,9 s, 87,6 / 88,9 s, 133,7 / 136,4 s ; écart de 8,5 % au plus.
+- 2026-12-22 — 7.4 — Achat de test réussi, confirmé par l'utilisateur dans Studio : « Pack de crédits : petit » créé sur le Creator Dashboard (ID 3750028030, 50 Robux). Deux achats, deux reçus, 300 crédits chacun (260 → 560 → 860), reçus enregistrés dans le profil ; premier reçu rejoué : gain 0. Package `Shared` publié par l'utilisateur, empreintes identiques dans les deux lieux (Shared c9645844, les autres inchangées) ; dans Zelvaris, le pack est à « Acheter » et les 7 autres articles à « Bientôt disponible ». Profil de l'utilisateur restauré. **Plus aucun partiel dans les phases 0 à 11** (réserve : souris de 1.4 testée à la main) — Config/Monetization
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
@@ -605,8 +606,8 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
 - [ ] À la publication de la phase 10 : publier les deux lieux ensemble, puis redémarrer les serveurs. Un serveur resté sur l'ancienne version ne sait pas lire un profil déjà passé en version 2.
 - [x] Rouvrir le place dans Roblox Studio avec « Enable Studio as MCP server » activé (2026-12-21 : aucun Studio connecté au MCP). Restent ensuite : corrections de la revue de fin de phase 8, case 8.4, clôture « Phase 8 validée ».
 - [ ] Limiter le serveur à 15 joueurs au plus (Creator Dashboard > Places > Access, « Server size ») : il est à 60, alors que les plateformes ont 15 emplacements de stationnement. Au-delà, les vaisseaux apparaissent hors de la plateforme.
-- [ ] Créer sur le Creator Dashboard les developer products (packs de crédits, plein instantané, remorquage instantané, kit de pièces) et les game passes (VIP, cosmétiques du vaisseau) de la phase 7, et donner leurs IDs. En attendant, Claude travaille avec les IDs provisoires de `Config/Monetization`.
-- [ ] Pour la case 7.4 : faire à la main un achat de test dans Studio depuis l'onglet Robux de la boutique (Studio simule l'achat, sans débit réel) et dire si le produit a bien été accordé.
+- [ ] Créer sur le Creator Dashboard les 5 autres developer products (pack moyen 200 R$, grand 450 R$, plein instantané 25 R$, remorquage instantané 25 R$, kit de pièces 35 R$) et les 2 game passes (VIP 399 R$, Cosmétiques 249 R$), et donner leurs IDs. Le petit pack est fait (2026-12-22). En attendant, ils affichent « Bientôt disponible ».
+- [x] (Fait le 2026-12-22) Pour la case 7.4 : achat de test du petit pack dans Studio, produit bien accordé.
 - [x] Pour la case 8.1 : test à deux joueurs. Fait par Claude le 2026-12-22, par script (`StudioTestService`) ; plus rien à faire à la main.
 - [ ] Réglage des sons (case 6.3) à l'oreille : en playtest, voler, booster, atterrir, ouvrir l'atelier et acheter. Les déclenchements sont vérifiés, mais le MCP ne permet pas d'écouter : dire ce qui est trop fort, trop faible ou désagréable (volumes dans `Config/Sounds`).
 - [ ] Contrôle visuel de 5.2 : en playtest, accepter « Poussière de Lune » auprès du PNJ de la Lune et regarder si l'étiquette « Échantillon 1/3 » flotte au-dessus du cristal cyan. Les captures du MCP ne montrent pas les BillboardGui.
