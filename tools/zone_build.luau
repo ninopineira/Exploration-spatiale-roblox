@@ -29,6 +29,15 @@ local PALETTES = {
 		rockLight = rgb(166, 88, 58), ice = rgb(175, 220, 235), panel = rgb(40, 70, 140), warning = rgb(235, 170, 50),
 		floor = rgb(125, 100, 90),
 	},
+	earth = {
+		wall = rgb(240, 236, 224), wallSand = rgb(214, 196, 146), wallWood = rgb(172, 124, 82), wallSteel = rgb(220, 224, 232),
+		roof = rgb(52, 110, 160), roofRed = rgb(184, 90, 62), roofDark = rgb(62, 76, 100), trim = rgb(58, 152, 170),
+		dark = rgb(88, 64, 46), metal = rgb(130, 136, 148), metalLight = rgb(220, 224, 232), window = rgb(255, 214, 130),
+		windowCool = rgb(130, 200, 232), light = rgb(255, 236, 180), beacon = rgb(255, 208, 120), path = rgb(204, 186, 150),
+		floor = rgb(168, 148, 118), warning = rgb(240, 180, 40), leaf = rgb(72, 142, 58), leafLight = rgb(108, 172, 70),
+		pine = rgb(44, 100, 66), trunk = rgb(110, 76, 48), water = rgb(58, 132, 190), stone = rgb(170, 166, 154),
+		rock = rgb(170, 166, 154),
+	},
 }
 
 local function makeZone(zoneName, palette)
@@ -442,6 +451,232 @@ local function makeZone(zoneName, palette)
 		add("Riser", 0, 2.4, 0, V(1.2, 2.8, 1.2), P.metal, Metal)
 		cylinder(add, "Wheel", 0, 3.4, -1.1, 0.4, 2.6, P.trim, Metal, { rot = alongZ })
 		add("Gauge", 3, 2.5, 0, V(1.4, 1.4, 0.6), P.beacon, Neon)
+		return model
+	end
+
+	----------------------------------------------------------------------------
+	-- Nature et bourg (Terre, 12.11) : utilisent les clés de PALETTES.earth
+	----------------------------------------------------------------------------
+	-- yaw qui tourne la façade (-Z) du point (x, z) vers (tx, tz).
+	function B.facing(x, z, tx, tz)
+		return math.deg(math.atan2(-(tx - x), -(tz - z)))
+	end
+
+	local function light(target, range, color)
+		local l = Instance.new("PointLight") -- 6 au plus par zone, celles du kit comprises
+		l.Range, l.Color, l.Parent = range, color or P.light, target
+	end
+
+	-- WedgePart : mêmes arguments que add, pente descendant vers -Z avant `turn` (demi-tour).
+	local function wedge(model, name, x, z, lx, ly, lz, size, color, material, turn)
+		local p = Instance.new("WedgePart")
+		p.Name, p.Anchored, p.Size, p.Color, p.Material = name, true, size, color, material or Smooth
+		p.CFrame = CFrame.new(world(x, z)) * CFrame.Angles(0, math.rad(model:GetAttribute("Yaw") or 0), 0)
+			* CFrame.new(lx, ly, lz) * CFrame.Angles(0, turn or 0, 0)
+		p.Parent = model
+		return p
+	end
+
+	-- kind : "Pine" (4 parts), "Oak" (3), "Birch" (2) ; feuillage sans collision.
+	function B.tree(parent, kind, x, z)
+		local add, model = B.model(parent, kind .. "Tree", x, z, 0)
+		if kind == "Pine" then
+			add("Trunk", 0, 2.5, 0, V(2, 5, 2), P.trunk, Enum.Material.WoodPlanks)
+			for i, d in { { 6, 12, 3.6 }, { 9.4, 8.6, 3.4 }, { 12.6, 5, 3.2 } } do
+				cylinder(add, "Tier" .. i, 0, d[1], 0, d[3], d[2], P.pine, Enum.Material.Grass, { nc = true })
+			end
+		elseif kind == "Oak" then
+			add("Trunk", 0, 5, 0, V(2.4, 10, 2.4), P.trunk, Enum.Material.WoodPlanks)
+			add("Crown", 0, 13, 0, V(12, 12, 12), P.leaf, Enum.Material.Grass, { shape = Ball, nc = true })
+			add("CrownSmall", 3.5, 17, 2, V(8, 8, 8), P.leafLight, Enum.Material.Grass, { shape = Ball, nc = true })
+		else
+			add("Trunk", 0, 6, 0, V(1.4, 12, 1.4), rgb(230, 228, 216))
+			add("Crown", 0, 13.5, 0, V(8, 8, 8), P.leafLight, Enum.Material.Grass, { shape = Ball, nc = true })
+		end
+		return model
+	end
+
+	-- Lampadaires (2 parts) aux points donnés : { { x, z }, … }.
+	function B.lamps(parent, points)
+		for _, at in points do
+			part(parent, "LampPost", CFrame.new(world(at[1], at[2], 3.5)), V(0.6, 7, 0.6), P.dark, Enum.Material.WoodPlanks)
+			part(parent, "LampGlobe", CFrame.new(world(at[1], at[2], 7.5)), V(1.6, 1.6, 1.6), P.beacon, Neon, { shape = Ball, nc = true })
+		end
+	end
+
+	-- Maison à toit en pignon, volume fermé de 7 parts.
+	function B.cottage(parent, name, x, z, yaw, wall, roof)
+		local add, model = B.model(parent, name, x, z, yaw, "closed")
+		model:SetAttribute("Yaw", yaw)
+		add("Body", 0, 4.5, 0, V(18, 9, 13), wall)
+		wedge(model, "RoofFront", x, z, 0, 12, -3.75, V(20.5, 6, 7.5), roof)
+		wedge(model, "RoofBack", x, z, 0, 12, 3.75, V(20.5, 6, 7.5), roof, nil, math.pi)
+		model:SetAttribute("Yaw", nil)
+		add("Door", 0, 3, -6.6, V(4, 6, 0.3), P.dark, Enum.Material.WoodPlanks)
+		add("WindowLeft", -5.6, 4.6, -6.6, V(3.8, 3, 0.3), P.window, Neon)
+		add("WindowRight", 5.6, 4.6, -6.6, V(3.8, 3, 0.3), P.window, Neon)
+		add("Chimney", 6, 13.5, 2.5, V(2, 5, 2), P.roofDark, Enum.Material.Brick)
+		return model
+	end
+
+	-- Observatoire visitable (18 parts) : salle carrée, coupole en disques, lunette.
+	function B.observatory(parent, x, z, yaw)
+		local add, model = B.model(parent, "Observatory", x, z, yaw, "open")
+		add("Floor", 0, 0.2, 0, V(24, 0.4, 24), P.floor, Enum.Material.WoodPlanks)
+		add("WallBack", 0, 5.5, 11.5, V(24, 11, 1), P.wall)
+		add("WallLeft", -11.5, 5.5, 0, V(1, 11, 22), P.wall)
+		add("WallRight", 11.5, 5.5, 0, V(1, 11, 22), P.wall)
+		add("WallFrontLeft", -8, 5.5, -11.5, V(8, 11, 1), P.wall)
+		add("WallFrontRight", 8, 5.5, -11.5, V(8, 11, 1), P.wall)
+		add("Lintel", 0, 9.8, -11.5, V(8, 2.4, 1), P.trim)
+		cylinder(add, "DomeRing", 0, 11.7, 0, 1.4, 31, P.roofDark, Metal)
+		cylinder(add, "DomeLower", 0, 14.6, 0, 4.4, 24, P.metalLight, Metal)
+		cylinder(add, "DomeMiddle", 0, 18.3, 0, 3, 17, P.metalLight, Metal)
+		cylinder(add, "DomeTop", 0, 20.6, 0, 1.6, 9, P.roof, Metal)
+		cylinder(add, "OuterTube", 0, 20.5, -8, 15, 3.6, P.roof, Metal, { rot = CFrame.Angles(math.rad(36), 0, 0) * alongZ })
+		add("Pier", 0, 2.4, 3, V(3, 4, 3), P.metal, Metal)
+		cylinder(add, "Telescope", 0, 6.2, 2.2, 8, 1.8, P.metalLight, Metal, { rot = CFrame.Angles(math.rad(40), 0, 0) * alongZ })
+		add("StarMap", 0, 6, 10.8, V(12, 6, 0.3), rgb(40, 60, 120), Neon)
+		add("Desk", -8, 2, 5, V(3, 3.2, 8), P.dark, Enum.Material.WoodPlanks)
+		light(add("LightCeiling", 0, 10.8, 0, V(7, 0.4, 7), P.light, Neon), 24)
+		add("DoorSign", 0, 9.8, -12.1, V(5, 1, 0.3), P.light, Neon)
+		return model
+	end
+
+	-- Serre visitable (19 parts) : verrières en pignon, bacs de culture.
+	function B.greenhouse(parent, x, z, yaw)
+		local add, model = B.model(parent, "Greenhouse", x, z, yaw, "open")
+		local glass = Enum.Material.Glass
+		local function pane(name, lx, ly, lz, size)
+			add(name, lx, ly, lz, size, P.windowCool, glass, { t = 0.55 })
+		end
+		add("Floor", 0, 0.2, 0, V(30, 0.4, 20), P.floor, Enum.Material.WoodPlanks)
+		pane("GlassBack", 0, 4.4, 9.7, V(30, 8, 0.6))
+		pane("GlassLeft", -14.7, 4.4, 0, V(0.6, 8, 19))
+		pane("GlassRight", 14.7, 4.4, 0, V(0.6, 8, 19))
+		pane("GlassFrontLeft", -10, 4.4, -9.7, V(9.4, 8, 0.6))
+		pane("GlassFrontRight", 10, 4.4, -9.7, V(9.4, 8, 0.6))
+		model:SetAttribute("Yaw", yaw)
+		wedge(model, "RoofFront", x, z, 0, 11, -5, V(31, 5.2, 10), P.windowCool, glass).Transparency = 0.5
+		wedge(model, "RoofBack", x, z, 0, 11, 5, V(31, 5.2, 10), P.windowCool, glass, math.pi).Transparency = 0.5
+		model:SetAttribute("Yaw", nil)
+		add("Ridge", 0, 13.8, 0, V(31.4, 0.6, 0.8), P.wall)
+		add("FrameFront", 0, 8.6, -9.8, V(31, 0.8, 0.8), P.wall)
+		add("PostLeft", -4.9, 4.2, -9.8, V(0.8, 8, 0.8), P.wall)
+		add("PostRight", 4.9, 4.2, -9.8, V(0.8, 8, 0.8), P.wall)
+		add("BedLeft", -10, 1.2, 1, V(5, 1.6, 13), P.dark, Enum.Material.WoodPlanks)
+		add("BedRight", 10, 1.2, 1, V(5, 1.6, 13), P.dark, Enum.Material.WoodPlanks)
+		for i, d in { { -10, -3, 3.6 }, { -10, 4, 4.4 }, { 10, -3, 4.2 }, { 10, 4, 3.4 } } do
+			add("Plant" .. i, d[1], 2 + d[3] / 2 - 0.3, d[2], V(d[3], d[3], d[3]), if i % 2 == 0 then P.leafLight else P.leaf,
+				Enum.Material.Grass, { shape = Ball, nc = true })
+		end
+		light(add("LightRidge", 0, 11.6, 0, V(12, 0.3, 1), P.light, Neon), 22)
+		return model
+	end
+
+	-- Fusée d'exposition anonyme (fiction), plaque du côté -Z. Texte : cloner un SurfaceGui existant sur "Plaque"
+	-- et mettre Adornee = nil (le clone garde sinon l'Adornee d'origine et écrit sur l'ancienne enseigne).
+	function B.rocket(parent, x, z, yaw)
+		local add, model = B.model(parent, "ExhibitRocket", x, z, yaw)
+		model:SetAttribute("Yaw", yaw)
+		cylinder(add, "Plinth", 0, 0.3, 0, 0.6, 28, P.stone, Enum.Material.Concrete)
+		for i = 0, 3 do
+			local turn = math.rad(90 * i + 45)
+			wedge(model, "Fin" .. i, x, z, -6 * math.sin(turn), 6.1, -6 * math.cos(turn), V(1.2, 11, 5), P.roofRed, Metal, turn)
+		end
+		model:SetAttribute("Yaw", nil)
+		cylinder(add, "Nozzle", 0, 3, 0, 3, 5, P.roofDark, Metal)
+		cylinder(add, "Body", 0, 19, 0, 29, 8.4, P.wall, Metal)
+		cylinder(add, "BandLow", 0, 10, 0, 2.4, 8.7, P.roofRed)
+		cylinder(add, "BandHigh", 0, 27, 0, 2.4, 8.7, P.roof)
+		cylinder(add, "NoseA", 0, 35, 0, 3, 6.8, P.wall, Metal)
+		cylinder(add, "NoseB", 0, 37.7, 0, 2.4, 4.8, P.wall, Metal)
+		cylinder(add, "NoseC", 0, 39.9, 0, 2, 2.8, P.roofRed, Metal)
+		add("Tip", 0, 41.4, 0, V(1.6, 1.6, 1.6), P.roofRed, Metal, { shape = Ball })
+		add("Porthole", 0, 23, -4, V(2.6, 2.6, 1), P.windowCool, Neon, { shape = Ball })
+		add("PlaquePost", 0, 1.2, -19, V(0.7, 2.4, 0.7), P.dark, Metal)
+		add("Plaque", 0, 3.6, -19, V(7, 2.6, 0.4), rgb(18, 24, 40))
+		return model
+	end
+
+	-- Lac peu profond : eau sans collision au-dessus du sol praticable. discs = { { dx, dz, diamètre }, … }.
+	-- Ponton de x local +8 à +40 (dessus à 1 stud du sol, franchissable à pied).
+	function B.lake(parent, x, z, discs)
+		local add, model = B.model(parent, "Lake", x, z, 0)
+		for i, d in discs do
+			cylinder(add, "Shore" .. i, d[1], 0.02 + i * 0.015, d[2], 0.1, d[3], P.wallSand, Enum.Material.Sand, { nc = true })
+			cylinder(add, "Water" .. i, d[1], 0.24 + i * 0.012, d[2], 0.3, d[3] - 9, P.water, Smooth, { nc = true })
+		end
+		add("PontoonDeck", 24, 0.7, 0, V(32, 0.6, 7), P.wallWood, Enum.Material.WoodPlanks)
+		for i, at in { { 9, -3.8 }, { 9, 3.8 }, { 23, -3.8 }, { 23, 3.8 } } do
+			add("PontoonPost" .. i, at[1], 1, at[2], V(1, 2.4, 1), P.dark, Enum.Material.WoodPlanks)
+		end
+		add("PontoonLantern", 9, 2.8, -3.8, V(1.2, 1.2, 1.2), P.light, Neon, { shape = Ball })
+		return model
+	end
+
+	-- Fontaine de place (8 parts) avec sa pompe côté -Z (installation).
+	function B.fountain(parent, x, z)
+		local add, model = B.model(parent, "VillageFountain", x, z, 0)
+		cylinder(add, "Plaza", 0, 0.06, 0, 0.12, 46, P.path, Enum.Material.Cobblestone, { nc = true })
+		cylinder(add, "Basin", 0, 0.8, 0, 1.6, 18, P.stone, Enum.Material.Marble)
+		cylinder(add, "Water", 0, 1.62, 0, 0.2, 16, P.water, Smooth, { nc = true })
+		cylinder(add, "Column", 0, 3.4, 0, 3.6, 2.4, P.stone, Enum.Material.Marble)
+		cylinder(add, "Bowl", 0, 5.4, 0, 0.8, 7, P.stone, Enum.Material.Marble)
+		add("Jet", 0, 7.4, 0, V(1.4, 3.2, 1.4), rgb(160, 220, 250), Neon, { t = 0.45, nc = true })
+		add("Pump", 0, 1.6, -13, V(3, 3.2, 1.8), P.trim, Metal)
+		add("PumpScreen", 0, 2.4, -14, V(2, 1, 0.2), rgb(120, 240, 220), Neon)
+		return model
+	end
+
+	function B.bench(parent, x, z, yaw)
+		local add, model = B.model(parent, "Bench", x, z, yaw)
+		add("Seat", 0, 1.3, 0, V(7, 0.5, 2), P.wallWood, Enum.Material.WoodPlanks)
+		add("Back", 0, 2.6, 0.9, V(7, 1.8, 0.4), P.wallWood, Enum.Material.WoodPlanks)
+		return model
+	end
+
+	-- Éolienne ; `cabinet` ajoute l'armoire de commande, façade -Z (installation).
+	function B.turbine(parent, name, x, z, yaw, cabinet)
+		local add, model = B.model(parent, name, x, z, yaw)
+		cylinder(add, "Mast", 0, 19, 0, 38, 2.6, P.wall, Metal)
+		add("Nacelle", 0, 39, -0.6, V(3, 3, 6), P.wall, Metal)
+		add("Hub", 0, 39, -4, V(2.4, 2.4, 2.4), P.roofRed, Metal, { shape = Ball })
+		for i = 0, 2 do
+			local blade = add("Blade" .. i, 0, 39, -4, V(1.5, 16, 0.4), P.metalLight, Metal, { nc = true })
+			blade.CFrame = blade.CFrame * CFrame.Angles(0, 0, math.rad(i * 120 + 15)) * CFrame.new(0, 8.5, 0)
+		end
+		if cabinet then
+			add("Cabinet", 6, 2, -1, V(3.4, 4, 2), P.wallSand, Metal)
+			add("CabinetScreen", 6, 2.8, -2.1, V(2.2, 1.2, 0.2), rgb(120, 240, 220), Neon)
+		end
+		return model
+	end
+
+	-- Mât météo, boîtier côté -Z (installation).
+	function B.weatherMast(parent, x, z, yaw)
+		local add, model = B.model(parent, "WeatherMast", x, z, yaw)
+		add("Mast", 0, 10, 0, V(0.8, 20, 0.8), P.metalLight, Metal)
+		add("Arm", 0, 19, 0, V(8, 0.4, 0.4), P.metal, Metal)
+		add("CupLeft", -4, 19, 0, V(1.4, 1.4, 1.4), P.roofRed, Smooth, { shape = Ball })
+		add("CupRight", 4, 19, 0, V(1.4, 1.4, 1.4), P.roofRed, Smooth, { shape = Ball })
+		add("Vane", 0, 21, 0, V(0.3, 1.6, 4), P.warning, Metal)
+		add("Box", 0, 2.4, -1.4, V(3, 3.6, 1.6), P.wall, Metal)
+		add("BoxScreen", 0, 3, -2.3, V(2, 1.2, 0.2), rgb(120, 240, 220), Neon)
+		return model
+	end
+
+	-- Potager avec sa vanne d'arrosage côté -Z (installation).
+	function B.garden(parent, x, z, yaw)
+		local add, model = B.model(parent, "Garden", x, z, yaw)
+		for i = 1, 3 do
+			add("Soil" .. i, -12 + i * 6, 0.4, 3, V(4, 0.8, 14), P.dark, Enum.Material.Ground)
+			add("Crops" .. i, -12 + i * 6, 1.3, 3, V(2.4, 1, 12.6), ({ P.leaf, P.leafLight, P.roofRed })[i], Enum.Material.Grass,
+				{ nc = true })
+		end
+		add("Riser", 0, 1.4, -7, V(1.2, 2.8, 1.2), P.metal, Metal)
+		cylinder(add, "Wheel", 0, 2.9, -7.9, 0.4, 2.6, P.roofRed, Metal, { rot = alongZ })
+		cylinder(add, "Pipe", 0, 0.5, -7, 16, 0.9, P.metal, Metal, { rot = CFrame.identity })
 		return model
 	end
 
