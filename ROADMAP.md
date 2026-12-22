@@ -166,8 +166,9 @@ Règles de CLAUDE.md §3 (« Monétisation ») : pas d'achat aléatoire, tout ce
 
 Budget de la phase, par lieu et hors vaisseaux : 250 parts au plus par zone (PNJ compris), 3 000 au plus en tout, 55 images/s au moins en moyenne. Références de la phase 8 : 805 parts, 60 images/s. Un dépassement va dans « Blocages » avec une proposition.
 
-- [ ] **9.1 Mesure de départ** `exec: principal` : commande DevBridge `perfReport` (parts par zone, parts de l'espace, total) et parcours de mesure fixe, noté ici pour être rejoué à l'identique en 9.13, 10.22 et 11.6 : 1 minute à pied sur la Terre, 1 minute de vol, un atterrissage sur Mars.
+- [x] **9.1 Mesure de départ** `exec: principal` : commande DevBridge `perfReport` (parts par zone, parts de l'espace, total) et parcours de mesure fixe, noté ici pour être rejoué à l'identique en 9.13, 10.22 et 11.6 : 1 minute à pied sur la Terre, 1 minute de vol, un atterrissage sur Mars.
   - Vérif : tableau « avant » dans le Journal : parts par zone, total, images/s moyennes et temps d'image au 99e centile.
+  - Parcours fixe : temps d'image relevés côté client (`PreRender`) ; (1) 60 s à pied, `Humanoid:MoveTo` en boucle sur les 6 `Flight.quests.collectPoints` de la Terre ; (2) F, E, puis 60 s de vol, W maintenu depuis l'orbite terrestre (cap de sortie, vers le Soleil), plein fait ; (3) `teleportShip` à 120 studs de la surface de Mars côté Soleil, E, mesure sur 8 s.
 - [ ] **9.2 Abandon de quête** `exec: principal` (revue : `luau-reviewer`) : bouton « Abandonner » sur chaque quête en cours du journal, avec confirmation ; remote `AbandonQuest` validé par QuestService. Aucune pénalité : ni crédits, ni pièces, ni délai. La progression de la quête est perdue, et elle se reprend auprès de son PNJ, chapitres du fil rouge compris.
   - Vérif : une quête de chaque type est abandonnée par un clic réel, puis reprise ; crédits et pièces identiques avant et après ; destination et rappel effacés si la quête était suivie ; une quête de réparation abandonnée avant sa panne imposée ne la déclenche plus ; id inconnu, quête non active et appels en rafale refusés.
 - [ ] **9.3 Réparation gratuite de la coque** `exec: principal` : règle validée par l'utilisateur : se poser à une station répare la coque gratuitement (déjà en place). Reste un cas à corriger (revue de la phase 8) : un vaisseau qui apparaît à une station avec une coque basse n'est réparé qu'après un atterrissage ; le réparer dès son apparition.
@@ -355,6 +356,17 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 - 2026-12-22 — **Phase 8 validée** : revue de fin de phase (luau-reviewer) 0 bloquant, point à corriger traité et vérifié (zone gardée au-dessus de la plateforme, remorquage et réapparition vers la dernière station) ; non-régression playtest-verifier 0.1–8.3 : 0 FAIL (case 8.4) ; place enregistrée avec la note « Phase 8 validée » (version 105, celle des corrections, sans changement depuis)
 - 2026-12-22 — Phase 8 (contrôle) — Nouvelle session, place inchangée (version 105) : corrections de la revue rejouées en playtest, toutes confirmées (zone gardée à 400 studs au-dessus de la plateforme, 0 panne en 8 s au taux ×10 000 contre 2 en 6 s dans l'espace, achats et F refusés, décollage ; panne sèche, remorquage et réapparition vers la Lune ; quête refusée à 30 studs, acceptée à 7). 9 des 14 PASS partiels de 8.4 levés : 2.0 (balayage des sources), 2.4 (captures Terre et Mars), 3.2 (crédits relus d'un playtest à l'autre), 4.2 (marqueur brouillé), 5.4 à 5.6 (28 quêtes sur 28 par les vrais remotes, vaisseau téléporté d'orbite en orbite, récompenses exactes), 6.3 (achat, récompense, clic), 7.3 (VIP : 105 crédits au lieu de 70). Restent partiels : 1.4 (souris en vol), 4.4 (mini-jeux joués sans la souris), 6.4 (fondu non capturé), 7.4 (achat Robux réel), 8.1 (2 clients non relancés). Total corrigé : 50 cases, 45 PASS, 5 partiels, 0 FAIL ; console sans erreur ni warning de nos scripts. Laissé (mineur) : dossier `"Space"` en dur dans SkyController:58, alors que Config/Flight.names le définit
 - 2026-12-22 — Planification de l'extension — nouvelles phases 9 « Surfaces vivantes » (9.1 à 9.13), 10 « Nouveau vaisseau et second système » (10.1 à 10.22) et 11 « Équilibrage et non-régression » (11.1 à 11.7) ; CLAUDE.md : un lieu par système, packages, verrou de session entre lieux, règles des surfaces, des PNJ et des vaisseaux, arborescence ; choix validés par l'utilisateur retirés des Questions ouvertes ; aucun code touché — ROADMAP.md, CLAUDE.md
+- 2026-12-22 — 9.1 — Commande DevBridge `perfReport` (parts par zone, de l'espace, total, en JSON) et parcours de mesure fixe (décrit sous 9.1) — Dev/DevCommands. Mesure « avant » :
+
+  | Mesure | Avant (9.1) | Budget |
+  |---|---|---|
+  | Parts Terre / Lune / Mars / Mercure / ceinture | 82 / 46 / 77 / 46 / 45 | 250 |
+  | Parts Vénus / Jupiter / Saturne / Uranus / Neptune | 43 / 35 / 35 / 34 / 35 | 250 |
+  | Parts de l'espace | 326 | — |
+  | Total hors vaisseaux et personnages | 804 | 3 000 |
+  | 1 min à pied sur la Terre (961 studs) | 60,0 i/s, p99 18,6 ms | 55 i/s |
+  | 1 min de vol (3 388 studs) | 59,9 i/s, p99 18,9 ms (une image à 73 ms) | 55 i/s |
+  | Atterrissage sur Mars (8 s) | 60,0 i/s, p99 18,9 ms | 55 i/s |
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
