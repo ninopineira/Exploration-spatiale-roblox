@@ -21,7 +21,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Chaque système stellaire est un lieu (place) distinct de la même expérience** (phase 10). Le système solaire est le lieu de départ. À l'intérieur d'un système, tout tient dans un seul lieu : espace et surfaces, sans TeleportService.
 - **Chaque lieu sait quel système il héberge** par `Config/Systems` (PlaceId → système). Un PlaceId inconnu vaut le système solaire, avec un warning. Le code ne lit les astres que par `Shared/Systems`, qui ne renvoie que ceux du système courant. Les ids d'astres et de quêtes sont uniques entre systèmes.
 - **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. La conversion en package et la publication d'une version sont faites à la main par l'utilisateur ; avant tout test dans le second lieu, on compare les empreintes du code des deux lieux.
-- **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Le saut est gratuit et ne consomme pas de carburant. Un écran de chargement personnalisé couvre le trajet. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
+- **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Le saut est gratuit et ne consomme pas de carburant. Un écran de chargement personnalisé couvre le trajet ; à l'arrivée, Roblox l'oublie avant que les contrôleurs démarrent, d'où `ReplicatedFirst/ArrivalScreen`, hors packages et identique dans chaque lieu, qui le garde pour `JumpController`. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
 - **Profil et saut** : le profil est bloqué, sauvegardé, puis libéré avant le saut, et rechargé à l'arrivée. Pas de saut si la sauvegarde échoue ; si le saut échoue, le serveur reprend le verrou. Le verrou de session s'appuie sur un identifiant créé au démarrage du serveur, pas sur `game.JobId`, qui est vide dans les tests Studio.
 - **Ajouter un système** ne demande que des données (`Config/Systems`, `Planets`, `Quests`, `Npcs`) et un lieu construit, aucune nouvelle logique.
 - **Distances compressées.** Les planètes gardent leur ordre et des tailles relatives plausibles. Chaque système tient dans un rayon d'environ 15 000 studs autour de l'origine, à peu près dans le plan Y = 0.
@@ -178,6 +178,9 @@ StarterPlayer/StarterPlayerScripts/
       NpcController      -- répliques des PNJ d'ambiance (construit NpcUI), inscrits auprès de QuestController
       JumpController     -- écran de saut (construit JumpUI) ; l'invite du point de saut est dans le HUD (UIController)
 
+ReplicatedFirst/
+  ArrivalScreen      -- LocalScript hors packages, à copier dans chaque lieu : retient l'écran de saut reçu à l'arrivée
+
 StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairController RepairUI, QuestController QuestUI, MapController MapUI, TutorialController TutorialUI, à partir de Config/Theme
 
 Workspace/
@@ -211,7 +214,7 @@ Workspace/
 - `save_place` enregistre une nouvelle version avec une note. Ne publie jamais.
 - N'utilise pas `close_place`, `open_place` ni `upload_image`.
 - **Deux lieux (phase 10)** : l'utilisateur ouvre chaque lieu dans sa propre fenêtre de Studio. `list_roblox_studios` donne un `studio_id` par fenêtre : vérifie le `placeId` avant chaque édition. `save_place` se fait dans chaque lieu modifié.
-- **Test d'un saut** : `TeleportAsync` fonctionne en mode Test, sans publier ; le lieu d'arrivée s'ouvre comme un nouveau serveur de test, et la doc Roblox annonce que le MCP suit le playtest. Dans ces tests, `JobId` et `PrivateServerId` sont vides.
+- **Test d'un saut** : `TeleportAsync` fonctionne en mode Test, sans publier ; le lieu d'arrivée s'ouvre comme un nouveau serveur de test, dans la même fenêtre et avec le même `studio_id` : le MCP la voit en mode Edit pendant 30 à 60 s, puis de nouveau en Play. Le lieu d'arrivée est chargé dans sa version **enregistrée** : `save_place` avant le test, sinon les modifications n'y sont pas. Dans ces tests, `JobId` et `PrivateServerId` sont vides.
 - Si `screen_capture` renvoie une image uniforme (noire ou magenta), note-le dans « Blocages » et apporte une autre preuve (valeurs lues par `execute_luau`, `inspect_instance`).
 - Résultat du test de 0.4 sur le contexte d'`execute_luau` (2026-12-18) : **le cache `require` n'est pas partagé**. Un `require` fait dans `execute_luau` (Server) renvoie une autre copie du module que celle du jeu (`DevCommands.initialized` vaut `false` alors que `Main` l'a initialisé). Pour lire ou modifier l'état du jeu, passe toujours par `ServerStorage/DevBridge:Invoke(...)`, ou par les Attributes et les instances. Les modules de pures données (`Config/`) peuvent être lus par `require` sans risque.
 - `Workspace.FallenPartsDestroyHeight` : la plus petite valeur acceptée est -50 000.

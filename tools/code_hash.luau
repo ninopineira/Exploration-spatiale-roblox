@@ -1,4 +1,4 @@
--- Empreinte des 4 racines partagées (chemins, classes, sources, parts), à lancer par execute_luau en Edit dans chaque lieu.
+-- Empreinte des 4 racines partagées et de ReplicatedFirst, hors packages (chemins, classes, sources, parts), à lancer par execute_luau en Edit dans chaque lieu.
 -- Les deux lieux doivent donner les mêmes lignes avant tout test dans le second (case 10.3).
 -- En Edit seulement : un script du jeu n'a pas le droit de lire Source.
 local roots = {
@@ -6,9 +6,10 @@ local roots = {
 	Server = game.ServerScriptService:FindFirstChild("Server"),
 	Client = game.StarterPlayer.StarterPlayerScripts:FindFirstChild("Client"),
 	Assets = game.ServerStorage:FindFirstChild("Assets"),
+	First = game.ReplicatedFirst,
 }
 local report = { ("place %d"):format(game.PlaceId) }
-for _, name in { "Shared", "Server", "Client", "Assets" } do
+for _, name in { "Shared", "Server", "Client", "Assets", "First" } do
 	local root = roots[name]
 	local lines = {}
 	for _, item in if root then root:GetDescendants() else {} do
