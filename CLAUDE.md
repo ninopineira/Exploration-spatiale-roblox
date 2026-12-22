@@ -105,7 +105,8 @@ ReplicatedStorage/
     Config/
       Systems        -- systèmes stellaires : PlaceId, étoile, lumière, station principale, point de saut
       Planets        -- système, nom, position, rayon, requiredRange, description
-      Ships          -- catalogue des vaisseaux : stats de base, prix, déblocage, hyperpropulseur (catalogue : 10.10)
+      Ships          -- catalogue des vaisseaux : gabarit, stats de base, prix, déblocage, hyperpropulseur
+      Economy        -- réglages communs : crédits de départ, prix du plein, du remorquage, d'une pièce, de la reconstruction
       Npcs           -- PNJ d'ambiance : zone, nom, position, répliques
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
