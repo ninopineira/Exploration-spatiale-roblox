@@ -263,7 +263,7 @@ Règles : CLAUDE.md §3 (« Monde : un lieu par système »). Les cases 10.1 à 
 
 Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis le second système terminé en 3 h de plus, achat du nouveau vaisseau compris. Tolérance : ± 15 %.
 
-- [ ] **11.1 Modèle de progression** `exec: game-data-author` : script de simulation, lancé par `execute_luau` et non conservé dans le place, qui déroule le parcours d'un joueur sans achat à partir de `Config/` seul : quêtes, trajets, plein, pannes, déblocages. Hypothèses écrites : temps à pied, dialogues, erreurs, boost.
+- [x] **11.1 Modèle de progression** `exec: game-data-author` : script de simulation, lancé par `execute_luau` et non conservé dans le place, qui déroule le parcours d'un joueur sans achat à partir de `Config/` seul : quêtes, trajets, plein, pannes, déblocages. Hypothèses écrites : temps à pied, dialogues, erreurs, boost.
   - Vérif : tableau « avant », par palier : crédits gagnés par heure, coût cumulé de chaque déblocage, temps estimé.
 - [ ] **11.2 Calage du modèle** `exec: principal` : chronométrer en playtest, sans téléportation, 5 boucles réelles réparties entre les deux systèmes (accepter, décoller, voler, se poser, ramasser ou réparer).
   - Vérif : écart de 15 % au plus entre temps mesuré et temps du modèle pour chaque boucle, après correction des hypothèses.
@@ -417,6 +417,21 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 - 2026-12-22 — 10.17 et 10.18 (en partie) — Les 9 zones de Zelvaris construites dans le second lieu par un constructeur unique (retiré ensuite), avec le kit de 9.8 recoloré : 1 847 parts, 242 au plus par zone. Contrôles : aucun trou dans les bords, 45 essais de sortie à pied sur 45 arrêtés (garde-corps rehaussés à 14 studs), 15 emplacements et 6 points de ramassage libres par zone, entrée dans les 13 bâtiments visitables. Non cochées : atterrissage, décollage et filet attendent le code dans le second lieu — second lieu (Workspace.Surfaces)
 - 2026-12-22 — 10.20 (et 10.21 en partie) — 17 quêtes annexes (dont 8 répétables), fil rouge « L'Écho » en 5 chapitres, 27 PNJ d'ambiance. Vérif dans le lieu solaire forcé à Zelvaris (le second lieu attend le code) : un parcours automatique par les vrais remotes, depuis un profil neuf à 0 crédit avec l'Odyssée, finit les 22 quêtes avec leurs récompenses exactes, 8 refus pour autonomie insuffisante, 5 réservoirs payés par les gains, 3 répétitions, 0 avertissement ; 27 PNJ placés, dialogue capturé, 27 positions libres et au sol contrôlées dans le second lieu — Config/{Quests, Npcs}
 - 2026-12-22 — Phase 10 — Contrôle de fin de phase, hors 10.3, 10.9, 10.17, 10.18, 10.19, 10.21 et 10.22, qui attendent la conversion en packages (« Demandes à l'utilisateur »). `luau-reviewer` : 0 bloquant, 1 à corriger, 3 mineurs, tous corrigés (pilote mort pendant un saut raté : son vaisseau reste récupérable ; mention « système fictif » au journal ; message propre à Zelvaris quand la sauvegarde est indisponible ; vaisseau actif après un changement refusé). `playtest-verifier` : 79 cases rejouées dans le lieu solaire, 48 PASS, 31 partiels, 0 FAIL ; ses 2 remarques corrigées (bouton « Boutique » trop près de l'alarme, nuage de Vénus au ras de la plateforme). Revérifié : saut raté avec pilote mort → vaisseau ramené sur Vénus, console sans avertissement — ZoneService, ShipService, DataService, JournalController, Config/{Strings, Theme}, Workspace.Surfaces.Venus
+- 2026-12-22 — 11.1 — Modèle de progression déterministe (`tools/progression_model.luau`, lancé par execute_luau, rien dans le place). Résultat « avant » : Neptune en 1 h 13 (cible 4 h), puis 1 h 03 jusqu'à la fin du second système (cible 3 h) : environ 3 fois trop rapide.
+
+  | Palier « avant » | Durée | Cumul | Crédits/h | Coût cumulé des déblocages | Max de répétitions |
+  |---|---|---|---|---|---|
+  | Pionnier 0 | 9,4 min | 0 h 09 | 3 074 | 450 | 1 |
+  | Pionnier 1 | 24,3 min | 0 h 33 | 4 623 | 1 650 | 4 |
+  | Pionnier 2 | 10,4 min | 0 h 44 | 15 481 | 3 600 | 1 |
+  | Pionnier 3 | 10,2 min | 0 h 54 | 36 642 | 9 500 | 1 |
+  | Pionnier 4 | 11,1 min | 1 h 05 | 57 073 | 19 500 | 1 |
+  | Pionnier 5 (Neptune) | 7,8 min | 1 h 13 | 42 440 | 19 500 | 1 |
+  | Achat de l'Odyssée, saut | 12,1 min | 1 h 25 | 62 153 | 34 500 | 2 |
+  | Odyssée 0 à 2 | 15,4 min | 1 h 40 | 18 777 | 39 675 | 1 |
+  | Odyssée 3 | 10,1 min | 1 h 50 | 44 195 | 46 725 | 1 |
+  | Odyssée 4 | 18,8 min | 2 h 09 | 66 026 | 63 525 | 3 |
+  | Odyssée 5 (fin) | 7,4 min | 2 h 16 | 88 981 | 63 525 | 1 |
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
