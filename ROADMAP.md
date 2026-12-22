@@ -287,18 +287,19 @@ Suite du playtest de l'utilisateur. 19 zones atterrissables : 10 dans le systèm
 - **Ombres noires** : confirmé. Une seule ambiance par lieu, faite pour l'espace (`Ambient` 20, 22, 34 et `OutdoorAmbient` 26, 28, 42 dans le lieu solaire) ; aucun script ne la change.
 - **Zones vides** : confirmé. Zones solaires au sol : bâtiments à 190 studs du centre au plus, pour un bord vers 310. Aucun bâtiment des quartiers de la phase 9 n'est du côté -X, dans aucune des 10 zones solaires. Stations : plateforme de 290 studs de côté. Zelvaris : bâtiments vers 150 studs, bord vers 210.
 - **Quêtes** : 66, dont 9 seulement se font dans la zone de leur donneur, toutes du type `collect`. Un donneur et 3 PNJ d'ambiance par zone ; les points de ramassage sont les 6 mêmes partout, près de la plateforme.
-- **Parts** : 152 à 216 par zone au sol et 130 à 135 par station dans le système solaire, 187 à 242 dans Zelvaris, sans compter les 21 parts des 3 PNJ d'ambiance placés au lancement. Sur un budget de 250, la Terre est donc à 237, et Ondrelle passera à 263 dès que le code y sera. Le budget sera sans doute dépassé (12.10).
+- **Parts** : 152 à 216 par zone au sol et 130 à 135 par station dans le système solaire, 187 à 242 dans Zelvaris, sans compter les 21 parts des 3 PNJ d'ambiance placés au lancement. Sur un budget de 250, la Terre est donc à 237, et Ondrelle passera à 263 dès que le code y sera. Le budget de 250 ne permet donc ni 15 PNJ (105 parts) ni 12 bâtiments par zone : voir le plafond ci-dessous.
 - **Second lieu** : le monde y est, pas le code (10.3 attend les packages).
 
 Règles de la phase :
 - Dans Zelvaris, le monde se construit et se contrôle en Edit ; le jeu se vérifie dans le lieu solaire, système forcé, comme en 10.20. Ce qui exige le second lieu en jeu attend 10.3 et le dit dans la case.
-- Budget : 250 parts par zone, 3 000 par lieu, 55 images/s. Un dépassement de parts va dans « Blocages » avec une proposition, sans arrêter la phase ; sous 55 images/s, on allège avant de continuer.
+- **Densité demandée par l'utilisateur** : environ 15 PNJ par zone (14 à 16), dont 4 ou 5 donneurs de quêtes, et bien plus de bâtiments : au moins 12 par zone au sol et 8 par station (3 à 5 aujourd'hui), dont au moins 3 visitables. Les autres sont des volumes fermés de 10 parts au plus.
+- Budget de la phase : 600 parts par zone et 6 500 par lieu, au lieu de 250 et 3 000, à confirmer par l'essai de charge de 12.1. La limite ferme reste 55 images/s. Un dépassement va dans « Blocages » avec une proposition, sans arrêter la phase ; sous 55 images/s, on allège avant de continuer.
 - Chaque case met à jour les passages de CLAUDE.md qu'elle rend faux.
 
 ### Corrections
 
-- [ ] **12.1 Mesure de départ** `exec: principal` : parcours de 9.1 rejoué et `perfReport` dans les deux lieux ; commande DevBridge `zoneReport` : par zone et par quart (découpe en X et Z depuis le centre), nombre de PNJ, de bâtiments et, dès 12.6, de points d'intérêt ; captures « avant » d'une zone d'ombre sur la Terre et sur Mars.
-  - Vérif : tableau « avant » dans le Journal (parts par zone, total, images/s, 99e centile) ; `zoneReport` donne les 10 zones solaires et trouve au moins un quart vide ; les 2 captures avec leur position de caméra, pour les refaire à l'identique.
+- [ ] **12.1 Mesure de départ** `exec: principal` : parcours de 9.1 rejoué et `perfReport` dans les deux lieux ; commande DevBridge `zoneReport` : par zone et par quart (découpe en X et Z depuis le centre), nombre de PNJ, de bâtiments et, dès 12.6, de points d'intérêt ; captures « avant » d'une zone d'ombre sur la Terre et sur Mars. Puis essai de charge, avant de construire : en playtest, chaque zone solaire est remplie jusqu'à 600 parts par des copies des bâtiments et des PNJ.
+  - Vérif : tableau « avant » dans le Journal (parts par zone, total, images/s, 99e centile) ; `zoneReport` donne les 10 zones solaires et trouve au moins un quart vide ; les 2 captures avec leur position de caméra, pour les refaire à l'identique ; images/s et 99e centile à 600 parts par zone, comparés à 55 images/s. S'il y a moins, proposer un plafond ou un allègement (n'afficher que les PNJ de la zone visible, par exemple) avant 12.10.
 - [ ] **12.2 Vaisseau posé, vaisseau verrouillé** `exec: principal` (revue : `luau-reviewer`) : tant que le vaisseau a l'Attribute `Zone`, le serveur garde la physique et l'immobilise. Une seule fonction de ShipService décide si le pilote peut la recevoir ; les 5 endroits qui la rendent (montée à bord, fin de saut, correction de vitesse, plein, déplacement) passent par elle. Côté client, poussée, roulis, boost et souris sont ignorés ; l'invite est « [E] Décoller ». Seul le décollage retire `Zone`. Retirer ce que la règle rend inutile (`outsideZone`, sortie de zone en volant).
   - Vérif : sur la Terre, Mars et la station de Jupiter, W, S, A, D, Shift et souris simulés 5 s → position du serveur inchangée à 0,1 stud près ; vitesse de 200 studs/s puis `PivotTo` à 300 studs forcés côté client → sans effet sur le serveur, vaisseau à sa place chez le client en moins de 1 s ; mêmes essais après un plein, une réparation et une remontée à bord ; E → orbite et commandes rendues ; F, atelier, plein, réparation, remorquage, filet de sécurité et tutoriel inchangés.
 - [ ] **12.3 Profils d'éclairage** `exec: principal` : `Config/Lighting` : un profil par système pour l'espace (repris de `Config/Systems.light`, qui disparaît) et un par zone, avec un profil de repli. `LightingController` (client) applique le profil quand la zone affichée change ; `CameraController`, qui la connaît déjà, l'annonce par un signal. Premiers profils : Terre et Mars.
@@ -321,54 +322,60 @@ Règles de la phase :
 
 ### Bases
 
-Pour toutes les cases de construction : un astroport, un quartier de vie (cantine et marché), un quartier technique ou scientifique, et au moins 2 lieux à découvrir (épave, grotte, antenne, cratère…), reliés par des chemins, sur toute la surface praticable. On déplace et on réutilise l'existant avant d'ajouter. Restent libres : les 15 emplacements, les 6 points de ramassage actuels et les abords des donneurs. **Vérif commune** : vue de dessus (`screen_capture`) ; `zoneReport` : au moins un PNJ ou un point d'intérêt dans chaque quart ; un bâtiment visitable où le personnage entre et ressort ; trajet à pied entre tous les quartiers par `character_navigation` ; bords toujours infranchissables ; parts de la zone comparées au budget.
+Pour toutes les cases de construction : au moins 12 bâtiments par zone au sol et 8 par station, dont au moins 3 visitables ; un astroport, un quartier de vie (cantine et marché, logements), un quartier technique ou scientifique, et au moins 2 lieux à découvrir (épave, grotte, antenne, cratère…), reliés par des chemins, sur toute la surface praticable. On déplace et on réutilise l'existant avant d'ajouter. Restent libres : les 15 emplacements, les 6 points de ramassage actuels et les abords des donneurs. **Vérif commune** : vue de dessus (`screen_capture`) ; `zoneReport` : au moins 2 bâtiments et un PNJ ou un point d'intérêt dans chaque quart, et le nombre de bâtiments demandé ; le personnage entre et ressort des 3 bâtiments visitables ; trajet à pied entre tous les quartiers par `character_navigation` ; bords toujours infranchissables ; parts de la zone comparées au budget.
 
 - [ ] **12.10 Zone pilote : Mars** `exec: luau-implementer` : fixe la disposition, les chemins et le style repris ensuite. Dire dans la case les parts ajoutées par quartier.
-  - Vérif : vérif commune ; images/s à pied dans la zone ; projection du nombre de parts pour les deux lieux. Si elle dépasse le budget, l'inscrire dans « Blocages » avec un nouveau plafond proposé et ce qu'il coûte en images/s.
+  - Vérif : vérif commune ; images/s à pied dans la zone ; projection du nombre de parts pour les deux lieux, comparée au budget de la phase.
 - [ ] **12.11 Terre** `exec: luau-implementer`
   - Vérif : vérif commune ; tutoriel rejoué de l'apparition au premier décollage.
 - [ ] **12.12 Lune et Mercure** `exec: luau-implementer`
   - Vérif : vérif commune, pour chaque zone.
 - [ ] **12.13 Vénus et ceinture** `exec: luau-implementer` : passerelles et modules sur Vénus, galeries et foreuses sur l'astéroïde.
   - Vérif : vérif commune, pour chaque zone.
-- [ ] **12.14 Stations de Jupiter, Saturne, Uranus et Neptune** `exec: luau-implementer` : occuper d'abord le côté libre de la plateforme, puis l'agrandir par des modules reliés si la place manque. Une disposition commune, avec un quartier et des lieux propres à chaque station.
+- [ ] **12.14 Stations de Jupiter et Saturne** `exec: luau-implementer` : la plateforme de 290 studs ne suffit pas à 8 bâtiments : l'agrandir par des modules reliés, dans la limite de 1 000 × 1 000 studs. Disposition commune aux 4 stations, avec un quartier et des lieux propres à chacune.
   - Vérif : vérif commune, pour chaque station ; garde-corps continus, modules ajoutés compris.
-- [ ] **12.15 Ondrelle, Nacrine et Sirocelle** `exec: luau-implementer` (second lieu)
+- [ ] **12.15 Stations d'Uranus et Neptune** `exec: luau-implementer`
+  - Vérif : comme 12.14.
+- [ ] **12.16 Ondrelle, Nacrine et Sirocelle** `exec: luau-implementer` (second lieu)
   - Vérif : vérif commune en Edit, déplacements à pied en playtest du second lieu ; quarts comptés d'après `Config/`. En jeu après 10.3.
-- [ ] **12.16 Ignavelle, Ceinture des Éclats et Cristavel** `exec: luau-implementer` (second lieu)
-  - Vérif : comme 12.15.
-- [ ] **12.17 Tessèle, Volutaire et Frimaze** `exec: luau-implementer` (second lieu)
-  - Vérif : comme 12.15.
+- [ ] **12.17 Ignavelle, Ceinture des Éclats et Cristavel** `exec: luau-implementer` (second lieu)
+  - Vérif : comme 12.16.
+- [ ] **12.18 Tessèle, Volutaire et Frimaze** `exec: luau-implementer` (second lieu)
+  - Vérif : comme 12.16.
 
 ### Contenu
 
-Pour ces cases : 3 à 5 donneurs par zone, répartis dans les quartiers, chacun avec un rôle et un caractère (les PNJ d'ambiance deviennent des donneurs et gardent leurs répliques) ; au moins 4 nouvelles quêtes locales par zone, une de chaque forme (`collect`, `carry`, `fix`, `scan`), non répétables. Faits exacts et sourcés dans le système solaire, fiction dans Zelvaris. **Vérif commune** : contrôle automatique (nombres, textes, positions, ids, quarts) ; chaque quête terminée en playtest avec sa récompense exacte ; une zone jouée entièrement à pied, sans téléportation, avec sa durée.
+Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartiers, chacun avec un rôle et un caractère (le donneur d'origine et les 3 PNJ d'ambiance actuels, qui gardent leurs répliques) ; au moins 4 nouvelles quêtes locales par zone, une de chaque forme (`collect`, `carry`, `fix`, `scan`), non répétables. Faits exacts et sourcés dans le système solaire, fiction dans Zelvaris. **Vérif commune** : contrôle automatique (nombres, textes, positions, ids, quarts) ; chaque quête terminée en playtest avec sa récompense exacte ; une zone jouée entièrement à pied, sans téléportation, avec sa durée.
 
-- [ ] **12.18 Terre, Lune, Mercure, Vénus et Mars** `exec: game-data-author` : 20 quêtes au moins.
+- [ ] **12.19 Terre, Lune, Mercure, Vénus et Mars** `exec: game-data-author` : 20 quêtes au moins.
   - Vérif : vérif commune ; tableau « fait — source ».
-- [ ] **12.19 Ceinture, Jupiter, Saturne, Uranus et Neptune** `exec: game-data-author` : 20 quêtes au moins.
+- [ ] **12.20 Ceinture, Jupiter, Saturne, Uranus et Neptune** `exec: game-data-author` : 20 quêtes au moins.
   - Vérif : vérif commune ; tableau « fait — source ».
-- [ ] **12.20 Zelvaris, première moitié** `exec: game-data-author` : Ondrelle, Nacrine, Sirocelle, Ignavelle et Ceinture des Éclats, 20 quêtes au moins.
+- [ ] **12.21 Zelvaris, première moitié** `exec: game-data-author` : Ondrelle, Nacrine, Sirocelle, Ignavelle et Ceinture des Éclats, 20 quêtes au moins.
   - Vérif : vérif commune, dans le lieu solaire forcé à Zelvaris ; dans le second lieu après 10.3.
-- [ ] **12.21 Zelvaris, seconde moitié** `exec: game-data-author` : Cristavel, Tessèle, Volutaire et Frimaze, 16 quêtes au moins.
-  - Vérif : comme 12.20.
+- [ ] **12.22 Zelvaris, seconde moitié** `exec: game-data-author` : Cristavel, Tessèle, Volutaire et Frimaze, 16 quêtes au moins.
+  - Vérif : comme 12.21.
+- [ ] **12.23 Habitants du système solaire** `exec: game-data-author` : compléter chaque zone jusqu'à 15 PNJ environ, soit une centaine de nouveaux habitants : 2 répliques courtes chacun, un métier lié à son quartier, quelques-uns dans les bâtiments visitables.
+  - Vérif : 14 à 16 PNJ dans chacune des 10 zones, au moins 2 par quart ; contrôles de 9.12 (longueur, sol sous les pieds, aucun dans un mur, emplacements et points de ramassage libres) ; aucune réplique en double ; tableau « fait — source » ; un PNJ par quartier lu en playtest ; images/s dans la zone la plus peuplée.
+- [ ] **12.24 Habitants de Zelvaris** `exec: game-data-author` : même travail pour les 9 zones, en fiction, soit une centaine de nouveaux habitants.
+  - Vérif : comme 12.23, sans les sources, dans le lieu solaire forcé à Zelvaris ; dans le second lieu après 10.3.
 
 ### Kit 3D
 
-- [ ] **12.22 Kit modulaire de bâtiments** `exec: blender-modeler` : lancé en arrière-plan dès le début de la phase, si Blender est joignable (« Demandes à l'utilisateur »). Murs plein, porte et fenêtre, toits, porte, angle, sol, antenne, conteneur, rambarde, lampadaire, sur une grille de 8 studs, dans un FBX ; un seul matériau par pièce, pour la recolorer par planète.
+- [ ] **12.25 Kit modulaire de bâtiments** `exec: blender-modeler` : lancé en arrière-plan dès le début de la phase, si Blender est joignable (« Demandes à l'utilisateur »). Murs plein, porte et fenêtre, toits, porte, angle, sol, antenne, conteneur, rambarde, lampadaire, sur une grille de 8 studs, dans un FBX ; un seul matériau par pièce, pour la recolorer par planète.
   - Vérif : `assets/blender/building_kit.fbx` présent ; liste des pièces avec dimensions en studs et triangles (5 000 au plus par pièce) ; image d'un bâtiment assemblé ; demande d'import ajoutée, avec échelle, emplacement (`ServerStorage/Assets/Kit`), noms attendus et collisions.
-- [ ] **12.23 Remplacement par le kit** `exec: luau-implementer` : **attend l'import par l'utilisateur, ne bloque aucune autre case.** Les gabarits de `Assets/Buildings` sont refaits avec le kit, mêmes noms et mêmes dimensions, puis remplacés dans toutes les zones des deux lieux.
+- [ ] **12.26 Remplacement par le kit** `exec: luau-implementer` : **attend l'import par l'utilisateur, ne bloque aucune autre case.** Les gabarits de `Assets/Buildings` sont refaits avec le kit, mêmes noms et mêmes dimensions, puis remplacés dans toutes les zones des deux lieux.
   - Vérif : captures avant/après ; parts par zone en baisse ; intérieurs visitables, quêtes et PNJ des zones touchées rejoués ; aucun script dans les modèles importés.
 
 ### Équilibrage et clôture
 
-- [ ] **12.24 Modèle avec quêtes locales** `exec: game-data-author` (chronos : `principal`) : `tools/progression_model.luau` prend en compte les quêtes locales, la marche et la course, avec deux joueurs types : l'un fait toutes les quêtes locales de chaque palier, l'autre aucune.
+- [ ] **12.27 Modèle avec quêtes locales** `exec: game-data-author` (chronos : `principal`) : `tools/progression_model.luau` prend en compte les quêtes locales, la marche et la course, avec deux joueurs types : l'un fait toutes les quêtes locales de chaque palier, l'autre aucune.
   - Vérif : 4 quêtes locales chronométrées sans téléportation (une par forme), écart de 15 % au plus avec le modèle ; tableau « avant ajustement » par palier : crédits par heure, coût cumulé, temps estimé.
-- [ ] **12.25 Rééquilibrage** `exec: game-data-author` : une quête locale rapporte à peu près autant par heure que les trajets de son palier ; ajuster les récompenses, et les coûts seulement si cela ne suffit pas. Recalculer les équivalents en temps de jeu de la boutique.
+- [ ] **12.28 Rééquilibrage** `exec: game-data-author` : une quête locale rapporte à peu près autant par heure que les trajets de son palier ; ajuster les récompenses, et les coûts seulement si cela ne suffit pas. Recalculer les équivalents en temps de jeu de la boutique.
   - Vérif : pour les deux joueurs types, Neptune entre 3 h 24 et 4 h 36, puis le second système entre 2 h 33 et 3 h 27 ; 3 répétitions au plus par palier ; chaque achat Robux pris seul fait gagner 30 % du parcours au plus et aucun palier n'en exige ; tableau de progression avant/après dans le Journal ; fil rouge rejoué en playtest.
-- [ ] **12.26 Mesure de fin** `exec: principal` : parcours de 12.1 rejoué, plus une minute de course dans les 3 zones les plus chargées de chaque lieu.
+- [ ] **12.29 Mesure de fin** `exec: principal` : parcours de 12.1 rejoué, plus une minute de course dans les 3 zones les plus chargées de chaque lieu.
   - Vérif : tableau avant/après (parts par zone et par lieu, images/s, 99e centile) ; 55 images/s au moins partout ; tout dépassement de parts dans « Blocages » avec sa proposition.
-- [ ] **12.27 Non-régression complète** `exec: playtest-verifier` : toutes les cases cochées des phases 0 à 12, dans les deux lieux, après la revue `luau-reviewer` de la phase.
+- [ ] **12.30 Non-régression complète** `exec: playtest-verifier` : toutes les cases cochées des phases 0 à 12, dans les deux lieux, après la revue `luau-reviewer` de la phase.
   - Vérif : récapitulatif case par case dans `docs/non-regression-phase-12.md` (PASS, partiel ou FAIL, avec sa preuve), 0 FAIL ; chaque partiel dit ce qui manque et qui peut le tester ; les cases en attente (packages, import du kit) sont listées à part.
 
 ---
@@ -562,7 +569,7 @@ Pour ces cases : 3 à 5 donneurs par zone, répartis dans les quartiers, chacun 
 - [ ] Pendant la phase 10, à chaque point de synchronisation annoncé par Claude (au moins avant 10.9, 10.16, 10.20 et 10.22) : dans le lieu solaire, clic droit > « Publish to Package » sur les packages modifiés, puis recocher `AutoUpdate`, que Studio désactive à chaque modification.
 - [ ] Pour 10.9, sur le Creator Dashboard : Audience > Access Settings > « Access Control for Places » sur « Secure within universe only » (on n'entre dans le second lieu que par le saut), et 15 joueurs au plus par serveur dans le second lieu aussi.
 - [ ] **Avant de lancer la phase 12** : arrêter le playtest en cours dans le lieu solaire, et redémarrer la fenêtre du second lieu, dont la capture d'essai est sortie toute blanche (2026-12-22).
-- [ ] **Pour 12.22 (kit de bâtiments)** : Blender n'est toujours pas joignable (2026-12-22, addon absent) ; mêmes étapes que la ligne suivante. Sans cela, la phase avance avec des Parts, et 12.22 et 12.23 restent en attente.
+- [ ] **Pour 12.25 (kit de bâtiments)** : Blender n'est toujours pas joignable (2026-12-22 : Blender 5.3 est ouvert, l'addon n'est pas installé) ; mêmes étapes que la ligne suivante. Sans cela, la phase avance avec des Parts, et 12.25 et 12.26 restent en attente.
 - [ ] (Facultatif) Pour la version finale du second vaisseau (10.11) : Blender n'était pas joignable le 2026-12-22 (addon absent). Lancer `uvx mcp-for-blender install-addon`, ouvrir Blender, activer l'addon, puis « Connect to MCP server » dans l'onglet « MCP for Blender » de la vue 3D, et le dire à Claude. En attendant, le jeu utilise le modèle provisoire en Parts.
 - [ ] À la publication de la phase 10 : publier les deux lieux ensemble, puis redémarrer les serveurs. Un serveur resté sur l'ancienne version ne sait pas lire un profil déjà passé en version 2.
 - [x] Rouvrir le place dans Roblox Studio avec « Enable Studio as MCP server » activé (2026-12-21 : aucun Studio connecté au MCP). Restent ensuite : corrections de la revue de fin de phase 8, case 8.4, clôture « Phase 8 validée ».
@@ -581,10 +588,10 @@ Pour ces cases : 3 à 5 donneurs par zone, répartis dans les quartiers, chacun 
 ## Questions ouvertes
 <!-- Choix de game design à faire valider. Les choix ci-dessous sont appliqués à titre provisoire (ou prévus, pour les phases 9 à 11) et ne bloquent rien. -->
 - **Vaisseau posé (12.2, prévu)** : « seule action : décoller » porte sur le vol. Descendre (F), atelier, plein, réparation, carte et journal restent possibles à bord.
-- **PNJ (12.5, prévu)** : les 3 PNJ d'ambiance de chaque zone deviennent des donneurs, au lieu d'en ajouter : 4 donneurs par zone sans part de plus.
-- **Quêtes locales (12.6 et 12.18 à 12.21, prévu)** : non répétables, au moins 76 en tout, jouables quand le vaisseau est posé dans la zone. Réparer une installation ne consomme pas de pièce.
-- **Récompenses locales (12.25, prévu)** : payées comme les trajets du même palier, pour que les faire ou les ignorer mène à Neptune dans le même temps.
-- **Budget de parts (phase 12)** : les 250 parts par zone ne suffiront sans doute pas. Un nouveau plafond sera proposé après la zone pilote (12.10), chiffres à l'appui.
+- **PNJ (12.5, prévu)** : les 3 PNJ d'ambiance de chaque zone deviennent des donneurs, et environ 11 nouveaux habitants par zone les rejoignent, avec des répliques seulement (12.23, 12.24). « 15 PNJ par planète » est compris par zone atterrissable, lunes, ceintures et stations comprises : environ 285 en tout.
+- **Quêtes locales (12.6 et 12.19 à 12.22, prévu)** : non répétables, au moins 76 en tout, jouables quand le vaisseau est posé dans la zone. Réparer une installation ne consomme pas de pièce.
+- **Récompenses locales (12.28, prévu)** : payées comme les trajets du même palier, pour que les faire ou les ignorer mène à Neptune dans le même temps.
+- **Budget de parts (phase 12)** : 600 parts par zone et 6 500 par lieu au lieu de 250 et 3 000, pour 15 PNJ et 12 bâtiments par zone (8 par station). Provisoire : l'essai de charge de 12.1 le confirme ou le corrige.
 - **Équilibrage (phase 11)** : durées calculées par un modèle calé sur un pilote automate ; les hésitations d’un vrai joueur sont supposées. À confirmer en jouant : Neptune en 3 h 42, puis 3 h pour le second système. 16 frets répétables ajoutés pour éviter de refaire la même quête plus de 3 fois par palier. Les chances de panne n’ont pas changé.
 - **Remorquage sans crédits (11.7)** : un joueur qui ne peut pas payer le remorquage est ramené à la station principale (Terre ou Ondrelle) au lieu de la plus proche, pour ne jamais rester coincé loin de tout. En échange, une panne sèche volontaire donne un retour gratuit.
 - **Pass VIP (11.5)** : +15 % de crédits au lieu de +50 %, pour rester sous 30 % du parcours. Le prix indicatif de 399 Robux n’a pas changé et paraît maintenant élevé : à revoir avant la publication.
