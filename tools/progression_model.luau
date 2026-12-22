@@ -8,6 +8,7 @@ local A = {
 	shopSeconds = 15, introSeconds = 120, jumpSeconds = 25, errorFactor = 1.2, flightFactor = 1.05,
 	repairOpen = 4, failureWait = 0.5, -- part du délai de panne imposée passée à attendre (sinon le joueur vole déjà)
 	wireSeconds = 1.8, timingPeriods = 0.8,
+	maxReps = 3, -- le joueur varie : au-delà, il prend la meilleure autre quête ; s'il n'en reste aucune, il répète (visible au tableau)
 	uniqueRatio = 0.5, -- manque de crédits : une unique passe avant la répétable si son taux atteint cette part
 	plan = { -- améliorations exigées avant d'acheter le réservoir n (vitesse d'abord)
 		starter = { {speed=1}, {speed=2}, {speed=2,hull=1}, {speed=3,reliability=1}, {speed=3,reliability=1} },
@@ -106,7 +107,7 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		for _, q in C.Quests do
 			if q.giver == S.at and available(S, q) then
 				local passing = if q.repeatable
-					then q.target ~= nil and (q.target == nextDest or (q.target == home and S.at ~= home))
+					then q.target ~= nil and (S.reps[q.id] or 0) < A.maxReps and (q.target == nextDest or (q.target == home and S.at ~= home))
 					else not q.target or wanted[q.target]
 				if q.id == want or (passing and not loop) then
 					S.active[q.id] = true
@@ -188,9 +189,12 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		if key == "vip" then S.vip = true end
 	end
 	local function money(S) -- joue la meilleure quête (crédits nets et pièces par seconde, trajet à vide compris)
-		local best = {}
+		local best, varied = {}, false
 		for _, q in C.Quests do
-			if planet[q.giver].system == S.sys and (S.active[q.id] or available(S, q)) then
+			varied = varied or (planet[q.giver].system == S.sys and (S.active[q.id] or available(S, q)) and (S.reps[q.id] or 0) < A.maxReps)
+		end
+		for _, q in C.Quests do
+			if (not varied or (S.reps[q.id] or 0) < A.maxReps) and planet[q.giver].system == S.sys and (S.active[q.id] or available(S, q)) then
 				local c = table.clone(S)
 				for _, k in {"active","done","reps","by","levels"} do c[k] = table.clone(S[k]) end
 				execute(c, q)
