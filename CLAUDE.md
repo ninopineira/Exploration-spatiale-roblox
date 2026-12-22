@@ -120,6 +120,7 @@ ReplicatedStorage/
       Effects        -- réglages des effets visuels et des imposteurs du ciel
       Strings        -- textes affichés au joueur, par écran
     Systems          -- système du lieu courant et ses astres ; seul lecteur de Config/Planets
+    JumpPoint        -- point de saut du système courant : où il mène, portée, présentation sur la carte et le repère
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
@@ -175,12 +176,12 @@ StarterPlayer/StarterPlayerScripts/
       EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
       SkyController      -- imposteurs des astres lointains
       NpcController      -- répliques des PNJ d'ambiance (construit NpcUI), inscrits auprès de QuestController
-      JumpController     -- écran de saut (construit JumpUI) et invite du point de saut (10.14)
+      JumpController     -- écran de saut (construit JumpUI) ; l'invite du point de saut est dans le HUD (UIController)
 
 StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairController RepairUI, QuestController QuestUI, MapController MapUI, TutorialController TutorialUI, à partir de Config/Theme
 
 Workspace/
-  Space/             -- étoile, planètes et ceinture du système du lieu, point de saut (10.14)
+  Space/             -- étoile, planètes et ceinture du système du lieu, point de saut (JumpPoint)
   Surfaces/<NomPlanète>/ -- zones du système du lieu ; PNJ d'ambiance placés au runtime
   Ships/             -- vaisseaux des joueurs, créés au runtime
 ```
