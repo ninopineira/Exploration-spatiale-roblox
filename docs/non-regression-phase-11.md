@@ -148,3 +148,22 @@ Zones de Z : Ondrelle 242, Tessèle 217, Nacrine 211, Volutaire 209, Frimaze 208
 
 Total : 68 PASS / 0 FAIL (17 partiels, 7 en attente).
 
+
+## Partiels rejoués ensuite par l'agent principal (2026-12-22)
+
+| Case | Bilan | Preuve |
+|---|---|---|
+| 1.4 | complet | orientation à la souris testée à la main par l'utilisateur (« Demandes à l'utilisateur », cochée) |
+| 7.4 | attend l'utilisateur | achat de test, une fois les produits créés |
+| 8.1 | attend l'utilisateur | test à deux joueurs |
+| 9.5 | complet | PNJ ajouté dans `Config/Npcs` seul : placé, réplique lue par un appui réel sur E ; PNJ des 9 autres zones masqués (21/21 pièces chacune) |
+| 9.12 | complet | tableau « fait — source » affiché dans la conversation (23 lignes, nasa.gov et usgs.gov) |
+| 10.2 | complet | système de test à 2 astres : `Landing` et la carte (capture) ne voient qu'eux |
+| 10.4 | complet le jour de la case | profil v1 réel relu, migré et rechargé en v2 (Journal, 10.4) ; plus aucun profil v1 à relire |
+| 10.5, 10.6 | complets le jour de la case | verrou et reçu d'un autre serveur simulés, comme le demande la Vérif (Journal) ; suite réelle en 10.9 |
+| 10.7 | complet | 30 demandes en rafale par le vrai remote : un seul saut, 3 essais, profil repris |
+| 10.13 | complet | captures « achetable » puis « possédé », achat par clic réel : 12 000 → 2 000 crédits |
+| 10.14 | complet | invite puis départ par un appui réel sur E, écran de saut capturé, carburant inchangé (200 → 200) |
+| 10.15, 10.20, 11.4 | complets le jour de la case | 22 quêtes de Zelvaris jouées en système forcé, puis fil rouge rejoué après l'équilibrage (Journal) |
+| 10.16 | complet | système forcé à Zelvaris : coque 160 → 160 à 1 450 studs, 144,5 → 119 en 3 s à 1 300 studs |
+| 11.2 | complet le jour de la case | 5 boucles chronométrées (Journal) ; écarts recalculés par le vérificateur |
