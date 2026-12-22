@@ -2,11 +2,12 @@
 local A = {
 	overrides = {}, -- ex. ["Quests.deliver_mars.reward.credits"] = 150, ["Ships.odyssey.price"] = 12000
 	purchases = {}, -- clés de Config/Monetization (produits ou passes), accordées une fois au départ
-	walkSpeed = 16, giverWalk = 30, boardSeconds = 1.5, takeOffSeconds = 2.5, landSeconds = 2.5,
+	walkSpeed = 16, giverWalk = 16, boardSeconds = 1.5, takeOffSeconds = 2.5, landSeconds = 2.5, -- giverWalk mesuré (11.2)
 	boostShare = 0.5, boostMinCredits = 200, fuelReserve = 0.1, routeFactor = 1.03, turnSeconds = 2,
 	approachSeconds = 4, navSeconds = 6, dialogNew = 15, dialogRepeat = 5, searchSeconds = 3,
 	shopSeconds = 15, introSeconds = 120, jumpSeconds = 25, errorFactor = 1.2, flightFactor = 1.05,
-	repairOpen = 4, wireSeconds = 1.8, timingPeriods = 0.8,
+	repairOpen = 4, failureWait = 0.5, -- part du délai de panne imposée passée à attendre (sinon le joueur vole déjà)
+	wireSeconds = 1.8, timingPeriods = 0.8,
 	uniqueRatio = 0.5, -- manque de crédits : une unique passe avant la répétable si son taux atteint cette part
 	plan = { -- améliorations exigées avant d'acheter le réservoir n (vitesse d'abord)
 		starter = { {speed=1}, {speed=2}, {speed=2,hull=1}, {speed=3,reliability=1}, {speed=3,reliability=1} },
@@ -16,12 +17,15 @@ local A = {
 		Solar = { "visit_moon","story_mars","story_belt","story_jupiter","story_saturn","story_uranus","story_neptune" },
 		Zelvaris = { "zel_story_1","zel_story_2","zel_story_3","zel_story_4","zel_story_5" },
 	},
+	measured = { 12.1, 11.8, 66.9, 87.8, 133.9 }, -- secondes, pilote automate en playtest (11.2)
 	loops = { -- boucles de la case 11.2 : quête, vaisseau, niveaux
 		{ "moon_mail", "starter", {} }, { "repair_engine", "starter", {} },
 		{ "jupiter_relay", "starter", { fuelTank = 2, speed = 2 } },
 		{ "zel_story_2", "odyssey", { fuelTank = 1 } }, { "zel_volutaire_haul", "odyssey", { fuelTank = 4, speed = 2 } },
 	},
 }
+local given = (...) or {} -- loadstring(source)({ overrides = …, purchases = …, quick = true }) : remplace les hypothèses ; quick : sans sensibilité ni boucles
+for k, v in given do A[k] = v end
 local function copy(t) if type(t) ~= "table" then return t end local c = {} for k, v in t do c[k] = copy(v) end return c end
 local function child(t, seg)
 	if t[seg] ~= nil then return seg elseif t[tonumber(seg)] ~= nil then return tonumber(seg) end
@@ -74,6 +78,7 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		add(S, "vol", s)
 		local fuel = d * st.FuelPerStud * (1 + b * (st.BoostFuelMultiplier - 1)) * E.RefuelCostPerUnit
 		S.credits -= fuel; S.fuel += fuel
+		S.low = math.min(S.low, S.credits)
 		if loop then return end -- chronométrage : pas de panne aléatoire
 		for id, f in C.Failures do
 			local n = f.chancePerMinute * st.FailureRateMultiplier * s / 60
@@ -116,8 +121,9 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		add(S, "sol", 2 * A.boardSeconds * A.errorFactor) -- descendre et remonter
 		if talk > 0 then add(S, "dialogue", (2 * A.giverWalk / A.walkSpeed + talk) * A.errorFactor) end
 		for _, q in collects do
-			local d, last = 0, Vector3.zero
+			local d, last = 0, Vector3.zero -- mesuré : le ramassage se déclenche à 4 studs du point
 			for i = 1, q.amount do local pt = C.Flight.quests.collectPoints[i]; d += (pt - last).Magnitude; last = pt end
+			if loop then last = Vector3.zero end -- le chrono s'arrête au dernier échantillon
 			add(S, "ramassage", ((d + last.Magnitude) / A.walkSpeed + q.amount * A.searchSeconds) * A.errorFactor)
 			complete(S, q)
 		end
@@ -126,7 +132,7 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		add(S, "décollage", (A.boardSeconds + A.takeOffSeconds + A.navSeconds) * A.errorFactor)
 		for _, q in C.Quests do
 			if S.active[q.id] and q.type == "repair" and planet[q.giver].system == S.sys then
-				add(S, "réparation imposée", C.Flight.quests.failureDelay / 2 + repairSeconds(S, q.failure))
+				add(S, "réparation imposée", C.Flight.quests.failureDelay * A.failureWait + repairSeconds(S, q.failure))
 				useParts(S, C.Failures[q.failure].repair.parts)
 				complete(S, q)
 			end
@@ -143,7 +149,12 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		if S.at == to then return end
 		takeOff(S)
 		local p = planet[to]
-		local d = path(orbit(planet[S.at]), p.position, system[S.sys].heat.radius * 1.1) - p.diameter/2 - L.approachDistance
+		local from = orbit(planet[S.at])
+		local stop, back = L.approachDistance, (from - p.position).Unit
+		for _, x in C.Planets do -- près d'un autre astre, on s'approche jusqu'à ce que la cible soit la plus proche (Landing.nearest)
+			while x.system == S.sys and x.landable and x ~= p and stop > 10 and (p.position + back * (p.diameter/2 + stop) - x.position).Magnitude - x.diameter/2 < stop do stop -= 1 end
+		end
+		local d = path(from, p.position, system[S.sys].heat.radius * 1.1) - p.diameter/2 - stop
 		fly(S, math.max(0, d) * A.routeFactor)
 		land(S, to)
 	end
@@ -153,11 +164,11 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 			station(S, q.target, q.id)
 		end
 		if S.active[q.id] then
-			if q.type == "repair" then takeOff(S); fly(S, 100); land(S, S.at) else travel(S, q.target) end
+			if q.type == "repair" then takeOff(S); if not loop then fly(S, 100); land(S, S.at) end else travel(S, q.target) end
 		end
 		station(S, nil)
 	end
-	local S = { t = 0, credits = E.StartingCredits, parts = E.StartingParts, fuel = 0, gross = 0, spent = 0, losses = 0,
+	local S = { t = 0, credits = E.StartingCredits, parts = E.StartingParts, fuel = 0, gross = 0, spent = 0, losses = 0, low = math.huge,
 		sys = "Solar", ship = "starter", at = "Earth", levels = {}, active = {}, done = {}, reps = {}, by = {} }
 	if loop then
 		local q = quest[loop[1]]
@@ -260,8 +271,9 @@ local r, out = run(A), { "palier | min | cumul | cr/h bruts | déblocages cumul�
 for _, t in r.tiers do
 	table.insert(out, string.format("%s | %.1f | %s | %d | %d | %d | %s x%d | %s", t.label, t.dt/60, hm(t.t), t.rate, t.spent, t.credits, t.top, t.n, t.detail))
 end
-table.insert(out, `Neptune {hm(r.neptune)} (cible 4h00, 3h24-4h36) ; ensuite {hm(r.rest)} (cible 3h00, 2h33-3h27) ; carburant {math.floor(r.S.fuel)} cr ; tours à perte {r.S.losses}`)
+table.insert(out, `Neptune {hm(r.neptune)} (cible 4h00, 3h24-4h36) ; ensuite {hm(r.rest)} (cible 3h00, 2h33-3h27) ; carburant {math.floor(r.S.fuel)} cr ; tours à perte {r.S.losses} ; solde le plus bas {math.floor(r.S.low)}`)
 for w in r.warnings do table.insert(out, "ATTENTION " .. w) end
+if given.quick then return table.concat(out, "\n"), r end
 for _, v in { -- sensibilité
 	{"boostShare",0},{"boostShare",0.2},{"boostShare",0.8},{"errorFactor",1},{"errorFactor",1.6},{"flightFactor",1.3},{"dialogNew",30},
 	{"plan", {starter={{},{},{},{},{}}, odyssey={{},{},{},{},{}}}},
@@ -273,14 +285,17 @@ for _, v in { -- sensibilité
 	local label = v[1] .. "=" .. (if type(v[2]) == "table" then game:GetService("HttpService"):JSONEncode(v[2]) else tostring(v[2]))
 	table.insert(out, if ok then `{label} : Neptune {hm(res.neptune)}, ensuite {hm(res.rest)}` else `{label} : {res}`)
 end
-local bot = copy(A) -- pilote automate : ni hésitation ni lecture
-bot.errorFactor, bot.flightFactor, bot.navSeconds, bot.dialogNew, bot.dialogRepeat, bot.searchSeconds = 1, 1, 0, 2, 2, 0
+local bot = copy(A) -- pilote automate, constantes mécaniques mesurées en 11.2 : ni hésitation ni lecture
+bot.boardSeconds, bot.takeOffSeconds, bot.landSeconds, bot.turnSeconds, bot.approachSeconds, bot.routeFactor = 0.05, 0.4, 0.5, 0.3, 2, 1
+bot.repairOpen, bot.failureWait, bot.wireSeconds, bot.timingPeriods = 0, 1, 0, 0
+bot.errorFactor, bot.flightFactor, bot.navSeconds, bot.dialogNew, bot.dialogRepeat, bot.searchSeconds = 1, 1, 0, 0.01, 0.01, 0
 for i, loop in A.loops do
 	for _, v in { {"joueur", A}, {"automate", bot} } do
 		local S, parts = run(v[2], loop), {}
 		for k, s in S.by do table.insert(parts, `{k} {math.floor(s + 0.5)}`) end
 		table.sort(parts)
-		table.insert(out, `boucle {i} {loop[1]} ({v[1]}) : {math.floor(S.t + 0.5)} s = {table.concat(parts, " + ")}`)
+		local real = A.measured[i]
+		table.insert(out, `boucle {i} {loop[1]} ({v[1]}) : {math.floor(S.t * 10) / 10} s = {table.concat(parts, " + ")}` .. (if v[1] == "automate" then ` | mesuré {real} s, écart {math.floor((S.t / real - 1) * 1000 + 0.5) / 10} %` else ""))
 	end
 end
 return table.concat(out, "\n")

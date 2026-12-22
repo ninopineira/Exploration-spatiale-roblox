@@ -265,7 +265,7 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 
 - [x] **11.1 Modèle de progression** `exec: game-data-author` : script de simulation, lancé par `execute_luau` et non conservé dans le place, qui déroule le parcours d'un joueur sans achat à partir de `Config/` seul : quêtes, trajets, plein, pannes, déblocages. Hypothèses écrites : temps à pied, dialogues, erreurs, boost.
   - Vérif : tableau « avant », par palier : crédits gagnés par heure, coût cumulé de chaque déblocage, temps estimé.
-- [ ] **11.2 Calage du modèle** `exec: principal` : chronométrer en playtest, sans téléportation, 5 boucles réelles réparties entre les deux systèmes (accepter, décoller, voler, se poser, ramasser ou réparer).
+- [x] **11.2 Calage du modèle** `exec: principal` : chronométrer en playtest, sans téléportation, 5 boucles réelles réparties entre les deux systèmes (accepter, décoller, voler, se poser, ramasser ou réparer).
   - Vérif : écart de 15 % au plus entre temps mesuré et temps du modèle pour chaque boucle, après correction des hypothèses.
 - [ ] **11.3 Équilibrage du système solaire** `exec: game-data-author` : ajuster récompenses, coûts et pannes dans `Config/` pour atteindre Neptune en 4 h environ, sans plus de 3 répétitions d'une même quête par palier.
   - Vérif : le modèle calé donne de 3 h 24 à 4 h 36 ; aucun palier ne bloque un joueur sans crédits ; enchaînement du fil rouge rejoué en playtest.
@@ -432,6 +432,7 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
   | Odyssée 3 | 10,1 min | 1 h 50 | 44 195 | 46 725 | 1 |
   | Odyssée 4 | 18,8 min | 2 h 09 | 66 026 | 63 525 | 3 |
   | Odyssée 5 (fin) | 7,4 min | 2 h 16 | 88 981 | 63 525 | 1 |
+- 2026-12-22 — 11.2 — Modèle calé sur 5 boucles réelles, sans téléportation pendant le chrono (pilote automate, boost à 50 %, pannes aléatoires coupées ; les deux boucles de Zelvaris jouées dans le lieu solaire, système forcé et zones renommées le temps du test). Mesuré / modèle : `moon_mail` 12,1 / 11,1 s (-7,5 %), `repair_engine` 11,8 / 12,8 s (+8,6 %), `jupiter_relay` 66,9 / 68,9 s (+3 %), `zel_story_2` 87,8 / 88,9 s (+1,3 %), `zel_volutaire_haul` 133,9 / 136,4 s (+1,9 %). Corrigé dans le modèle : marche jusqu'au donneur (16 studs au lieu de 30), approche d'une lune voisine d'une planète, constantes mécaniques. Limite : les hésitations d'un joueur (lecture, visée, carte) ne sont pas mesurées, seulement supposées ; avec elles, Neptune sort à 1 h 12 et la suite à 1 h 03. Aucune modification du place — `tools/progression_model.luau`
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
