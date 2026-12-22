@@ -68,6 +68,23 @@ local PALETTES = {
 		path = rgb(52, 56, 62), rock = rgb(84, 76, 72), rockDark = rgb(60, 55, 54), salt = rgb(236, 246, 250),
 		ore = rgb(140, 112, 96), ice = rgb(178, 224, 232),
 	},
+	jupiter = {
+		wall = rgb(232, 214, 180), wallSand = rgb(202, 164, 116), wallBrown = rgb(132, 92, 66), roof = rgb(164, 76, 46),
+		roofDark = rgb(98, 66, 50), trim = rgb(222, 120, 46), dark = rgb(52, 40, 34), metal = rgb(138, 116, 98),
+		metalLight = rgb(224, 212, 192), window = rgb(255, 186, 104), windowCool = rgb(84, 148, 172),
+		light = rgb(255, 220, 170), beacon = rgb(255, 138, 48), floor = rgb(150, 126, 106), path = rgb(100, 70, 52),
+		deck = rgb(136, 116, 102), rail = rgb(70, 75, 85), glass = rgb(114, 67, 18), warning = rgb(240, 170, 40),
+		shield = rgb(120, 82, 58), water = rgb(86, 156, 196), foil = rgb(214, 160, 70), spot = rgb(196, 62, 42),
+		jupiter = rgb(216, 184, 144),
+	},
+	saturn = {
+		wall = rgb(234, 220, 180), wallSand = rgb(212, 190, 134), roof = rgb(86, 96, 116), roofDark = rgb(58, 66, 82),
+		roofRed = rgb(86, 96, 116), trim = rgb(224, 190, 96), dark = rgb(44, 48, 60), metal = rgb(120, 130, 148),
+		metalLight = rgb(222, 222, 212), window = rgb(244, 216, 136), windowCool = rgb(150, 196, 216),
+		light = rgb(255, 234, 188), beacon = rgb(250, 208, 88), floor = rgb(136, 140, 152), path = rgb(76, 86, 104),
+		deck = rgb(132, 138, 152), rail = rgb(70, 75, 85), glass = rgb(107, 90, 40), warning = rgb(232, 182, 60),
+		ice = rgb(196, 230, 242), leaf = rgb(88, 142, 76), leafLight = rgb(150, 180, 92), foil = rgb(226, 192, 104),
+	},
 }
 
 local function makeZone(zoneName, palette)
@@ -1004,6 +1021,72 @@ local function floodEdges(zoneName, step, height)
 	return ("%s : %d cellules, vides atteints : %s"):format(zoneName, #queue, if #leaks == 0 then "aucun" else table.concat(leaks, " "))
 end
 
+-- Perchoirs d'une station : surfaces atteignables depuis le pont (marches de 8 studs au plus, carte des hauteurs au pas
+-- de 1,5) d'où un saut en courant (28 studs/s, JumpHeight 7,2) passe une vitre de 15 studs. Doit répondre « aucun ».
+-- Ne voit pas ce qui est sous un toit. Vitres lues dans Railing et Decks.
+local function perches(zoneName)
+	local zone = workspace.Surfaces[zoneName]
+	local spot = zone:FindFirstChild("ShipSpot", true).Position
+	local floor = spot.Y - 1
+	local glass, solid = {}, {}
+	for _, p in zone:GetDescendants() do
+		if p:IsA("BasePart") then
+			if p.Name == "Glass" and (p:IsDescendantOf(zone.Railing) or p:IsDescendantOf(zone.Decks)) then
+				table.insert(glass, p)
+			elseif p.CanCollide and p.Parent.Name ~= "PlanetBackdrop" then
+				table.insert(solid, p)
+			end
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = solid
+	local S, v, g = 1.5, 53.2, 196.2
+	local function cast(i, j)
+		return workspace:Raycast(Vector3.new(spot.X + i * S, floor + 80, spot.Z + j * S), Vector3.new(0, -90, 0), params)
+	end
+	local first = Vector3.new(math.floor(-9 / S), 0, 0) -- vector : clé de table par valeur (pas Vector2)
+	local seen, queue, found, count = { [first] = true }, { first }, {}, 0
+	while #queue > 0 do
+		local cell = table.remove(queue)
+		local hit = cast(cell.X, cell.Y)
+		local h = hit.Position.Y - floor
+		count += 1
+		if count % 4000 == 0 then
+			task.wait()
+		end
+		local disc = v * v - 2 * g * (15 - h)
+		if h > 6.5 and disc > 0 then
+			local at = Vector3.new(spot.X + cell.X * S, 0, spot.Z + cell.Y * S)
+			local best = math.huge
+			for _, pane in glass do
+				local x = math.clamp(pane.CFrame:PointToObjectSpace(at + Vector3.new(0, pane.Position.Y, 0)).X, -pane.Size.X / 2,
+					pane.Size.X / 2)
+				local q = pane.CFrame:PointToWorldSpace(Vector3.new(x, 0, 0))
+				best = math.min(best, math.sqrt((q.X - at.X) ^ 2 + (q.Z - at.Z) ^ 2))
+			end
+			if best < 28 * (v + math.sqrt(disc)) / g + 4 then
+				found[hit.Instance.Parent.Name .. "/" .. hit.Instance.Name] = ("h%.1f d%.0f"):format(h, best)
+			end
+		end
+		for _, step in { Vector3.xAxis, -Vector3.xAxis, Vector3.yAxis, -Vector3.yAxis } do
+			local nextCell = cell + step
+			if not seen[nextCell] then
+				local other = cast(nextCell.X, nextCell.Y)
+				if other and other.Position.Y - floor > -0.8 and other.Position.Y - floor - h <= 8.2 then
+					seen[nextCell] = true
+					table.insert(queue, nextCell)
+				end
+			end
+		end
+	end
+	local rows = {}
+	for name, info in found do
+		table.insert(rows, name .. " " .. info)
+	end
+	return ("%s : %d cellules, perchoirs : %s"):format(zoneName, count, if #rows == 0 then "aucun" else table.concat(rows, " ; "))
+end
+
 -- Base sur un petit corps rocheux (ceinture) ; palette `belt`.
 local function addRockBase(B)
 	local P, V = B.palette, Vector3.new
@@ -1083,6 +1166,270 @@ local function addRockBase(B)
 		add("Antenna", 0, 33, 0, V(0.5, 8, 0.5), P.dark, Metal)
 		ball("Beacon", 0, 37.6, 0, 1.6, P.beacon, Neon)
 		return model
+	end
+	return B
+end
+
+--------------------------------------------------------------------------------
+-- Stations des géantes (12.14 : Jupiter, Saturne ; 12.15 : Uranus, Neptune). Ossature commune : le pont central
+-- d'origine, un anneau carré de passerelles, 4 modules d'angle (un quartier chacun), un balcon côté -X et 3 rayons
+-- (+X, +Z, -Z ; le module principal occupe -X). Utilisation :
+--   local B = giantStation("Jupiter", PALETTES.jupiter, {
+--       names = { ne = "Quartier de vie", se = "…", sw = "…", nw = "…" },       -- panneaux des quartiers
+--       ne = function(B, m) B.kit(B.zone.District, "Canteen", "Canteen", m.x + 31, m.z + 26, 0) end, -- se, sw, nw, node
+--       dress = function(B, folder) B.shieldPlates(folder) end,                  -- ou B.moduleRings(folder)
+--   })
+-- m = { name, x, z, w, d, model }, centre relatif au ShipSpot : ne (270, 205), se (270, -205), sw (-190, -205),
+-- nw (-190, 205), node (-202, 0 ; 90 × 80, les autres 130 × 110). Bâtir à 9 studs au moins d'un bord de module ;
+-- on traverse le balcon à x = -190. Recrée Decks et rejoue sans dommage la découpe du pont central ; District et les
+-- autres dossiers restent à l'appelant (retirer avant de rejouer ce qui existe déjà). Les plaques reprennent le
+-- SurfaceGui de la fusée de la Terre. Contrôle : zone_check, floodEdges à 4 et 8,5 studs, rien de haut près des vitres.
+--------------------------------------------------------------------------------
+local GIANT = { ringX = 230, ringZ = 205, width = 130, depth = 110, nodeW = 90, nodeD = 80, half = 12 }
+
+local function giantStation(zoneName, palette, modules)
+	local B = makeZone(zoneName, palette)
+	local zone, P, V = B.zone, B.palette, Vector3.new
+	local Metal, Neon, Smooth = Enum.Material.Metal, Enum.Material.Neon, Enum.Material.SmoothPlastic
+	local Cylinder = Enum.PartType.Cylinder
+	local upright = CFrame.Angles(0, 0, math.rad(90))
+	local HALF = GIANT.half
+	local RAIL = HALF - 0.75 -- axe des murets d'une passerelle ; les ouvertures s'arrêtent sur ce même axe
+	local cx, rx, rz, w, d = 40, GIANT.ringX, GIANT.ringZ, GIANT.width, GIANT.depth
+
+	local old = zone:FindFirstChild("Decks")
+	if old then
+		old:Destroy()
+	end
+	local decks = Instance.new("Folder")
+	decks.Name, decks.Parent = "Decks", zone
+
+	function B.plaque(model, name, x, y, z, yawDeg, size, text)
+		local board = B.part(model, name, model.WorldPivot * CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(yawDeg or 0), 0),
+			size, Color3.fromRGB(18, 24, 40), Smooth, { shadow = false })
+		local gui = workspace.Surfaces.Earth.Sites.ExhibitRocket.Plaque:FindFirstChildOfClass("SurfaceGui"):Clone()
+		gui.Adornee = nil -- le clone garderait l'Adornee d'origine
+		gui.TextLabel.Text = text
+		gui.Parent = board
+		return board
+	end
+
+	function B.crates(parent, name, x, z, yaw)
+		local add = B.model(parent, name, x, z, yaw)
+		add("CrateLarge", 0, 1.7, 0, V(3.4, 3.4, 3.4), P.roof, Enum.Material.DiamondPlate)
+		add("CrateMedium", 3.6, 1.2, 0.6, V(2.4, 2.4, 2.4), P.trim)
+		add("CrateSmall", 0.4, 4.3, 0.2, V(1.8, 1.8, 1.8), P.metalLight, Metal)
+	end
+
+	-- Muret et vitre d'un point à un autre (axe du muret), normale vers le vide.
+	local function rail(parent, ax, az, bx, bz, nx, nz)
+		local length = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+		if length < 0.3 then
+			return
+		end
+		local function at(height)
+			local p = B.world((ax + bx) / 2, (az + bz) / 2, height)
+			return CFrame.lookAt(p, p + V(nx, 0, nz))
+		end
+		B.part(parent, "Wall", at(0.75), V(length, 3.5, 1.5), P.rail, Metal)
+		B.part(parent, "Glass", at(8.75), V(length, 12.5, 0.5), P.glass, Neon, { t = 0.7, shadow = false })
+	end
+
+	-- Muret le long de X (z fixe) ou de Z (x fixe), ouvert autour de chaque valeur de `gaps`.
+	local function line(parent, axis, fixed, from, to, normal, gaps)
+		table.sort(gaps)
+		local cursor = from
+		local function segment(a, b)
+			if axis == "x" then
+				rail(parent, a, fixed, b, fixed, 0, normal)
+			else
+				rail(parent, fixed, a, fixed, b, normal, 0)
+			end
+		end
+		for _, at in gaps do
+			segment(cursor, at - RAIL)
+			cursor = at + RAIL
+		end
+		segment(cursor, to)
+	end
+
+	local function module(name, x, z, width, depth, open)
+		local model = Instance.new("Model")
+		model.Name, model.WorldPivot, model.Parent = name, CFrame.new(B.world(x, z)), decks
+		B.part(model, "Deck", CFrame.new(B.world(x, z, -2)), V(width, 4, depth), P.deck, Metal, { shadow = false })
+		B.part(model, "Rim", CFrame.new(B.world(x, z, -2.6)), V(width + 5, 2, depth + 5), P.trim, Smooth, { shadow = false })
+		B.part(model, "Keel", CFrame.new(B.world(x, z, -11)), V(14, 36, 36), P.roofDark, Metal,
+			{ shape = Cylinder, rot = upright, shadow = false })
+		line(model, "z", x + width / 2 - 0.75, z - depth / 2, z + depth / 2, 1, table.clone(open.east or {}))
+		line(model, "z", x - width / 2 + 0.75, z - depth / 2, z + depth / 2, -1, table.clone(open.west or {}))
+		line(model, "x", z + depth / 2 - 0.75, x - width / 2 + 1, x + width / 2 - 1, 1, table.clone(open.north or {}))
+		line(model, "x", z - depth / 2 + 0.75, x - width / 2 + 1, x + width / 2 - 1, -1, table.clone(open.south or {}))
+		return { name = name, x = x, z = z, w = width, d = depth, model = model }
+	end
+
+	-- Passerelle droite entre deux modules ; gaps = { [-1] = {…}, [1] = {…} } : ouvertures par côté.
+	local function walkway(name, axis, fixed, from, to, gaps)
+		local model = Instance.new("Model")
+		model.Name, model.Parent = name, decks
+		local mid, length = (from + to) / 2, to - from
+		local x, z = if axis == "x" then mid else fixed, if axis == "x" then fixed else mid
+		model.WorldPivot = CFrame.new(B.world(x, z))
+		local function box(long, high, across)
+			return if axis == "x" then V(long, high, across) else V(across, high, long)
+		end
+		B.part(model, "Deck", CFrame.new(B.world(x, z, -1.5)), box(length, 3, HALF * 2), P.deck, Metal, { shadow = false })
+		B.part(model, "Beam", CFrame.new(B.world(x, z, -5)), box(length, 4, 4), P.rail, Metal, { nc = true, shadow = false })
+		B.part(model, "EdgeLight", CFrame.new(B.world(x, z, 0.1)), box(length - 8, 0.12, 0.6), P.beacon, Neon, { nc = true })
+		for _, side in { -1, 1 } do
+			line(model, axis, fixed + side * RAIL, from - 1.1, to + 1.1, side, table.clone(gaps and gaps[side] or {}))
+		end
+	end
+
+	-- Pont central : position d'un muret d'origine au droit de `value`, puis découpe de la bande d'un rayon.
+	local segments = zone.Railing:GetChildren()
+	local function relative(p)
+		return p.Position - B.spot
+	end
+	local function onSide(rel, side)
+		return (side == "north" and rel.Z > 100) or (side == "south" and rel.Z < -100) or (side == "east" and rel.X > 150)
+	end
+	local function discLine(side, axis, value)
+		local other = if axis == "X" then "Z" else "X"
+		for _, segment in segments do
+			for _, p in segment:GetChildren() do
+				local rel, right = relative(p), p.CFrame.RightVector
+				if p.Name == "Wall" and onSide(rel, side) then
+					local t = (value - rel[axis]) / right[axis]
+					if math.abs(t) <= p.Size.X / 2 + 0.05 then
+						return rel[other] + right[other] * t
+					end
+				end
+			end
+		end
+		error("pas de muret au droit de " .. side .. " " .. value)
+	end
+	local function cutDisc(side, axis, value)
+		for _, segment in segments do
+			for _, p in segment:GetChildren() do
+				local rel, right = relative(p), p.CFrame.RightVector
+				if onSide(rel, side) and math.abs(right[axis]) > 0.5 then
+					local t = (value - rel[axis]) / right[axis]
+					local reach, half = RAIL / math.abs(right[axis]), p.Size.X / 2
+					local t1, t2 = t - reach, t + reach
+					if t2 > -half + 0.02 and t1 < half - 0.02 then
+						for _, range in { { -half, math.min(half, t1) }, { math.max(-half, t2), half } } do
+							local length = range[2] - range[1]
+							if length > 0.3 then
+								local piece = p:Clone()
+								piece.Size = V(length, p.Size.Y, p.Size.Z)
+								piece.CFrame = p.CFrame * CFrame.new((range[1] + range[2]) / 2, 0, 0)
+								piece.Parent = segment
+							end
+						end
+						p:Destroy()
+					end
+				end
+			end
+		end
+	end
+
+	local function spoke(name, side, center, outer)
+		local model = Instance.new("Model")
+		model.Name, model.Parent = name, decks
+		local alongX = side == "east"
+		local axis = if alongX then "Z" else "X"
+		local sign = if side == "south" then -1 else 1
+		local inner = if alongX then cx + 136 else sign * 136
+		local mid, length = (inner + outer) / 2, math.abs(outer - inner)
+		local function at(along, across, h)
+			return if alongX then B.world(along, across, h) else B.world(across, along, h)
+		end
+		local function box(long, high, across)
+			return if alongX then V(long, high, across) else V(across, high, long)
+		end
+		model.WorldPivot = CFrame.new(at(mid, center, 0))
+		B.part(model, "Deck", CFrame.new(at(mid, center, -1.53)), box(length, 3, HALF * 2), P.deck, Metal, { shadow = false })
+		B.part(model, "EdgeLight", CFrame.new(at(mid, center, 0.09)), box(length - 12, 0.12, 0.6), P.beacon, Neon, { nc = true })
+		for _, s in { -1, 1 } do
+			local across = center + s * RAIL
+			local start = discLine(side, axis, across) - sign * 0.3
+			if alongX then
+				rail(model, start, across, outer + 1.1, across, 0, s)
+			else
+				rail(model, across, start, across, outer + sign * 1.1, s, 0)
+			end
+		end
+		cutDisc(side, axis, center)
+	end
+
+	local east, west = cx + rx, cx - rx
+	local M = {
+		ne = module("ModuleNorthEast", east, rz, w, d, { west = { rz }, south = { east } }),
+		se = module("ModuleSouthEast", east, -rz, w, d, { west = { -rz }, north = { east } }),
+		sw = module("ModuleSouthWest", west, -rz, w, d, { east = { -rz }, north = { west } }),
+		nw = module("ModuleNorthWest", west, rz, w, d, { east = { rz }, south = { west } }),
+		node = module("Balcony", west - 12, 0, GIANT.nodeW, GIANT.nodeD, { north = { west }, south = { west } }),
+	}
+	walkway("RingNorth", "x", rz, west + w / 2, east - w / 2, { [-1] = { cx } })
+	walkway("RingSouth", "x", -rz, west + w / 2, east - w / 2, { [1] = { cx } })
+	walkway("RingEast", "z", east, -rz + d / 2, rz - d / 2, { [-1] = { 0 } })
+	walkway("RingWestSouth", "z", west, -rz + d / 2, -GIANT.nodeD / 2)
+	walkway("RingWestNorth", "z", west, GIANT.nodeD / 2, rz - d / 2)
+	spoke("SpokeNorth", "north", cx, rz - HALF)
+	spoke("SpokeSouth", "south", cx, -(rz - HALF))
+	spoke("SpokeEast", "east", 0, east - HALF)
+
+	-- Éléments d'origine gênants : module principal à 8 studs du garde-corps -X, parabole éloignée du bord. Les
+	-- positions sont absolues (rejouable).
+	local places = { MainModule = V(-67, 10, 0), Door = V(-36.5, 5, 0), Dome = V(-67, 20, 0), Mast = V(128, 13, -91),
+		Dish = V(128, 29, -91) }
+	for _, p in zone.OrbitStation:GetChildren() do
+		if places[p.Name] then
+			p.Position = B.spot + places[p.Name]
+		end
+	end
+
+	-- Habillages propres à une station : plaques de blindage (Jupiter), anneaux sous les modules (Saturne).
+	function B.shieldPlates(folder)
+		for _, key in { "ne", "se", "sw", "nw" } do
+			local m = M[key]
+			local sx, sz = math.sign(m.x - cx), math.sign(m.z)
+			local plate = Enum.Material.CorrodedMetal
+			B.part(folder, "ShieldPlateX", CFrame.new(B.world(m.x + sx * 72, m.z, -7)), V(6, 14, 104), P.shield, plate,
+				{ nc = true, shadow = false })
+			B.part(folder, "ShieldPlateZ", CFrame.new(B.world(m.x, m.z + sz * 62, -7)), V(124, 14, 6), P.shield, plate,
+				{ nc = true, shadow = false })
+		end
+	end
+	function B.moduleRings(folder)
+		for i, key in { "ne", "se", "sw", "nw", "node" } do
+			local m, diameter = M[key], if key == "node" then 138 else 196
+			B.part(folder, "ModuleRing", CFrame.new(B.world(m.x, m.z, -6 - i * 0.02)), V(0.6, diameter, diameter), P.trim,
+				Metal, { shape = Cylinder, rot = upright, nc = true, shadow = false, t = 0.35 })
+		end
+	end
+	if modules.dress then
+		local folder = Instance.new("Folder")
+		folder.Name, folder.Parent = "Dressing", decks
+		modules.dress(B, folder)
+	end
+
+	-- Place ronde et panneau de chaque quartier (dossier Decks), puis le contenu des quartiers.
+	local signs = { ne = { -14, -9 }, se = { -14, 9 }, sw = { 14, 9 }, nw = { 14, -9 } }
+	for _, key in { "ne", "se", "sw", "nw", "node" } do
+		local m, offset = M[key], signs[key]
+		local title = offset and modules.names and modules.names[key]
+		if title then
+			B.part(m.model, "Plaza", CFrame.new(B.world(m.x, m.z, 0.04)), V(0.12, 34, 34), P.floor,
+				Enum.Material.DiamondPlate, { shape = Cylinder, rot = upright, nc = true })
+			local x, z = m.x + offset[1], m.z + offset[2]
+			local add, sign = B.model(m.model, "DistrictSign", x, z, B.facing(x, z, cx, 0))
+			add("Post", 0, 2.4, 0, V(0.8, 4.8, 0.8), P.dark, Metal)
+			B.plaque(sign, "Board", 0, 6, 0, 0, V(12, 2.8, 0.4), title)
+		end
+		if modules[key] then
+			modules[key](B, m)
+		end
 	end
 	return B
 end
