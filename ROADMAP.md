@@ -463,7 +463,8 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 
 ## Questions ouvertes
 <!-- Choix de game design à faire valider. Les choix ci-dessous sont appliqués à titre provisoire (ou prévus, pour les phases 9 à 11) et ne bloquent rien. -->
-- Coûts des améliorations et probabilités de pannes : valeurs de départ non équilibrées, à ajuster en phase 11.
+- **Équilibrage (phase 11)** : durées calculées par un modèle calé sur un pilote automate ; les hésitations d’un vrai joueur sont supposées. À confirmer en jouant : Neptune en 3 h 42, puis 3 h pour le second système. 16 frets répétables ajoutés pour éviter de refaire la même quête plus de 3 fois par palier. Les chances de panne n’ont pas changé.
+- **Pass VIP (11.5)** : +15 % de crédits au lieu de +50 %, pour rester sous 30 % du parcours. Le prix indicatif de 399 Robux n’a pas changé et paraît maintenant élevé : à revoir avant la publication.
 - Monétisation (phase 7) : le catalogue et les prix en Robux sont provisoires, à valider avant la publication.
 - **5.1 Livrer et visiter** : les deux se terminent dès que le vaisseau se pose à la station visée, sans parler à un PNJ ; la cargaison n'est pas perdue si le vaisseau est détruit. Une quête de réparation peut imposer une panne 5 s après le décollage. À confirmer.
 - **Surfaces (phase 9)** : les 10 zones reçoivent un quartier, pas seulement les plus grandes.
