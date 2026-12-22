@@ -35,8 +35,9 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
   - Progression du Pionnier par niveau du réservoir : niveau 0 → Lune, Vénus, Mercure, Mars ; 1 → ceinture d'astéroïdes ; 2 → Jupiter ; 3 → Saturne ; 4 → Uranus ; 5 → Neptune.
   - L'autonomie comparée à `requiredRange` est celle **sans panne** (base + améliorations) : une panne, comme une fuite de carburant, ne verrouille jamais une destination.
 - **Planètes fixes** (pas d'orbite animée) dans cette version.
-- **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace, et en l'air dans une zone, à plus de 10 studs du sol (`Flight.exitGroundDistance`).
-- **Une zone de surface ne s'ouvre que par un atterrissage depuis l'espace**, donc avec l'autonomie requise. Voler à l'horizontale d'une zone à une autre ne permet ni d'y acheter, ni d'y prendre une quête, ni d'y descendre.
+- **Vaisseau posé, vaisseau verrouillé.** Tant que le vaisseau a l'Attribute `Zone`, le serveur garde la physique et le tient immobile ; le client ignore la poussée, le roulis, le boost et la souris, et ramène le vaisseau à `DockCFrame` s'il a bougé localement. Seul le décollage (E) retire `Zone`. F, atelier, plein, réparation, carte et journal restent possibles à bord.
+- **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace.
+- **Une zone de surface ne s'ouvre que par un atterrissage depuis l'espace**, donc avec l'autonomie requise.
 
 ### Surfaces vivantes (phase 9)
 - **Bords** : chaque zone est fermée par un relief naturel (falaises, montagnes, cratères) ou, sur une station, par des garde-corps. Jamais un mur invisible comme seule barrière.
@@ -50,7 +51,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - `Workspace.FallenPartsDestroyHeight` à la plus petite valeur acceptée. Avec la valeur par défaut (-500), le vaisseau serait détruit dès qu'il passe sous Y = -500.
 - `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
 - `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
-- Éclairage spatial (teinte et skybox propres à chaque système, d'après `Config/Systems` ; bleutées près de l'étoile bleue) : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
+- Éclairage : `Config/Lighting` donne un profil par système pour l'espace et un par zone de surface, appliqués côté client par `LightingController` quand la zone affichée change (un profil d'espace garde des ombres très sombres, un profil de zone les éclaircit : l'ombre vaut 25 à 40 % de la partie éclairée). Les valeurs de l'espace sont aussi posées en Edit dans chaque lieu, avec sa skybox : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
 - Astres lointains : en qualité graphique Automatic, Roblox raccourcit la distance d'affichage et ne dessine plus les astres lointains. Des imposteurs côté client les gardent visibles (case 6.4).
 
 ### Astres prévus
@@ -61,7 +62,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 
 ### Vol du vaisseau
 - Le vaisseau est un Model avec une `PrimaryPart`, une seule assembly et un siège pilote. Il est piloté par `LinearVelocity` et `AlignOrientation`, jamais par des BodyMovers obsolètes.
-- Le pilote reçoit la network ownership de son vaisseau. Le client, propriétaire de la physique, règle localement `LinearVelocity` et `AlignOrientation` à partir de ses entrées.
+- Le pilote reçoit la network ownership de son vaisseau dans l'espace seulement ; `ShipService.updateOwner` est la seule fonction qui la donne. Le client, propriétaire de la physique, règle localement `LinearVelocity` et `AlignOrientation` à partir de ses entrées.
 - **Pas de Server Authority** (`Workspace.AuthorityMode`), malgré les best practices Roblox : il impose `StreamingEnabled`, contraire à nos réglages, et l'anti-triche n'est pas critique pour ce jeu. On garde la network ownership du pilote et le contrôle de vitesse côté serveur ci-dessous.
 - **Le serveur est maître des stats.** Il les publie en Attributes sur le Model (`MaxSpeed`, `BoostMultiplier`, `Fuel`, `FuelCapacity`, `Hull`…). Le client les lit et ne les écrit jamais. Convention : `Hull` est l'intégrité courante et `HullMax` son maximum (la stat `Hull` de `ShipStats`) ; `Range` est l'autonomie, `OwnerUserId` le propriétaire (seul le propriétaire pilote : le serveur sait qui est assis par `ShipService`). Ces noms, et ceux des instances du vaisseau, sont lus dans `Config/Flight.names`, jamais codés en dur. Côté client, seul `ShipController` décide si le joueur pilote (`getPilotedShip()`, `onPilotedShipChanged(callback)`).
 - Le serveur calcule le carburant consommé à partir des positions qu'il observe. Il contrôle aussi la vitesse : au-delà de `MaxSpeed × BoostMultiplier × 1,2`, il reprend l'ownership et ramène la vitesse dans la limite.
@@ -103,7 +104,8 @@ L'arborescence ci-dessous est la cible des phases 9 et 10 ; ce qui n'existe pas 
 ReplicatedStorage/
   Shared/            -- [package]
     Config/
-      Systems        -- systèmes stellaires : PlaceId, étoile, lumière, station principale, point de saut
+      Systems        -- systèmes stellaires : PlaceId, étoile, station principale, point de saut
+      Lighting       -- profils d'éclairage : espace de chaque système, zones de surface, profil de repli
       Planets        -- système, nom, position, rayon, requiredRange, description
       Ships          -- catalogue des vaisseaux : gabarit, stats de base, prix, déblocage, hyperpropulseur
       Economy        -- réglages communs : crédits de départ, prix du plein, du remorquage, d'une pièce, de la reconstruction
@@ -164,7 +166,8 @@ StarterPlayer/StarterPlayerScripts/
       ShipController     -- entrées de vol, réglage local des contraintes
       HangarController   -- onglet Hangar du panneau ShopUI : vaisseaux comparés, achat et choix
       StoreController    -- onglets Boutique (Robux) et Livrées du panneau ShopUI
-      CameraController   -- caméra de vol / caméra à pied
+      CameraController   -- caméra de vol / caméra à pied ; zone de surface affichée (shownZoneChanged)
+      LightingController -- applique à Lighting le profil de la zone affichée ou de l'espace
       UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
       RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
       NavController      -- cap vers la destination, distance (construit son repère NavMarker)
