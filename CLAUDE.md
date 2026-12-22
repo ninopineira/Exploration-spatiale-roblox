@@ -43,7 +43,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Filet de sécurité** : le serveur ramène à la station de la zone tout personnage ou vaisseau passé sous elle, sans pénalité. Pour un vaisseau, seulement s'il est rattaché à cette zone (Attribute `Zone`) : le filet ne doit jamais poser un vaisseau sur une planète hors de portée.
 - **Quartiers** : chaque zone a 3 à 5 bâtiments, dont au moins un visitable, bâtis à partir du kit `Assets/Buildings`. Les emplacements de stationnement, les abords du donneur de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
 - **PNJ d'ambiance** : décrits dans `Config/Npcs`, en plus du donneur de quêtes de chaque zone. Ils sont ancrés, avec une animation d'attente au plus. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
-- **Budget** : 250 parts au plus par zone, 3 000 par lieu hors vaisseaux, 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
+- **Budget** : 600 parts au plus par zone, 6 500 par lieu hors vaisseaux (confirmé par l’essai de charge de 12.1), 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
 
 ### Réglages du place (posés en 0.4, identiques dans chaque lieu, revérifiés à chaque non-régression)
 - `Workspace.StreamingEnabled = false` : les planètes lointaines doivent rester visibles, et un déplacement vers une surface ne doit pas attendre le streaming. En contrepartie, on tient un budget de parts (voir 8.3).
