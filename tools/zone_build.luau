@@ -5,6 +5,7 @@
 -- ATTENTION : B.folder(nom) DÉTRUIT le dossier existant avant de le recréer (relancer un paquet ne duplique rien). Ne
 -- l'appelle jamais sur District, qui porte les bâtiments déjà posés : les déplacer et les alléger à la main.
 -- Les écrans et pompes des installations regardent -Z à yaw 0 : tourner le Model (ou l'écran) vers son chemin.
+-- Murs de bord : verticaux ou en surplomb, jamais penchés vers l'extérieur (on les escalade en sautant).
 -- Après pose : contrôler avec tools/zone_check.luau, et écarter à 25 studs du bord tout rocher existant trop proche.
 --
 -- Exemple (Mars) :
