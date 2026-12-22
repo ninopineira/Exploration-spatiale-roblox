@@ -35,7 +35,7 @@ local function child(t, seg)
 end
 local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; nil : parcours complet
 	local C, planet, quest, system, warnings = {}, {}, {}, {}, {}
-	for _, n in {"Planets","Ships","Economy","Upgrades","Failures","Flight","Systems","Quests","Monetization"} do
+	for _, n in {"Planets","Ships","Economy","Upgrades","Failures","Flight","Systems","Quests","Npcs","Monetization"} do
 		C[n] = copy(require(game.ReplicatedStorage.Shared.Config[n]:Clone()))
 	end
 	for path, value in A.overrides do
@@ -44,7 +44,9 @@ local function run(A, loop) -- loop : une entrée de A.loops (chronométrage) ; 
 		t[child(t, segs[#segs])] = value
 	end
 	for _, p in C.Planets do planet[p.id] = p end
-	for _, q in C.Quests do quest[q.id] = q end
+	local npcZone = {}
+	for _, n in C.Npcs do npcZone[n.id] = n.zone end
+	for _, q in C.Quests do quest[q.id] = q; q.giver = npcZone[q.npc] end -- giver : zone du PNJ donneur
 	for _, s in C.Systems do system[s.id] = s end
 	local E, L = C.Economy, C.Flight.landing
 	local function stats(S) -- mêmes formules que Shared/ShipStats, recopiées pour que les overrides s'appliquent

@@ -42,8 +42,8 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 ### Surfaces vivantes (phase 9)
 - **Bords** : chaque zone est fermée par un relief naturel (falaises, montagnes, cratères) ou, sur une station, par des garde-corps. Jamais un mur invisible comme seule barrière.
 - **Filet de sécurité** : le serveur ramène à la station de la zone tout personnage ou vaisseau passé sous elle, sans pénalité. Pour un vaisseau, seulement s'il est rattaché à cette zone (Attribute `Zone`) : le filet ne doit jamais poser un vaisseau sur une planète hors de portée.
-- **Quartiers** : chaque zone a 3 à 5 bâtiments, dont au moins un visitable, bâtis à partir du kit `Assets/Buildings`. Les emplacements de stationnement, les abords du donneur de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
-- **PNJ d'ambiance** : décrits dans `Config/Npcs`, en plus du donneur de quêtes de chaque zone. Ils sont ancrés, avec une animation d'attente au plus. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
+- **Quartiers** : chaque zone a 3 à 5 bâtiments, dont au moins un visitable, bâtis à partir du kit `Assets/Buildings`. Les emplacements de stationnement, les abords des donneurs de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
+- **PNJ** : tous décrits dans `Config/Npcs`, donneurs de quêtes compris (`role`, `quests = true`) ; aucun n'est posé en Edit. Chaque quête cite son donneur (`npc`), et le serveur contrôle la distance à ce PNJ. Un donneur sans quête à proposer dit une réplique. Ils sont ancrés, avec une animation d'attente au plus. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
 - **Budget** : 600 parts au plus par zone, 6 500 par lieu hors vaisseaux (confirmé par l’essai de charge de 12.1), 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
 
 ### Réglages du place (posés en 0.4, identiques dans chaque lieu, revérifiés à chaque non-régression)
@@ -83,6 +83,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - **Réparations** : depuis le cockpit (touche H), vaisseau à l'arrêt. Un mini-jeu raté se recommence sans pénalité. La panne de navigation se répare sans pièce.
 - **Coque** : se poser à une station la répare gratuitement. À 0, le vaisseau explose puis repart remis à neuf de sa dernière station, pour `WreckCost` crédits au plus (jamais plus que le solde).
 - **Quêtes répétables** : une quête `repeatable` se reprend après avoir été terminée, pour qu'un joueur ait toujours un revenu.
+- **Quêtes à pied** (phase 12) : elles se jouent dans la zone où le vaisseau est posé, et le serveur vérifie position, zone et durée. `collect` : ramasser à des points ; `scan` : rester près de chaque point, un éloignement fait recommencer l'analyse ; `carry` : E près de chaque PNJ, dans l'ordre ; `fix` : E près d'une installation ouvre un mini-jeu de réparation, sans pièce ni pénalité. Les lieux sont dans `Config/PointsOfInterest`.
 - **Abandon** (case 9.2) : une quête en cours s'abandonne depuis le journal, sans pénalité. Seule sa progression est perdue.
 
 ### Monétisation
@@ -109,7 +110,8 @@ ReplicatedStorage/
       Planets        -- système, nom, position, rayon, requiredRange, description
       Ships          -- catalogue des vaisseaux : gabarit, stats de base, prix, déblocage, hyperpropulseur
       Economy        -- réglages communs : crédits de départ, prix du plein, du remorquage, d'une pièce, de la reconstruction
-      Npcs           -- PNJ d'ambiance : zone, nom, position, répliques
+      Npcs           -- PNJ, donneurs de quêtes compris : zone, nom, rôle, position, répliques
+      PointsOfInterest -- lieux des quêtes à pied : zone, nom, position
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
       Failures       -- types de pannes, probabilités, effets, réparation
@@ -126,7 +128,7 @@ ReplicatedStorage/
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
-    QuestRules       -- règles des quêtes : état, quêtes proposées par une station, position des échantillons (serveur et client)
+    QuestRules       -- règles des quêtes : état, quêtes proposées par une station, position ou PNJ de l'étape en cours (serveur et client)
     Perks            -- règles des game passes et des livrées (serveur et boutique)
     Net              -- liste centrale des remotes ; Net.Init() (serveur) les crée, Net.get(nom) les renvoie
     Util/            -- Signal, Maid/Trove, formatage
@@ -135,7 +137,7 @@ ReplicatedStorage/
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
     Buildings/       -- kit de bâtiments des quartiers
-    Npc              -- gabarit des PNJ d'ambiance
+    Npc              -- gabarit des PNJ
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
 ServerScriptService/
@@ -147,13 +149,14 @@ ServerScriptService/
       AsteroidService  -- impacts des astéroïdes de la ceinture sur la coque
       UpgradeService   -- achat et application des améliorations
       EconomyService   -- crédits et pièces
-      FailureService   -- déclenchement des pannes et validation des réparations
+      RepairService    -- défis et réponses des mini-jeux de réparation, pour les pannes et les installations
+      FailureService   -- déclenchement et réparation des pannes
       QuestService     -- quêtes actives, progression, récompenses
       HangarService    -- achat et choix du vaisseau actif
       MonetizationService -- ProcessReceipt idempotent, game passes, choix de la livrée (phase 7)
       ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
       TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
-      NpcService       -- place les PNJ d'ambiance du système courant
+      NpcService       -- place les PNJ du système courant
       JumpService      -- saut entre systèmes : contrôles, libération du profil, TeleportAsync, reprise après échec
     Dev/
       DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
@@ -169,16 +172,16 @@ StarterPlayer/StarterPlayerScripts/
       CameraController   -- caméra de vol / caméra à pied ; zone de surface affichée (shownZoneChanged)
       LightingController -- applique à Lighting le profil de la zone affichée ou de l'espace
       UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
-      RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
+      RepairController   -- panneau RepairUI et mini-jeux de réparation côté client (pannes, installations des quêtes)
       NavController      -- cap vers la destination, distance (construit son repère NavMarker)
-      QuestController    -- PNJ le plus proche et invite [E] (registerTalker), dialogue des donneurs de quêtes, échantillons à ramasser (construit QuestUI)
+      QuestController    -- PNJ ou installation le plus proche et invite [E] (registerTalker), dialogue des donneurs, repère de l'étape des quêtes à pied (construit QuestUI)
       JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
       MapController      -- carte du système, touche M (construit MapUI)
       TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
       SoundController    -- sons du vol, des pannes et de l'interface (AudioPlayer, côté client)
       EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
       SkyController      -- imposteurs des astres lointains
-      NpcController      -- répliques des PNJ d'ambiance (construit NpcUI), inscrits auprès de QuestController
+      NpcController      -- PNJ inscrits auprès de QuestController ; répliques (construit NpcUI)
       JumpController     -- écran de saut (construit JumpUI) ; l'invite du point de saut est dans le HUD (UIController)
 
 ReplicatedFirst/
@@ -188,7 +191,7 @@ StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairContr
 
 Workspace/
   Space/             -- étoile, planètes et ceinture du système du lieu, point de saut (JumpPoint)
-  Surfaces/<NomPlanète>/ -- zones du système du lieu ; PNJ d'ambiance placés au runtime
+  Surfaces/<NomPlanète>/ -- zones du système du lieu ; PNJ placés au runtime
   Ships/             -- vaisseaux des joueurs, créés au runtime
 ```
 
@@ -197,7 +200,7 @@ Workspace/
 - **Le serveur fait autorité.** Tout ce qui touche aux crédits, aux stats, à la progression des quêtes et aux réparations est validé côté serveur. On ne fait jamais confiance à une valeur envoyée par le client.
 - **Remotes** : un seul module crée les remotes, et chaque remote reçu est validé (types, distances, cooldown).
 - **DataStore** : tous les appels sont enveloppés dans `pcall`, avec un schéma versionné (`version` dans le profil), une sauvegarde à la déconnexion, une sauvegarde périodique et `BindToClose`.
-- **Monde statique construit en datamodel Edit** (planètes, surfaces, gabarit du vaisseau) et sauvegardé dans le place. Seul ce qui est dynamique (vaisseaux des joueurs, effets) est créé au runtime, avec les PNJ d'ambiance, placés d'après `Config/Npcs`.
+- **Monde statique construit en datamodel Edit** (planètes, surfaces, gabarit du vaisseau) et sauvegardé dans le place. Seul ce qui est dynamique (vaisseaux des joueurs, effets) est créé au runtime, avec les PNJ, placés d'après `Config/Npcs`.
 - **DevCommands** expose les commandes de test (`ping`, `setFuel`, `setHull`, `addCredits`, `setUpgradeLevel`, `forceFailure`, `setDestination`, `teleportShip`, `advanceQuest`, `setSystem`…) via `ServerStorage/DevBridge:Invoke(commande, nomJoueur, ...)`. Les vérifications passent par ce pont plutôt que par un `require` direct, qui peut renvoyer une autre copie du module que celle du jeu. Rien de tout cela n'existe hors de Studio.
 - **Logs** : chaque `print`/`warn` est préfixé par `[NomDuModule]`, pour distinguer nos messages de ceux de Studio et des plugins.
 - **Pas de modèles gratuits contenant des scripts.** Un asset inséré depuis la Toolbox ou le Creator Store est nettoyé de tout Script ou LocalScript avant usage.
