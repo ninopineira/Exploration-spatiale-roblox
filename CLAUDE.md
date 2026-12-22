@@ -4,7 +4,7 @@ Ce fichier décrit le projet, son architecture et les règles de travail. Lis-le
 
 ## 1. Le jeu en une phrase
 
-Le joueur pilote un vaisseau à travers une version réduite du vrai système solaire. Il accomplit des quêtes, gagne des crédits, améliore son vaisseau pour aller plus vite et plus loin, et doit régulièrement réparer des pannes.
+Le joueur pilote un vaisseau à travers une version réduite du vrai système solaire. Il accomplit des quêtes, gagne des crédits, améliore son vaisseau pour aller plus vite et plus loin, et doit régulièrement réparer des pannes. Une fois Neptune atteinte, un second vaisseau lui ouvre un autre système stellaire, inventé (phase 10).
 
 ## 2. Boucle de jeu principale
 
@@ -17,32 +17,47 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 
 ## 3. Décisions techniques (ne pas les remettre en cause sans demander)
 
-### Monde : un seul place, un système solaire à échelle réduite
-- **Tout le jeu tient dans un seul place**, sans TeleportService : un seul état serveur à valider, des transitions instantanées, et tout se teste dans un playtest Studio.
-- **Distances compressées.** Les planètes gardent leur ordre et des tailles relatives plausibles. Le système tient dans un rayon d'environ 15 000 studs autour de l'origine, à peu près dans le plan Y = 0.
+### Monde : un lieu par système, à échelle réduite
+- **Chaque système stellaire est un lieu (place) distinct de la même expérience** (phase 10). Le système solaire est le lieu de départ. À l'intérieur d'un système, tout tient dans un seul lieu : espace et surfaces, sans TeleportService.
+- **Chaque lieu sait quel système il héberge** par `Config/Systems` (PlaceId → système). Un PlaceId inconnu vaut le système solaire, avec un warning. Le code ne lit les astres que par `Shared/Systems`, qui ne renvoie que ceux du système courant. Les ids d'astres et de quêtes sont uniques entre systèmes.
+- **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. La conversion en package et la publication d'une version sont faites à la main par l'utilisateur ; avant tout test dans le second lieu, on compare les empreintes du code des deux lieux.
+- **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Un écran de chargement personnalisé couvre le trajet. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
+- **Profil et saut** : le profil est bloqué, sauvegardé, puis libéré avant le saut, et rechargé à l'arrivée. Pas de saut si la sauvegarde échoue ; si le saut échoue, le serveur reprend le verrou. Le verrou de session s'appuie sur un identifiant créé au démarrage du serveur, pas sur `game.JobId`, qui est vide dans les tests Studio.
+- **Ajouter un système** ne demande que des données (`Config/Systems`, `Planets`, `Quests`, `Npcs`) et un lieu construit, aucune nouvelle logique.
+- **Distances compressées.** Les planètes gardent leur ordre et des tailles relatives plausibles. Chaque système tient dans un rayon d'environ 15 000 studs autour de l'origine, à peu près dans le plan Y = 0.
 - **Une Part ne dépasse pas 2 048 studs par axe.** Aucun astre, Soleil compris, ne dépasse 2 048 studs de diamètre : les tailles relatives sont compressées en conséquence.
 - **Chaque planète a deux représentations :**
   - une **sphère vue depuis l'espace**, dans `Workspace/Space` ;
-  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs et chacune de 1 000 × 1 000 studs au plus. Son contenu dépend du `surfaceType` de `Config/Planets` (zone au sol, astéroïde, station dans les nuages ou station en orbite), avec les mêmes règles de position et de taille. Comme les zones se voient entre elles, le client (`CameraController`) masque localement toutes les zones sauf la plus proche quand la caméra est au niveau des surfaces.
+  - une **zone de surface** (petite carte au sol, station, PNJ) dans `Workspace/Surfaces/<NomPlanète>`, à Y = 20 000, les zones espacées de 2 500 studs (rang compté dans leur système) et chacune de 1 000 × 1 000 studs au plus. Son contenu dépend du `surfaceType` de `Config/Planets` (zone au sol, astéroïde, station dans les nuages ou station en orbite), avec les mêmes règles de position et de taille. Comme les zones se voient entre elles, le client (`CameraController`) masque localement toutes les zones sauf la plus proche quand la caméra est au niveau des surfaces.
 - **Atterrissage et décollage** : le serveur reprend la network ownership du vaisseau, le déplace avec son pilote par `PivotTo` entre l'espace et la surface, puis la rend au joueur. Le client affiche un fondu.
-- **Verrouillage par stats, pas par des murs.** Chaque planète a un `requiredRange` dans `Config/Planets`. L'autonomie du vaisseau vaut capacité du réservoir / consommation par stud à vitesse de croisière, calculée dans le seul module `Shared/ShipStats`. Si l'autonomie est inférieure à `requiredRange`, la planète affiche « Hors de portée » et l'atterrissage est refusé.
-  - `requiredRange` vaut l'aller-retour depuis la Terre : 2 × distance Terre → planète, arrondi à la centaine supérieure.
-  - Progression par niveau du réservoir : niveau 0 → Lune, Vénus, Mercure, Mars ; 1 → ceinture d'astéroïdes ; 2 → Jupiter ; 3 → Saturne ; 4 → Uranus ; 5 → Neptune.
+- **Verrouillage par stats, pas par des murs**, dans chaque système. Chaque planète a un `requiredRange` dans `Config/Planets`. L'autonomie du vaisseau vaut capacité du réservoir / consommation par stud à vitesse de croisière, calculée dans le seul module `Shared/ShipStats`. Si l'autonomie est inférieure à `requiredRange`, la planète affiche « Hors de portée » et l'atterrissage est refusé.
+  - `requiredRange` vaut l'aller-retour depuis la station principale du système (la Terre pour le système solaire) : 2 × distance, arrondi à la centaine supérieure.
+  - Progression du Pionnier par niveau du réservoir : niveau 0 → Lune, Vénus, Mercure, Mars ; 1 → ceinture d'astéroïdes ; 2 → Jupiter ; 3 → Saturne ; 4 → Uranus ; 5 → Neptune.
   - L'autonomie comparée à `requiredRange` est celle **sans panne** (base + améliorations) : une panne, comme une fuite de carburant, ne verrouille jamais une destination.
 - **Planètes fixes** (pas d'orbite animée) dans cette version.
-- **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace.
+- **On ne descend du vaisseau que posé sur une surface ou amarré à une station.** F est refusé dans l'espace, et en l'air dans une zone, à plus de 10 studs du sol (`Flight.exitGroundDistance`).
+- **Une zone de surface ne s'ouvre que par un atterrissage depuis l'espace**, donc avec l'autonomie requise. Voler à l'horizontale d'une zone à une autre ne permet ni d'y acheter, ni d'y prendre une quête, ni d'y descendre.
 
-### Réglages du place (posés en 0.4, revérifiés à chaque non-régression)
+### Surfaces vivantes (phase 9)
+- **Bords** : chaque zone est fermée par un relief naturel (falaises, montagnes, cratères) ou, sur une station, par des garde-corps. Jamais un mur invisible comme seule barrière.
+- **Filet de sécurité** : le serveur ramène à la station de la zone tout personnage ou vaisseau passé sous elle, sans pénalité. Pour un vaisseau, seulement s'il est rattaché à cette zone (Attribute `Zone`) : le filet ne doit jamais poser un vaisseau sur une planète hors de portée.
+- **Quartiers** : chaque zone a 3 à 5 bâtiments, dont au moins un visitable, bâtis à partir du kit `Assets/Buildings`. Les emplacements de stationnement, les abords du donneur de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
+- **PNJ d'ambiance** : décrits dans `Config/Npcs`, en plus du donneur de quêtes de chaque zone. Ils sont ancrés, avec une animation d'attente au plus. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
+- **Budget** : 250 parts au plus par zone, 3 000 par lieu hors vaisseaux, 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
+
+### Réglages du place (posés en 0.4, identiques dans chaque lieu, revérifiés à chaque non-régression)
 - `Workspace.StreamingEnabled = false` : les planètes lointaines doivent rester visibles, et un déplacement vers une surface ne doit pas attendre le streaming. En contrepartie, on tient un budget de parts (voir 8.3).
 - `Workspace.FallenPartsDestroyHeight` à la plus petite valeur acceptée. Avec la valeur par défaut (-500), le vaisseau serait détruit dès qu'il passe sous Y = -500.
 - `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
 - `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
-- Éclairage spatial : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
+- Éclairage spatial (teinte et skybox propres à chaque système, d'après `Config/Systems` ; bleutées près de l'étoile bleue) : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
 - Astres lointains : en qualité graphique Automatic, Roblox raccourcit la distance d'affichage et ne dessine plus les astres lointains. Des imposteurs côté client les gardent visibles (case 6.4).
 
-### Planètes prévues
-Mercure, Vénus, Terre (avec la Lune et la station de départ), Mars, ceinture d'astéroïdes, Jupiter, Saturne, Uranus, Neptune. Les noms sont réels. Les descriptions en jeu restent courtes et factuellement correctes.
+### Astres prévus
+Système solaire : Mercure, Vénus, Terre (avec la Lune et la station de départ), Mars, ceinture d'astéroïdes, Jupiter, Saturne, Uranus, Neptune. Les noms sont réels. Les descriptions en jeu restent courtes et factuellement correctes.
 Vénus n'a pas de zone au sol mais une station flottante dans les nuages, les géantes gazeuses ont une station en orbite, et la ceinture un astéroïde atterrissable type Cérès (champ `surfaceType` de `Config/Planets`).
+
+Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambiances distinctes, 2 lunes, une ceinture, au moins 8 quêtes et son propre fil rouge. Noms et descriptions inventés, en français, sans reprendre un astre réel, et toujours présentés comme fictifs.
 
 ### Vol du vaisseau
 - Le vaisseau est un Model avec une `PrimaryPart`, une seule assembly et un siège pilote. Il est piloté par `LinearVelocity` et `AlignOrientation`, jamais par des BodyMovers obsolètes.
@@ -56,21 +71,42 @@ Vénus n'a pas de zone au sol mais une station flottante dans les nuages, les g�
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
 - Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
 
+### Vaisseaux (phase 10)
+- `Config/Ships` est un catalogue. Le Pionnier est le vaisseau de départ. Le second vaisseau, plus grand, a de meilleures stats de base et un hyperpropulseur ; il s'achète à l'atelier de la Terre, **en crédits seulement**, une fois Neptune atteinte (`story_neptune`).
+- Le joueur choisit son vaisseau actif dans une station. Chaque vaisseau garde ses propres niveaux d'amélioration, son carburant et sa coque. Hors du système solaire, seul un vaisseau à hyperpropulseur peut être actif.
+- Un vaisseau tient dans un emplacement de stationnement (30 studs d'écart) : 26 × 28 studs au plus.
+
+### Économie, réparations et quêtes (choix validés)
+- **Atelier** : il s'ouvre par le bouton « Atelier [B] » ou la touche B dès que le vaisseau est posé à une station, à pied ou à bord, sans terminal ni PNJ. Une amélioration achetée garde le carburant et la coque courants.
+- **Carburant** : un joueur n'est jamais bloqué. Le remorquage ne prend jamais plus que le solde, et un plein de secours gratuit remonte le carburant jusqu'à `TowFuelRefill`. Carburant et coque sont gardés d'une session à l'autre.
+- **Réparations** : depuis le cockpit (touche H), vaisseau à l'arrêt. Un mini-jeu raté se recommence sans pénalité. La panne de navigation se répare sans pièce.
+- **Coque** : aujourd'hui, se poser à une station la répare gratuitement. La règle définitive (gratuite, ou payante à l'atelier) reste à choisir par l'utilisateur : case 9.3 et « Questions ouvertes ».
+- **Quêtes répétables** : une quête `repeatable` se reprend après avoir été terminée, pour qu'un joueur ait toujours un revenu.
+- **Abandon** (case 9.2) : une quête en cours s'abandonne depuis le journal, sans pénalité. Seule sa progression est perdue.
+
 ### Monétisation
 - **Pas d'achat aléatoire** : ni œuf, ni caisse, ni récompense tirée au sort contre des Robux.
 - **Tout ce qui est payant se gagne aussi en jouant** : chaque produit du catalogue (`Config/Monetization`) a un équivalent atteignable sans payer.
-- **Les achats ne sont accordés que par le serveur**, dans `ProcessReceipt` (MonetizationService), de façon idempotente (PurchaseId enregistré dans le profil). Aucun remote client n'accorde un achat. La possession des game passes est vérifiée côté serveur.
+- **Les achats ne sont accordés que par le serveur**, dans `ProcessReceipt` (MonetizationService), de façon idempotente (PurchaseId enregistré dans le profil). Aucun remote client n'accorde un achat. La possession des game passes est vérifiée côté serveur. Tout cela vaut dans chaque lieu ; un reçu arrivé pendant un saut (profil libéré) renvoie `NotProcessedYet`.
+- **Cosmétiques** : le game pass débloque toutes les livrées, sur tous les vaisseaux. En jouant, chaque livrée se débloque par un chapitre du fil rouge. Aucun avantage en vol.
+- **IDs provisoires** : tant qu'un ID est négatif dans `Config/Monetization`, le jeu affiche « Bientôt disponible » et n'ouvre aucune fenêtre d'achat.
+- **Achat sans objet** (plein réservoir plein, remorquage vaisseau posé) : converti en crédits, car un reçu ne peut pas être remboursé.
+- **Aucun produit indispensable** : un achat pris seul fait gagner 30 % du parcours au plus (phase 11).
 
 ## 4. Architecture du code
 
 Tout le code est en Luau. Chaque système vit dans un ModuleScript, et les Scripts et LocalScripts ne font qu'initialiser les modules.
 
+L'arborescence ci-dessous est la cible des phases 9 et 10 ; ce qui n'existe pas encore porte le numéro de sa case. `[package]` marque les 4 racines partagées entre les lieux. Jusqu'à la case 10.1, `Main`, `Services/` et `Dev/` sont directement dans `ServerScriptService`, `Main` et `Controllers/` directement dans `StarterPlayerScripts`.
+
 ```
 ReplicatedStorage/
-  Shared/
+  Shared/            -- [package]
     Config/
-      Planets        -- nom, position, rayon, requiredRange, description
-      Ships          -- stats de base du vaisseau
+      Systems        -- (10.2) systèmes stellaires : PlaceId, étoile, lumière, station principale, point de saut
+      Planets        -- système, nom, position, rayon, requiredRange, description
+      Ships          -- catalogue des vaisseaux : stats de base, prix, déblocage, hyperpropulseur (catalogue : 10.10)
+      Npcs           -- (9.5) PNJ d'ambiance : zone, nom, position, répliques
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
       Failures       -- types de pannes, probabilités, effets, réparation
@@ -82,6 +118,7 @@ ReplicatedStorage/
       Sounds         -- assets, volumes et réglages des sons
       Effects        -- réglages des effets visuels et des imposteurs du ciel
       Strings        -- textes affichés au joueur, par écran
+    Systems          -- (10.2) système du lieu courant et ses astres ; seul lecteur de Config/Planets
     ShipStats        -- stats effectives (base + améliorations + pannes) et autonomie
     Landing          -- planète atterrissable la plus proche, point d'orbite du décollage (serveur et client)
     Repair           -- règles des mini-jeux de réparation (affichage côté client, vérification côté serveur)
@@ -92,57 +129,65 @@ ReplicatedStorage/
   Remotes/           -- RemoteEvents / RemoteFunctions, créés par un module dédié
 
 ServerStorage/
-  Assets/            -- modèles sources (vaisseau, station, astéroïde), imports Blender
+  Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
+    Buildings/       -- (9.8) kit de bâtiments des quartiers
+    Npc              -- (9.5) gabarit des PNJ d'ambiance
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
 ServerScriptService/
-  Main.server        -- initialise tous les services dans l'ordre
-  Services/
-    DataService      -- profils joueurs, DataStore, sauvegarde automatique
-    ShipService      -- apparition des vaisseaux, ownership, stats côté serveur, carburant, coque, déplacement (moveShip)
-    AsteroidService  -- impacts des astéroïdes de la ceinture sur la coque
-    UpgradeService   -- achat et application des améliorations
-    EconomyService   -- crédits et pièces
-    FailureService   -- déclenchement des pannes et validation des réparations
-    QuestService     -- quêtes actives, progression, récompenses
-    MonetizationService -- ProcessReceipt idempotent, game passes, choix de la livrée (phase 7)
-    ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
-    TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
-  Dev/
-    DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
+  Server/              -- [package] (10.1)
+    Main.server        -- initialise tous les services dans l'ordre
+    Services/
+      DataService      -- profils joueurs, DataStore, sauvegarde automatique
+      ShipService      -- apparition des vaisseaux, ownership, stats côté serveur, carburant, coque, déplacement (moveShip)
+      AsteroidService  -- impacts des astéroïdes de la ceinture sur la coque
+      UpgradeService   -- achat et application des améliorations
+      EconomyService   -- crédits et pièces
+      FailureService   -- déclenchement des pannes et validation des réparations
+      QuestService     -- quêtes actives, progression, récompenses
+      MonetizationService -- ProcessReceipt idempotent, game passes, choix de la livrée (phase 7)
+      ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
+      TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
+      NpcService       -- (9.5) place les PNJ d'ambiance du système courant
+      JumpService      -- (10.7) saut entre systèmes : contrôles, libération du profil, TeleportAsync, reprise après échec
+    Dev/
+      DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
 
 StarterPlayer/StarterPlayerScripts/
-  Main.client        -- initialise tous les contrôleurs
-  Controllers/
-    UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
-    ShipController     -- entrées de vol, réglage local des contraintes
-    StoreController    -- onglets Boutique (Robux) et Livrées du panneau ShopUI
-    CameraController   -- caméra de vol / caméra à pied
-    UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
-    RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
-    NavController      -- cap vers la destination, distance (construit son repère NavMarker)
-    QuestController    -- dialogue des PNJ, échantillons à ramasser (construit QuestUI)
-    JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
-    MapController      -- carte du système, touche M (construit MapUI)
-    TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
-    SoundController    -- sons du vol, des pannes et de l'interface (AudioPlayer, côté client)
-    EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
-    SkyController      -- imposteurs des astres lointains
+  Client/              -- [package] (10.1)
+    Main.client        -- initialise tous les contrôleurs
+    Controllers/
+      UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
+      ShipController     -- entrées de vol, réglage local des contraintes
+      StoreController    -- onglets Boutique (Robux) et Livrées du panneau ShopUI
+      CameraController   -- caméra de vol / caméra à pied
+      UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
+      RepairController   -- panneau RepairUI et mini-jeux de réparation côté client
+      NavController      -- cap vers la destination, distance (construit son repère NavMarker)
+      QuestController    -- dialogue des PNJ, échantillons à ramasser (construit QuestUI)
+      JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
+      MapController      -- carte du système, touche M (construit MapUI)
+      TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
+      SoundController    -- sons du vol, des pannes et de l'interface (AudioPlayer, côté client)
+      EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
+      SkyController      -- imposteurs des astres lointains
+      NpcController      -- (9.5) invite et répliques des PNJ d'ambiance
+      JumpController     -- (10.8) invite du point de saut et écran de chargement (construit JumpUI)
 
 StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairController RepairUI, QuestController QuestUI, MapController MapUI, TutorialController TutorialUI, à partir de Config/Theme
 
 Workspace/
-  Space/             -- Soleil, planètes, ceinture d'astéroïdes
-  Surfaces/<NomPlanète>/
+  Space/             -- étoile, planètes et ceinture du système du lieu, point de saut (10.14)
+  Surfaces/<NomPlanète>/ -- zones du système du lieu ; PNJ d'ambiance placés au runtime
   Ships/             -- vaisseaux des joueurs, créés au runtime
 ```
 
 ### Règles de code
-- **Données d'abord.** Les quêtes, améliorations, pannes, planètes et touches sont décrites dans `Config/`. Ajouter une quête ne doit demander aucune nouvelle logique.
+- **Données d'abord.** Les quêtes, améliorations, pannes, planètes et touches sont décrites dans `Config/`. Ajouter une quête, un PNJ, un vaisseau ou un système ne doit demander aucune nouvelle logique.
 - **Le serveur fait autorité.** Tout ce qui touche aux crédits, aux stats, à la progression des quêtes et aux réparations est validé côté serveur. On ne fait jamais confiance à une valeur envoyée par le client.
 - **Remotes** : un seul module crée les remotes, et chaque remote reçu est validé (types, distances, cooldown).
 - **DataStore** : tous les appels sont enveloppés dans `pcall`, avec un schéma versionné (`version` dans le profil), une sauvegarde à la déconnexion, une sauvegarde périodique et `BindToClose`.
-- **Monde statique construit en datamodel Edit** (planètes, surfaces, gabarit du vaisseau) et sauvegardé dans le place. Seul ce qui est dynamique (vaisseaux des joueurs, effets) est créé au runtime.
+- **Monde statique construit en datamodel Edit** (planètes, surfaces, gabarit du vaisseau) et sauvegardé dans le place. Seul ce qui est dynamique (vaisseaux des joueurs, effets) est créé au runtime, avec les PNJ d'ambiance, placés d'après `Config/Npcs`.
 - **DevCommands** expose les commandes de test (`ping`, `setFuel`, `setHull`, `addCredits`, `setUpgradeLevel`, `forceFailure`, `setDestination`, `teleportShip`, `advanceQuest`…) via `ServerStorage/DevBridge:Invoke(commande, nomJoueur, ...)`. Les vérifications passent par ce pont plutôt que par un `require` direct, qui peut renvoyer une autre copie du module que celle du jeu. Rien de tout cela n'existe hors de Studio.
 - **Logs** : chaque `print`/`warn` est préfixé par `[NomDuModule]`, pour distinguer nos messages de ceux de Studio et des plugins.
 - **Pas de modèles gratuits contenant des scripts.** Un asset inséré depuis la Toolbox ou le Creator Store est nettoyé de tout Script ou LocalScript avant usage.
@@ -161,12 +206,14 @@ Workspace/
 - Assets : `generate_mesh`, `generate_procedural_model`, `generate_material`, `search_asset`, `insert_asset`.
 - `save_place` enregistre une nouvelle version avec une note. Ne publie jamais.
 - N'utilise pas `close_place`, `open_place` ni `upload_image`.
+- **Deux lieux (phase 10)** : l'utilisateur ouvre chaque lieu dans sa propre fenêtre de Studio. `list_roblox_studios` donne un `studio_id` par fenêtre : vérifie le `placeId` avant chaque édition. `save_place` se fait dans chaque lieu modifié.
+- **Test d'un saut** : `TeleportAsync` fonctionne en mode Test, sans publier ; le lieu d'arrivée s'ouvre comme un nouveau serveur de test, et la doc Roblox annonce que le MCP suit le playtest. Dans ces tests, `JobId` et `PrivateServerId` sont vides.
 - Si `screen_capture` renvoie une image uniforme (noire ou magenta), note-le dans « Blocages » et apporte une autre preuve (valeurs lues par `execute_luau`, `inspect_instance`).
 - Résultat du test de 0.4 sur le contexte d'`execute_luau` (2026-12-18) : **le cache `require` n'est pas partagé**. Un `require` fait dans `execute_luau` (Server) renvoie une autre copie du module que celle du jeu (`DevCommands.initialized` vaut `false` alors que `Main` l'a initialisé). Pour lire ou modifier l'état du jeu, passe toujours par `ServerStorage/DevBridge:Invoke(...)`, ou par les Attributes et les instances. Les modules de pures données (`Config/`) peuvent être lus par `require` sans risque.
 - `Workspace.FallenPartsDestroyHeight` : la plus petite valeur acceptée est -50 000.
 
 ### Règle Studio partagé
-**Un seul agent à la fois pilote Studio** (édition, `execute_luau` en Edit, playtest). Deux playtests ou deux éditions en parallèle se marchent dessus. Les agents en lecture seule (`luau-reviewer`, `roblox-docs`) et `blender-modeler` peuvent tourner en parallèle.
+**Un seul agent à la fois pilote Studio** (édition, `execute_luau` en Edit, playtest). Deux playtests ou deux éditions en parallèle se marchent dessus. La règle vaut pour l'ensemble des fenêtres Studio ouvertes. Les agents en lecture seule (`luau-reviewer`, `roblox-docs`) et `blender-modeler` peuvent tourner en parallèle.
 
 ### MCP Blender
 Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur. En attendant, continue avec un modèle provisoire en Parts.
@@ -200,6 +247,7 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 - Avoir sauvegardé le place une fois à la main (`save_place` ne fonctionne qu'ensuite).
 - Pour tester le DataStore : publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security).
 - Importer les modèles Blender listés dans « Demandes à l'utilisateur ».
+- Phase 10 : créer le second lieu, l'ouvrir dans une seconde fenêtre de Studio, convertir les 4 racines en packages, puis publier leurs nouvelles versions quand Claude le demande.
 - Valider ou modifier les choix notés dans « Questions ouvertes ».
 - Publier le jeu.
 
@@ -208,7 +256,7 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 Agents (`.claude/agents/`), appelés selon le tag `exec:` des cases :
 - `luau-implementer` (sonnet) : implémente une case `exec: luau-implementer` et fait sa Vérif. Toujours au premier plan ; tu ne touches pas Studio pendant ce temps.
 - `luau-reviewer` (sonnet, lecture seule) : revue du code. Après toute case qui touche `Services/`, les Remotes ou le DataStore, et en fin de phase. Peut tourner en parallèle.
-- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, case 8.4, toute re-vérification. Jamais pendant que tu utilises Studio.
+- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, cases 8.4 et 11.7, toute re-vérification. Jamais pendant que tu utilises Studio.
 - `game-data-author` (sonnet) : écrit et équilibre `Config/` (cases `exec: game-data-author` ou « données : game-data-author »). Pilote Studio : premier plan.
 - `roblox-docs` (haiku, lecture seule) : une question précise sur l'API Roblox. Peut tourner en parallèle.
 - `blender-modeler` (sonnet) : modèle low-poly exporté en FBX dans `assets/blender/`, puis ligne dans « Demandes à l'utilisateur ». Ne touche pas Studio : peut tourner en arrière-plan.
