@@ -130,7 +130,7 @@ ReplicatedStorage/
 
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
-    Buildings/       -- (9.8) kit de bâtiments des quartiers
+    Buildings/       -- kit de bâtiments des quartiers
     Npc              -- gabarit des PNJ d'ambiance
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
