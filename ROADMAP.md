@@ -369,7 +369,7 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
 
 ### Équilibrage et clôture
 
-- [ ] **12.27 Modèle avec quêtes locales** `exec: game-data-author` (chronos : `principal`) : `tools/progression_model.luau` prend en compte les quêtes locales, la marche et la course, avec deux joueurs types : l'un fait toutes les quêtes locales de chaque palier, l'autre aucune.
+- [x] **12.27 Modèle avec quêtes locales** `exec: game-data-author` (chronos : `principal`) : `tools/progression_model.luau` prend en compte les quêtes locales, la marche et la course, avec deux joueurs types : l'un fait toutes les quêtes locales de chaque palier, l'autre aucune.
   - Vérif : 4 quêtes locales chronométrées sans téléportation (une par forme), écart de 15 % au plus avec le modèle ; tableau « avant ajustement » par palier : crédits par heure, coût cumulé, temps estimé.
 - [ ] **12.28 Rééquilibrage** `exec: game-data-author` : une quête locale rapporte à peu près autant par heure que les trajets de son palier ; ajuster les récompenses, et les coûts seulement si cela ne suffit pas. Recalculer les équivalents en temps de jeu de la boutique.
   - Vérif : pour les deux joueurs types, Neptune entre 3 h 24 et 4 h 36, puis le second système entre 2 h 33 et 3 h 27 ; 3 répétitions au plus par palier ; chaque achat Robux pris seul fait gagner 30 % du parcours au plus et aucun palier n'en exige ; tableau de progression avant/après dans le Journal ; fil rouge rejoué en playtest.
@@ -625,6 +625,27 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
 - 2026-12-22 — **12.22 Quêtes locales de Zelvaris, seconde moitié** (données : game-data-author, vérifié par moi) : Cristavel, Tessèle, Volutaire, Frimaze, 16 quêtes à pied, 12 PNJ devenus donneurs ; 142 quêtes en tout, dont 76 locales de la phase. Même contrôle, même méthode : 18 quêtes à pied sur 18 avec leur récompense exacte ; Frimaze refusée avec le Pionnier (autonomie), acceptée avec l'Odyssée. Tessèle parcourue à pied dans le second lieu : 170 s, sans accroc — Config/Quests, Config/Npcs
 - 2026-12-23 — **12.23 Habitants du système solaire** (données : game-data-author, contrôlé par moi) : 110 nouveaux habitants, 15 PNJ dans chacune des 10 zones, au moins 2 par quart, 2 à 4 dans des bâtiments visitables, 2 répliques chacun. Contrôle géométrique refait à part : 0 défaut sur 150 (sol, murs, points d'intérêt, ramassages, voisins), aucune réplique en double. En playtest : un habitant par quartier lu par de vrais appuis sur E, 40 sur 40, console sans avertissement ; 549 à 585 parts par zone, 6 103 dans le lieu hors vaisseaux ; en courant, 58,6 images/s sur Terre (99e centile 26,2 ms) et 60,0 sur Neptune. La touche de course s'affiche « Maj » dans les répliques, comme au tutoriel. Faits et sources (pages ouvertes) : science.nasa.gov, page « Facts » de la Terre, la Lune, Mercure, Vénus, Mars, Cérès, des astéroïdes, Jupiter, Saturne, Uranus et Neptune — Config/Npcs, NpcController
 - 2026-12-23 — **12.24 Habitants de Zelvaris** (données : game-data-author, contrôlé par moi) : 99 nouveaux habitants, 15 PNJ dans chacune des 9 zones, au moins 2 par quart, 3 ou 4 sous un toit, 2 répliques chacun, en fiction ; 285 PNJ en tout. Contrôle géométrique refait sur le terrain du second lieu : 0 défaut sur 135. Lieu solaire forcé à Zelvaris : 135 PNJ placés, un habitant par quartier lu par de vrais appuis sur E, 36 sur 36, aucun avertissement. Dans le second lieu, avec des modèles de PNJ posés aux mêmes positions pour la mesure : 553 à 590 parts par zone, 5 325 dans le lieu hors vaisseaux ; en courant, 59,7 images/s à Ignavelle (99e centile 20,1 ms) et 60,0 à Ondrelle (19,5 ms). Reste la lecture dans le second lieu après la republication des packages — Config/Npcs
+- 2026-12-23 — **12.27 Modèle avec quêtes locales** (modèle et chronos : principal, le modèle étant un outil du dépôt et non un fichier de `Config/`) : les 76 quêtes locales sont comptées étape par étape (marche, course à 28 studs/s sur la moitié des trajets, analyses, mini-jeux, remises), avec la longueur réelle des chemins mesurée par `PathfindingService` sur le terrain des deux lieux, car la ligne droite trompait jusqu'à −44 % sur les passerelles de Neptune. Deux joueurs types : `locals = "none"` et `"all"`. Calage : 15 quêtes jouées à pied sans téléportation (Terre, Mars, Saturne, Neptune), une ou plusieurs de chaque forme ; écart de 5,6 % au plus : fix −1,2 % (`neptune_long_message`, 108,3 s), scan −1,3 % (`saturn_gap_route`, 88,0 s), collect −0,9 % (`saturn_ring_soup`, 79,7 s), carry +0,4 % (`saturn_late_book`, 74,7 s). `mars_salad_water` rechronométrée : 54,7 s au lieu de 67,2 s (le premier script de marche perdait 4 s par accroc). Sans quête locale, le modèle redonne exactement 11.6. Les 5 boucles de vol restent à 8,6 % au plus. Aucune modification du place — `tools/progression_model.luau`
+
+  **Avant ajustement** (récompenses provisoires) — cr/h bruts : tous revenus du palier ; coût cumulé : déblocages payés avant le palier.
+
+  | Palier | Sans locales : durée, cumul | cr/h | Toutes les locales : durée, cumul | cr/h | dont locales : durée, cr/h | Coût cumulé |
+  |---|---|---|---|---|---|---|
+  | Pionnier 0 | 16 min, 0 h 15 | 6 616 | 41 min, 0 h 40 | 2 898 | 26 min, 2 058 | 200 |
+  | Pionnier 1 | 31 min, 0 h 46 | 7 120 | 23 min, 1 h 03 | 8 245 | 5 min, 3 593 | 2 200 |
+  | Pionnier 2 | 45 min, 1 h 31 | 8 172 | 46 min, 1 h 48 | 7 705 | 7 min, 3 181 | 4 850 |
+  | Pionnier 3 | 59 min, 2 h 30 | 9 803 | 52 min, 2 h 40 | 10 655 | 8 min, 4 585 | 11 050 |
+  | Pionnier 4 | 61 min, 3 h 31 | 13 119 | 57 min, 3 h 37 | 13 330 | 9 min, 6 170 | 17 550 |
+  | Pionnier 5 | 11 min, 3 h 42 | 13 594 | 27 min, 4 h 03 | 6 606 | 6 min, 11 313 | 28 550 |
+  | Achat Odyssée et saut | 29 min, 4 h 11 | 18 638 | 29 min, 4 h 32 | 19 411 | — | 38 550 |
+  | Odyssée 0 | 13 min, 4 h 24 | 10 454 | 17 min, 4 h 49 | 5 717 | 13 min, 4 544 | 38 550 |
+  | Odyssée 1 | 18 min, 4 h 42 | 14 149 | 20 min, 5 h 09 | 13 137 | 5 min, 5 318 | 40 930 |
+  | Odyssée 2 | 37 min, 5 h 19 | 14 110 | 34 min, 5 h 43 | 14 348 | 4 min, 9 099 | 45 130 |
+  | Odyssée 3 | 38 min, 5 h 58 | 18 549 | 38 min, 6 h 21 | 17 478 | 4 min, 8 641 | 52 130 |
+  | Odyssée 4 | 38 min, 6 h 36 | 29 976 | 43 min, 7 h 04 | 26 429 | 8 min, 15 207 | 62 910 |
+  | Odyssée 5 | 8 min, 6 h 43 | 31 402 | 15 min, 7 h 19 | 21 180 | 5 min, 13 938 | 78 310 |
+
+  Une quête locale paie donc entre 30 et 90 % de son palier : à corriger en 12.28.
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
