@@ -172,7 +172,7 @@ StarterPlayer/StarterPlayerScripts/
       EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
       SkyController      -- imposteurs des astres lointains
       NpcController      -- répliques des PNJ d'ambiance (construit NpcUI), inscrits auprès de QuestController
-      JumpController     -- (10.8) invite du point de saut et écran de chargement (construit JumpUI)
+      JumpController     -- écran de saut (construit JumpUI) et invite du point de saut (10.14)
 
 StarterGui/          -- vide : UIController construit HUD et ShopUI, RepairController RepairUI, QuestController QuestUI, MapController MapUI, TutorialController TutorialUI, à partir de Config/Theme
 
