@@ -155,11 +155,11 @@ Total : 68 PASS / 0 FAIL (17 partiels, 7 en attente).
 |---|---|---|
 | 1.4 | complet | orientation à la souris testée à la main par l'utilisateur (« Demandes à l'utilisateur », cochée) |
 | 7.4 | attend l'utilisateur | achat de test, une fois les produits créés |
-| 8.1 | attend l'utilisateur | test à deux joueurs |
+| 8.1 | complet | deux joueurs simulés par `StudioTestService` (Journal, 2026-12-22) |
 | 9.5 | complet | PNJ ajouté dans `Config/Npcs` seul : placé, réplique lue par un appui réel sur E ; PNJ des 9 autres zones masqués (21/21 pièces chacune) |
 | 9.12 | complet | tableau « fait — source » affiché dans la conversation (23 lignes, nasa.gov et usgs.gov) |
 | 10.2 | complet | système de test à 2 astres : `Landing` et la carte (capture) ne voient qu'eux |
-| 10.4 | complet le jour de la case | profil v1 réel relu, migré et rechargé en v2 (Journal, 10.4) ; plus aucun profil v1 à relire |
+| 10.4 | complet le jour de la case | profil v1 réel relu, migré et rechargé en v2 (Journal, 10.4) ; rejoué ensuite sur 13 profils v1 de l'historique du DataStore, 0 écart |
 | 10.5, 10.6 | complets le jour de la case | verrou et reçu d'un autre serveur simulés, comme le demande la Vérif (Journal) ; suite réelle en 10.9 |
 | 10.7 | complet | 30 demandes en rafale par le vrai remote : un seul saut, 3 essais, profil repris |
 | 10.13 | complet | captures « achetable » puis « possédé », achat par clic réel : 12 000 → 2 000 crédits |

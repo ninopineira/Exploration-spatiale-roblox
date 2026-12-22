@@ -579,6 +579,15 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
   - à faire par l'utilisateur : 1.4 (orientation à la souris, déjà testée à la main), 6.5 et 10.13 (lisibilité à l'œil en 1366×768), 7.4 (achat de test), 8.1 (deux joueurs) ;
   - prouvés le jour de la case, non rejoués : 9.5 (PNJ ajouté par la config seule), 9.12 (tableau des sources), 10.2 (système de test à 2 astres), 10.4 (vrai profil v1), 11.2 (5 boucles chronométrées).
   - Vu en petite fenêtre (643×404) : les boutons Carte et Quêtes recouvrent la jauge de vitesse et les invites [E] ; le panneau du tutoriel cache le vaisseau. Accord à corriger : « [R] Plein — 1 crédits ». Ondrelle est à 249 parts sur 250. Rien de corrigé ici.
+- 2026-12-22 — Partiels de la phase 10 rejoués par l'agent principal, sur le code final (empreintes inchangées dans les deux lieux, scripts de test temporaires retirés). 9 des 10 partiels sont maintenant PASS ; il ne reste que 7.4 (achat de test : attend les vrais IDs de produits) :
+  - 1.4 : W, S et D réels (4 600 → 4 451, 50 u/s, roulis 0 → -92°) ; vitesse forcée corrigée 4 fois au-delà de 120 studs/s. La souris ne se simule pas (aucun delta souris verrouillée), elle a été testée à la main ;
+  - 6.5 et 10.13 : tous les écrans capturés en 1366×768 avec le simulateur d'appareil (HUD, panne, réparation, 4 onglets de l'Atelier, carte, journal, dialogue, tutoriel) ; aucun texte coupé ni chevauchement ; achat de l'Odyssée et livrée par clics réels ;
+  - 8.1 : deux joueurs simulés par `StudioTestService:ExecuteMultiplayerTestAsync` : vaisseau de l'autre refusé, décollages simultanés à 30 studs, une quête et des crédits chacun, vol de l'un vu par l'autre (192,5 studs), départ d'un joueur, 0 alerte. Lors d'un essai précédent, un joueur s'était retrouvé debout 1 s après sa première montée à bord ; non reproduit ensuite, cause non établie ;
+  - 9.5 : PNJ ajouté par les seules données, placé par le code de `NpcService`, réplique lue par un appui réel sur E ; PNJ des 9 autres zones masqués ;
+  - 9.12 : faits des répliques solaires confrontés de nouveau à nasa.gov et noaa.gov, aucun faux ;
+  - 10.2 : système de test à 2 astres : la carte et `Landing` ne voient qu'eux ;
+  - 10.4 : 13 vrais profils v1 relus dans l'historique du DataStore, migrés sans écart, migration rejouée sans effet ;
+  - 11.2 : 5 boucles rechronométrées, celles de Zelvaris dans le vrai second lieu. Mesuré / modèle : 10,7 / 11,1 s, 11,8 / 12,8 s, 66,8 / 68,9 s, 87,6 / 88,9 s, 133,7 / 136,4 s ; écart de 8,5 % au plus.
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
@@ -598,7 +607,7 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
 - [ ] Limiter le serveur à 15 joueurs au plus (Creator Dashboard > Places > Access, « Server size ») : il est à 60, alors que les plateformes ont 15 emplacements de stationnement. Au-delà, les vaisseaux apparaissent hors de la plateforme.
 - [ ] Créer sur le Creator Dashboard les developer products (packs de crédits, plein instantané, remorquage instantané, kit de pièces) et les game passes (VIP, cosmétiques du vaisseau) de la phase 7, et donner leurs IDs. En attendant, Claude travaille avec les IDs provisoires de `Config/Monetization`.
 - [ ] Pour la case 7.4 : faire à la main un achat de test dans Studio depuis l'onglet Robux de la boutique (Studio simule l'achat, sans débit réel) et dire si le produit a bien été accordé.
-- [ ] Pour la case 8.1 : rejouer à deux joueurs dans Studio (Test > Clients and Servers, 2 joueurs), car le MCP ne lance qu’un client : voir l’autre vaisseau voler, faire chacun une quête, puis déconnecter un joueur.
+- [x] Pour la case 8.1 : test à deux joueurs. Fait par Claude le 2026-12-22, par script (`StudioTestService`) ; plus rien à faire à la main.
 - [ ] Réglage des sons (case 6.3) à l'oreille : en playtest, voler, booster, atterrir, ouvrir l'atelier et acheter. Les déclenchements sont vérifiés, mais le MCP ne permet pas d'écouter : dire ce qui est trop fort, trop faible ou désagréable (volumes dans `Config/Sounds`).
 - [ ] Contrôle visuel de 5.2 : en playtest, accepter « Poussière de Lune » auprès du PNJ de la Lune et regarder si l'étiquette « Échantillon 1/3 » flotte au-dessus du cristal cyan. Les captures du MCP ne montrent pas les BillboardGui.
 - [x] Contrôle visuel de la phase 2 (les captures 3D sortent blanches depuis la réouverture de Studio, voir Blocages) : redémarrer Studio si le viewport reste blanc, puis, en playtest, regarder le Soleil et les planètes depuis l'orbite terrestre, la ceinture, et les zones de surface (Vénus, ceinture, une géante avec sa planète dessous, anneaux de Saturne). Signaler ce qui ne va pas. — Fait par Claude après le redémarrage de Studio (captures correctes), corrections dans le Journal.
