@@ -78,7 +78,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 
 ### Économie, réparations et quêtes (choix validés)
 - **Atelier** : il s'ouvre par le bouton « Atelier [B] » ou la touche B dès que le vaisseau est posé à une station, à pied ou à bord, sans terminal ni PNJ. Une amélioration achetée garde le carburant et la coque courants.
-- **Carburant** : un joueur n'est jamais bloqué. Le remorquage ne prend jamais plus que le solde, et un plein de secours gratuit remonte le carburant jusqu'à `TowFuelRefill`. Carburant et coque sont gardés d'une session à l'autre.
+- **Carburant** : un joueur n'est jamais bloqué. Le remorquage mène à la station la plus proche, ou à la station principale du système si le solde ne suffit pas à le payer ; il ne prend jamais plus que le solde, et un plein de secours gratuit remonte le carburant jusqu'à `TowFuelRefill`. Carburant et coque sont gardés d'une session à l'autre.
 - **Réparations** : depuis le cockpit (touche H), vaisseau à l'arrêt. Un mini-jeu raté se recommence sans pénalité. La panne de navigation se répare sans pièce.
 - **Coque** : se poser à une station la répare gratuitement. À 0, le vaisseau explose puis repart remis à neuf de sa dernière station, pour `WreckCost` crédits au plus (jamais plus que le solde).
 - **Quêtes répétables** : une quête `repeatable` se reprend après avoir été terminée, pour qu'un joueur ait toujours un revenu.

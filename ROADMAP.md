@@ -275,7 +275,7 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
   - Vérif : chaque achat pris seul fait gagner 30 % du parcours au plus ; aucun palier n'exige un achat ; valeur du cumul affichée.
 - [x] **11.6 Bilan avant/après** `exec: principal` : tableau de progression final et dernière mesure de performance dans les deux lieux.
   - Vérif : tableau avant/après par palier dans le Journal (crédits par heure, coût cumulé, temps estimé) ; parts et images/s dans le budget.
-- [ ] **11.7 Non-régression complète** `exec: playtest-verifier` : rejouer les vérifications de toutes les phases, de 0 à 11, dans les deux lieux.
+- [x] **11.7 Non-régression complète** `exec: playtest-verifier` : rejouer les vérifications de toutes les phases, de 0 à 11, dans les deux lieux.
   - Vérif : un récapitulatif case par case (PASS, partiel ou FAIL, avec sa preuve), 0 FAIL ; chaque partiel dit ce qui manque et qui peut le tester.
 
 ---
@@ -455,6 +455,7 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
   | Odyssée 5 (Frimaze, fin) | 7 → 8 min | **6 h 43** | 88 981 → 31 402 | 63 525 → 78 310 | 1 → 1 |
 
   Neptune : 1 h 13 → 3 h 42 (cible 3 h 24 à 4 h 36). Second système : 1 h 03 → 3 h 01 (cible 2 h 33 à 3 h 27). Performances, lieu solaire : 2 109 parts, 237 au plus par zone (Terre) ; parcours fixe de 9.1 : 59,6 images/s à pied, 59,9 en vol, 60,0 à l'atterrissage sur Mars. Second lieu : 2 091 parts, 242 au plus par zone (Ondrelle), 59,9 à 60,1 images/s dans 4 zones, à pied seulement (le vol attend le code, 10.3) — aucun fichier du jeu modifié
+- 2026-12-22 — 11.7 et fin de phase 11 — Non-régression complète des phases 0 à 11 : 85 cases, 68 PASS, 17 partiels (chacun avec ce qui manque et qui peut le tester), 0 FAIL ; récapitulatif case par case dans `docs/non-regression-phase-11.md`. 7 cases en attente des packages (10.3, 10.9, 10.17, 10.18, 10.19, 10.21, 10.22). `luau-reviewer` : 0 bloquant, 1 à corriger, 3 mineurs, tous corrigés et rejoués : l'atterrissage suit l'astre affiché par l'invite (entre la Terre et la Lune, le serveur pouvait poser sur l'autre) ; un joueur sans crédits est remorqué à la station principale ; plus d'invite « Plein — 0 crédits » sans objet ; commentaire d'Economy. Playtest après corrections : 6 demandes d'atterrissage, dont 4 invalides ou absentes, 2 remorquages, 3 invites, 0 avertissement. Second lieu : `SunRaysEffect` désactivé comme dans le lieu solaire. `save_place` « Phase 11 validée » dans les deux lieux — ZoneService, ShipController, UIController, Config/Economy, CLAUDE.md, docs/non-regression-phase-11.md
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
@@ -483,6 +484,7 @@ Cibles, pour un joueur qui n'achète rien : Neptune en 4 h de jeu environ, puis 
 ## Questions ouvertes
 <!-- Choix de game design à faire valider. Les choix ci-dessous sont appliqués à titre provisoire (ou prévus, pour les phases 9 à 11) et ne bloquent rien. -->
 - **Équilibrage (phase 11)** : durées calculées par un modèle calé sur un pilote automate ; les hésitations d’un vrai joueur sont supposées. À confirmer en jouant : Neptune en 3 h 42, puis 3 h pour le second système. 16 frets répétables ajoutés pour éviter de refaire la même quête plus de 3 fois par palier. Les chances de panne n’ont pas changé.
+- **Remorquage sans crédits (11.7)** : un joueur qui ne peut pas payer le remorquage est ramené à la station principale (Terre ou Ondrelle) au lieu de la plus proche, pour ne jamais rester coincé loin de tout. En échange, une panne sèche volontaire donne un retour gratuit.
 - **Pass VIP (11.5)** : +15 % de crédits au lieu de +50 %, pour rester sous 30 % du parcours. Le prix indicatif de 399 Robux n’a pas changé et paraît maintenant élevé : à revoir avant la publication.
 - Monétisation (phase 7) : le catalogue et les prix en Robux sont provisoires, à valider avant la publication.
 - **5.1 Livrer et visiter** : les deux se terminent dès que le vaisseau se pose à la station visée, sans parler à un PNJ ; la cargaison n'est pas perdue si le vaisseau est détruit. Une quête de réparation peut imposer une panne 5 s après le décollage. À confirmer.
