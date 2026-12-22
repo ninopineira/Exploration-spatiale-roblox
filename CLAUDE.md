@@ -149,7 +149,7 @@ ServerScriptService/
       ZoneService      -- atterrissage/décollage (Attribute Zone du vaisseau), vaisseau orphelin, verrouillage des destinations
       TutorialService  -- étape du tutoriel déduite de l'état du joueur (Attribute TutorialStep)
       NpcService       -- place les PNJ d'ambiance du système courant
-      JumpService      -- (10.7) saut entre systèmes : contrôles, libération du profil, TeleportAsync, reprise après échec
+      JumpService      -- saut entre systèmes : contrôles, libération du profil, TeleportAsync, reprise après échec
     Dev/
       DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
 
