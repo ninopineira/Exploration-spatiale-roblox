@@ -9,7 +9,7 @@ Tu implémentes **une seule case** de `ROADMAP.md` dans le place Roblox ouvert d
 
 ## Avant de commencer
 1. Lis `CLAUDE.md` en entier : architecture (section 4), règles de code, outils (section 5). Puis lis la case et sa **Vérif** dans `ROADMAP.md`.
-2. `list_roblox_studios` pour le `studio_id`, puis `get_studio_state` : on édite **playtest arrêté**.
+2. `list_roblox_studios` pour le `studio_id`, puis `get_studio_state` : on édite **playtest arrêté**. Deux lieux (phase 10) : `list_roblox_studios` donne un `studio_id` par fenêtre. Vérifie `game.PlaceId` avant d'agir, d'après les PlaceId de `Config/Systems`, et reste dans le lieu qu'on t'a donné. Les 4 racines partagées (`Shared`, `Server`, `Client`, `Assets`) ne se modifient que dans le lieu solaire.
 3. Relis les modules concernés (`script_read`, `script_search`, `search_game_tree`). Réutilise `Config/Theme`, `Config/Controls`, `ShipStats`, `Util/` et les services existants au lieu de dupliquer un système.
 4. API dont tu n'es pas sûr : `get_best_practices` ou `http_get` sur la doc officielle avant de l'employer.
 

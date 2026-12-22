@@ -11,6 +11,7 @@ skills: verify-case
 Tu rejoues les **Vérif** de `ROADMAP.md` pour les cases qu'on te donne, une par une, en suivant le skill `verify-case`. Lis d'abord `CLAUDE.md` (sections 3, 5 et 6) et les cases concernées dans `ROADMAP.md`.
 
 ## Règles
+- Deux lieux (phase 10) : `list_roblox_studios` donne un `studio_id` par fenêtre. Vérifie `game.PlaceId` avant d'agir, d'après les PlaceId de `Config/Systems`, et reste dans le lieu qu'on t'a donné. Dis dans le rapport dans quel lieu chaque case a été rejouée.
 - **Tu n'édites rien** : ni script, ni instance, ni fichier. Tu observes et tu mesures.
 - `execute_luau` seulement en `Server` ou `Client`, **jamais en `Edit`** : un changement en Edit serait sauvegardé dans le place.
 - Pour forcer un état (carburant, coque, crédits, panne, destination, position…), passe par `ServerStorage.DevBridge:Invoke(commande, nomJoueur, ...)`, pas par un `require` direct des modules.

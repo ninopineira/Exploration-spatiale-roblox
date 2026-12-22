@@ -10,7 +10,7 @@ Une case n'est cochée que sur une **preuve** observée pendant un playtest. Ce 
 Entrée : le numéro de case `X.Y`. Lis sa ligne **Vérif** dans `ROADMAP.md` : c'est le critère exact, ni plus ni moins.
 
 ## 1. Préparer
-1. `list_roblox_studios` → `studio_id` (à redemander si le place a été fermé ou rouvert).
+1. `list_roblox_studios` → `studio_id` (à redemander si le place a été fermé ou rouvert). Deux lieux depuis la phase 10 : choisis la fenêtre d'après son `placeId`.
 2. `get_studio_state`. Si un playtest tourne déjà, arrête-le avec `start_stop_play` : un état laissé par un test précédent fausse la preuve. (Règle Studio partagé : n'arrête un playtest que si c'est toi qui pilotes Studio en ce moment.)
 3. Prépare la liste de ce que tu vas mesurer (valeurs avant/après, ce qu'une capture doit montrer). Une Vérif qui parle de « changer », « baisser » ou « avancer » demande une mesure **avant** et une mesure **après**.
 

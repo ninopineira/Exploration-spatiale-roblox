@@ -26,7 +26,7 @@ Il faut, dans la conversation, un bloc `### Preuve — case X.Y — PASS` issu d
 
 ## 3. Sauvegarder le place
 1. `get_studio_state` : il faut être en mode Edit, playtest arrêté. Sinon, arrête le playtest d'abord.
-2. `save_place` avec la note exacte `Case X.Y validée`.
+2. `save_place` avec la note exacte `Case X.Y validée`, dans **chaque lieu modifié** par la case (deux lieux depuis la phase 10 : vérifie le `placeId` de chaque `studio_id`). Si la case a modifié une des 4 racines partagées, elles ne l'ont été que dans le lieu solaire.
 3. Si `save_place` échoue (par exemple, le place n'a jamais été sauvegardé à la main), note-le dans « Blocages » et ajoute la demande correspondante dans « Demandes à l'utilisateur » s'il n'y en a pas déjà une. Continue quand même avec le commit.
 
 Ne publie jamais : la publication est faite par l'utilisateur.

@@ -97,7 +97,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 
 Tout le code est en Luau. Chaque système vit dans un ModuleScript, et les Scripts et LocalScripts ne font qu'initialiser les modules.
 
-L'arborescence ci-dessous est la cible des phases 9 et 10 ; ce qui n'existe pas encore porte le numéro de sa case. `[package]` marque les 4 racines partagées entre les lieux. Jusqu'à la case 10.1, `Main`, `Services/` et `Dev/` sont directement dans `ServerScriptService`, `Main` et `Controllers/` directement dans `StarterPlayerScripts`.
+L'arborescence ci-dessous est la cible des phases 9 et 10 ; ce qui n'existe pas encore porte le numéro de sa case. `[package]` marque les 4 racines partagées entre les lieux. Ce sont encore de simples dossiers tant que l'utilisateur ne les a pas convertis (10.3).
 
 ```
 ReplicatedStorage/
@@ -135,7 +135,7 @@ ServerStorage/
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
 ServerScriptService/
-  Server/              -- [package] (10.1)
+  Server/              -- [package]
     Main.server        -- initialise tous les services dans l'ordre
     Services/
       DataService      -- profils joueurs, DataStore, sauvegarde automatique
@@ -154,7 +154,7 @@ ServerScriptService/
       DevCommands      -- commandes de test, actives seulement si RunService:IsStudio()
 
 StarterPlayer/StarterPlayerScripts/
-  Client/              -- [package] (10.1)
+  Client/              -- [package]
     Main.client        -- initialise tous les contrôleurs
     Controllers/
       UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
