@@ -139,3 +139,21 @@ Les 40 `MeshPart` sont dans `ServerStorage/Assets/EarthKit`, à plat, avec une s
 - Ombre au sol : 40,5 contre 114,1 au soleil (**35 %**), même méthode qu'en 12.3.
 - Pixels brûlés (les 3 canaux à 250 ou plus) : arrivée 0,007 %, plateforme 0,023 %, village 0,169 %, lac 0,003 %, intérieur 0,000 %, ensemble 0,003 %.
 - Qualité 1 : 53 appels, 25 224 triangles, 60 images/s. Qualité 21 (fenêtre 812 × 404) : Terre 59,4 images/s, Lune 60,0 dans la même séance.
+
+## 14.7 — Terrain et relief
+
+- 468 parts en Edit, 573 avec les PNJ. Terrain : 2 042 cellules au lac, 0 côté client depuis Vénus, la Lune, Mars et l'espace ; le serveur garde le tout.
+- 40 marches et courses avec sauts : arrêt entre les rayons 324 et 329. 3 600 rayons de 1 à 45 studs : 0 passage.
+- Lac : 4 côtés au clavier. Tactile et manette : simulés par `player:Move()` (16 sur 16), le stick n'étant pas simulable par le MCP.
+
+| Vue, téléphone (qualité 1) | Appels, avant → 14.7 | Triangles, avant → 14.7 |
+|---|---|---|
+| tour | 52 → 62 | 25 762 → 33 378 |
+| arrivée | 43 → 44 | 21 560 → 23 056 |
+| plateforme | 35 → 49 | 18 176 → 26 634 |
+| village | 26 → 27 | 4 266 → 5 254 |
+| lac | 29 → 44 | 5 810 → 14 010 (terrain seul : 7 744) |
+| intérieur | 10 → 12 | 556 → 724 |
+| ensemble | 50 → 60 | 24 280 → 28 744 |
+
+60 images/s ; textures 89,8 Mo. Qualité 21 : Terre 32,5 images/s, Lune 36,9 dans la même séance.
