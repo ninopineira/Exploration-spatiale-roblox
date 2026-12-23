@@ -373,7 +373,7 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
   - Vérif : 4 quêtes locales chronométrées sans téléportation (une par forme), écart de 15 % au plus avec le modèle ; tableau « avant ajustement » par palier : crédits par heure, coût cumulé, temps estimé.
 - [x] **12.28 Rééquilibrage** `exec: game-data-author` : une quête locale rapporte à peu près autant par heure que les trajets de son palier ; ajuster les récompenses, et les coûts seulement si cela ne suffit pas. Recalculer les équivalents en temps de jeu de la boutique.
   - Vérif : pour les deux joueurs types, Neptune entre 3 h 24 et 4 h 36, puis le second système entre 2 h 33 et 3 h 27 ; 3 répétitions au plus par palier ; chaque achat Robux pris seul fait gagner 30 % du parcours au plus et aucun palier n'en exige ; tableau de progression avant/après dans le Journal ; fil rouge rejoué en playtest.
-- [ ] **12.29 Mesure de fin** `exec: principal` : parcours de 12.1 rejoué, plus une minute de course dans les 3 zones les plus chargées de chaque lieu.
+- [x] **12.29 Mesure de fin** `exec: principal` : parcours de 12.1 rejoué, plus une minute de course dans les 3 zones les plus chargées de chaque lieu.
   - Vérif : tableau avant/après (parts par zone et par lieu, images/s, 99e centile) ; 55 images/s au moins partout ; tout dépassement de parts dans « Blocages » avec sa proposition.
 - [ ] **12.30 Non-régression complète** `exec: playtest-verifier` : toutes les cases cochées des phases 0 à 12, dans les deux lieux, après la revue `luau-reviewer` de la phase.
   - Vérif : récapitulatif case par case dans `docs/non-regression-phase-12.md` (PASS, partiel ou FAIL, avec sa preuve), 0 FAIL ; chaque partiel dit ce qui manque et qui peut le tester ; les cases en attente (packages, import du kit) sont listées à part.
@@ -668,6 +668,16 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
   | Odyssée 3 | 38 → 38 min | 6 h 21 → 5 h 41 | 17 478 → 18 213 | 8 641 → 14 852 | 52 130 |
   | Odyssée 4 | 43 → 39 min | 7 h 04 → 6 h 20 | 26 429 → 28 607 | 15 207 → 23 907 | 62 910 |
   | Odyssée 5 | 15 → 15 min | 7 h 19 → **6 h 35** | 21 180 → 24 568 | 13 938 → 25 196 | 78 310 |
+- 2026-12-23 — **12.29 Mesure de fin** : parcours de 12.1 rejoué, puis une minute de course dans les 3 zones les plus chargées de chaque lieu. 59,3 images/s au plus bas, budget de parts tenu partout, rien pour « Blocages ». Dans le second lieu, dont les packages datent d'avant la phase 12, les 135 PNJ ont été posés pour la mesure aux positions de `Config/Npcs`, et la course est imposée à 28 studs/s. À Jupiter, le trajet automatique n'a couvert que 953 studs en une minute, contre 1 650 environ ailleurs : il va en ligne droite et bute sur les passerelles.
+
+  | Mesure | Solaire avant (12.1) | Solaire après | Second lieu avant (12.1) | Second lieu après | Budget |
+  |---|---|---|---|---|---|
+  | Parts, total hors vaisseaux | 2 109 | 6 102 | 2 266 | 5 324 | 6 500 |
+  | Parts par zone | 151 à 237 | Terre 585, Jupiter et Lune 583, Neptune 582, Vénus 581, Saturne et Uranus 577, Mars 567, Mercure 551, ceinture 549 | 208 à 249 | Ignavelle 590, Ondrelle 582, Volutaire 566, Nacrine et Sirocelle 562, Cristavel et Frimaze 556, Ceinture des Éclats et Tessèle 553 | 600 |
+  | 1 min à pied | 60,0 i/s, p99 18,6 ms (Terre) | 59,3 i/s, p99 21,0 ms (Terre) | 59,9 i/s, p99 19,0 ms (Ondrelle) | 59,4 i/s, p99 22,0 ms (Ondrelle) | 55 i/s |
+  | 1 min de course, 3 zones les plus chargées | — | Terre 59,8 i/s, p99 19,4 ms ; Jupiter 60,0, 19,1 ms ; Lune 60,0, 19,1 ms | — | Ignavelle 60,0 i/s, p99 18,4 ms ; Ondrelle 60,0, 18,6 ms ; Volutaire 59,5, 20,2 ms | 55 i/s |
+  | 1 min de vol | 59,8 i/s, p99 24,0 ms | 59,9 i/s, p99 19,2 ms | 60,0 i/s, p99 18,5 ms | 60,0 i/s, p99 18,5 ms | 55 i/s |
+  | Atterrissage (8 s) | 56,9 i/s, p99 28,7 ms | 60,0 i/s, p99 19,3 ms (Mars) | non mesuré | 60,0 i/s, p99 18,5 ms (Ignavelle) | 55 i/s |
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
