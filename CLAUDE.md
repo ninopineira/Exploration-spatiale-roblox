@@ -53,7 +53,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
 - `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
 - `StarterGui.ScreenOrientation = LandscapeSensor` : le jeu reste en paysage sur téléphone et tablette.
-- Éclairage : `Config/Lighting` donne un profil par système pour l'espace et un par zone de surface, appliqués côté client par `LightingController` quand la zone affichée change (un profil d'espace garde des ombres très sombres, un profil de zone les éclaircit : l'ombre vaut 25 à 40 % de la partie éclairée). Les valeurs de l'espace sont aussi posées en Edit dans chaque lieu, avec sa skybox : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
+- Éclairage : `Config/Lighting` donne un profil par système pour l'espace et un par zone de surface, appliqués côté client par `LightingController` quand la zone affichée change (un profil d'espace garde des ombres très sombres, un profil de zone les éclaircit : l'ombre vaut 25 à 40 % de la partie éclairée). Un profil peut aussi avoir `extra` (autres propriétés) et `objects` (ciel, nuages, atmosphère, effets) : `LightingController` les crée à l'affichage de la zone, à la place de l'objet du lieu de même classe, et remet l'original en la quittant. Seule la Terre s'en sert (ciel de jour). Partout ailleurs, les valeurs de l'espace sont aussi posées en Edit dans chaque lieu, avec sa skybox : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
 - Astres lointains : en qualité graphique Automatic, Roblox raccourcit la distance d'affichage et ne dessine plus les astres lointains. Des imposteurs côté client les gardent visibles (case 6.4).
 
 ### Astres prévus
@@ -128,6 +128,7 @@ ReplicatedStorage/
       Failures       -- types de pannes, probabilités, effets, réparation
       Controls       -- liaisons de chaque action : clavier/souris ; manette et tactile avec la phase 13
       Flight         -- réglages communs du vol : forces, tolérance de vitesse, montée à bord, stationnement, pilotage, noms partagés (names)
+      Viewpoints     -- points de vue fixes des photos de comparaison, par zone (tools/photo_tour.luau)
       Theme          -- polices, couleurs, tailles, marges de l'UI
       Monetization   -- developer products et game passes : ID, prix indicatif en Robux, effet (phase 7)
       Tutorial       -- étapes et textes du tutoriel
@@ -148,6 +149,7 @@ ReplicatedStorage/
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
     Buildings/       -- kit de bâtiments des quartiers
+    EarthKit/        -- maillages low-poly à palette commune : pièces de bâtiment (EK_), accessoires (EP_), nature (EN_), relief (ER_)
     Npc              -- gabarit des PNJ
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 

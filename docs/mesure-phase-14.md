@@ -91,3 +91,51 @@ Position de la caméra = `ShipSpot` (-40, 20 001, 0) + `eye`. Le tour relancé d
 4. **Lac** (-128, 20 019, 86) : disques bleus plats et opaques, bordure de sable polygonale, ponton, radeau, cabane.
 5. **Intérieur de la cantine** (118, 20 009, 106) : deux tables, comptoir, plafond rouge sombre, deux néons brûlés, tableau noir vide.
 6. **Vue d'ensemble** (240, 20 131, 250) : zone circulaire verte et plate, bâtiments épars, falaises en blocs, ciel d'espace.
+
+## 14.2 — Essais, puis effacés (2026-12-23)
+
+Tout a été fait en playtest (perdu à l'arrêt), sauf le bâtiment d'essai, supprimé ensuite. Captures : `docs/captures/essais-14.2/`.
+
+| Essai | Mesure | Décision |
+|---|---|---|
+| (a) Terrain de 1 000 × 1 000 studs, herbe et lac | 632 582 cellules. Qualité 1 : **136 appels et 224 282 triangles** (tour), contre 52 et 25 762 sans lui. Qualité 21 : 27,0 images/s contre 37,9 | **Refusé** : 5 fois le budget. Solution de repli ci-dessous |
+| (a bis) Terrain limité au lac (carré de 192 studs) | 2 572 cellules. Qualité 1 : 62 appels et 19 868 triangles sur la vue du lac, 58 et 28 148 sur la vue d'ensemble. Mémoire du terrain : 36 Mo | **Retenu** : terrain pour le lac et ses berges seulement |
+| (b) Terrain vu d'ailleurs | Visible depuis Vénus (anneau de montagnes à l'horizon), caché par le relief depuis la Lune. `LocalTransparencyModifier` n'existe pas pour le terrain | Le client retire le terrain quand une autre zone est affichée et le remet au retour. Essai : 2 572 → 0 → 2 572 cellules ; copie 1 ms, effacement 2 ms, remise 24 ms |
+| (c) Ciel, nuages, atmosphère à Y = 20 000, côté client | Posés et retirés sans reste | **Retenu**, dans `Config/Lighting` |
+| (d) 100 `MeshPart` à palette | 1 modèle : **1 appel de dessin**, même avec 7 teintes différentes ; 10 modèles : 10 appels. Même coût avec `TextureID` ou `SurfaceAppearance` | Peu de modèles différents, beaucoup de copies |
+| (d) Teinte d'une pièce | `TextureID` ignore la transparence de la case `tint` (elle reste blanche). `SurfaceAppearance` en mode `Overlay` laisse voir `MeshPart.Color` | `SurfaceAppearance` pour le kit et les accessoires, `TextureID` pour la végétation et le relief |
+| (d) Bandeaux lumineux | Pièce Neon : aucun fichier de plus, 1 appel par modèle. Masque émissif : une image de plus à envoyer | **Pièce Neon**, de couleur foncée pour ne pas brûler |
+
+**Solution de repli pour le terrain** : le sol plat reste une Part (herbe), avec un trou à l'endroit du lac ; les montagnes, collines et rochers sont des `MeshPart` à palette (anneau complet : 2 856 triangles, 3 modèles).
+
+**Budget de triangles à l'écran, qualité 1** (total sous 40 000) :
+
+| Poste | Triangles |
+|---|---|
+| Terrain (lac et berges) | 14 000 |
+| Bâtiments | 9 000 |
+| Accessoires | 3 000 |
+| Végétation et relief | 7 000 |
+| *Sous-total* | *33 000* |
+| Reste : personnages, vaisseau, sol, chemins | 7 000 |
+
+Par pièce : 200 triangles au plus. Après l'essai : terrain à 0 cellule, `MaterialService` à 0 variante, empreintes des 10 zones identiques à 14.1.
+
+## 14.3 à 14.5 — Modèles importés
+
+| Fichier | Asset | Modération | Modèles |
+|---|---|---|---|
+| `earth_kit.fbx` | 136967557976954 | Approved | 15 pièces de bâtiment |
+| `earth_props.fbx` | 79658250950505 | Approved | 7 (6 accessoires, le globe du lampadaire à part) |
+| `earth_nature.fbx` | 84071552275534 | Approved | 8 |
+| `earth_relief.fbx` | 110138404620363 | Approved | 5 (3 montagnes, 2 collines) |
+| `earth_special.fbx` | 91886837311871 | Approved | 5 (coupole, porte de hangar, auvent, cabine de tour, serre) |
+
+Les 40 `MeshPart` sont dans `ServerStorage/Assets/EarthKit`, à plat, avec une seule texture (103905914862233). Tailles égales à celles de Blender au centième, 0 script, 0 `PackageLink`. Essai à pied : la porte se franchit (arrêt au centre de la pièce), le mur de fenêtre bloque.
+
+## 14.6 — Lumière de jour
+
+- Espace, Lune et Mars : mêmes valeurs et mêmes objets qu'en 14.1. État de l'espace identique après Terre, Lune, Terre, Mars et après 10 allers-retours.
+- Ombre au sol : 40,5 contre 114,1 au soleil (**35 %**), même méthode qu'en 12.3.
+- Pixels brûlés (les 3 canaux à 250 ou plus) : arrivée 0,007 %, plateforme 0,023 %, village 0,169 %, lac 0,003 %, intérieur 0,000 %, ensemble 0,003 %.
+- Qualité 1 : 53 appels, 25 224 triangles, 60 images/s. Qualité 21 (fenêtre 812 × 404) : Terre 59,4 images/s, Lune 60,0 dans la même séance.
