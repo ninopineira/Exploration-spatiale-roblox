@@ -77,7 +77,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - **Tout nouvel écran ou action doit fonctionner au clavier/souris, au tactile et à la manette.**
 - Toutes les entrées passent par l'Input Action System (`InputContext`, `InputAction`, `InputBinding`). `Config/Controls` est la source unique des liaisons : chaque action y a une liaison clavier/souris, une manette et une tactile. Un contexte par situation : à pied, en vol, posé, menu, mini-jeu.
 - Au doigt : cibles de 44 px au moins, dans la zone sûre de l'écran. À la manette : focus visible, B pour fermer.
-- Les commandes affichées suivent l'appareil utilisé (`UserInputService.PreferredInput`).
+- Les commandes affichées suivent l'appareil utilisé (`UserInputService.PreferredInput`). Un texte nomme une commande par `{commande}` (clé de `Controls.keys`), entre crochets pour une invite : `InputController.render` écrit la touche, le bouton de manette, ou rien au tactile. Un texte écrit une seule fois se réécrit sur `InputController.deviceChanged`.
 
 ### Vaisseaux (phase 10)
 - `Config/Ships` est un catalogue. Le Pionnier est le vaisseau de départ. Le second vaisseau, plus grand, a de meilleures stats de base et un hyperpropulseur ; il s'achète à l'atelier de la Terre, **en crédits seulement**, une fois Neptune atteinte (`story_neptune`). Il navigue aussi dans tout le système solaire, avec les mêmes règles que le Pionnier.
