@@ -175,8 +175,8 @@ StarterPlayer/StarterPlayerScripts/
     Main.client        -- initialise tous les contrôleurs
     Controllers/
       UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle), zone sûre et disposition tactile du HUD (`adapt`)
-      InputController    -- (phase 13, à créer) contextes et actions construits depuis Config/Controls, contexte actif selon la situation
-      TouchController    -- (phase 13, à créer) joystick virtuel, zone d'orientation et boutons tactiles
+      InputController    -- contextes et actions construits depuis Config/Controls, contexte actif selon la situation
+      TouchController    -- commandes tactiles : joystick virtuel, zone d'orientation, boutons utiles à la situation (masque celles de Roblox à bord)
       ShipController     -- entrées de vol, réglage local des contraintes
       HangarController   -- onglet Hangar du panneau ShopUI : vaisseaux comparés, achat et choix
       StoreController    -- onglets Boutique (Robux) et Livrées du panneau ShopUI
