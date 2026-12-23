@@ -1,6 +1,8 @@
 -- Relief et lac de la zone Terre (case 14.7), à coller EN ENTIER dans execute_luau (datamodel Edit), playtest arrêté.
 -- Relançable : il efface puis reconstruit le terrain (et les réglages Terrain : emplacements 10 à 13, herbe, eau), le sol en 4 Parts
 -- autour du trou du lac, les 18 montagnes (dossier Edge), les collines et rochers (dossier Relief) et les accessoires du lac.
+-- La pelouse commune est la MaterialVariant « Earth_Lawn » (texture envoyée pour la phase 14), créée ici : elle habille les
+-- 4 Parts du sol et l'emplacement 13 du terrain, avec la même couleur, pour que le raccord ne se voie pas.
 -- Écrit sur le dossier de la zone les Attributes TerrainMin / TerrainMax (studs), lus par CameraController pour retirer le
 -- terrain quand une autre zone est affichée. Demande les maillages de ServerStorage.Assets.EarthKit (cases 14.3 à 14.5).
 -- Après pose : contrôler avec tools/zone_check.luau (le terrain compte comme sol).
@@ -18,16 +20,20 @@ local center = V(0, GROUND_Y, 0) -- centre de la zone (ShipSpot + Flight.zoneCen
 local GRASS = Color3.fromRGB(122, 188, 80)
 local STONE = Color3.fromRGB(148, 144, 138)
 local SAND = Color3.fromRGB(224, 198, 140)
--- 13 : pelouse sans brins (LeafyGrass éclaircie, proche du sol en Parts) loin de l'eau, pour que le carré du terrain ne tranche pas.
+-- 13 : pelouse sans brins (LeafyGrass + Earth_Lawn, comme le sol en Parts) loin de l'eau, pour que le carré du terrain ne
+-- tranche pas. Au tactile, EffectsController met aussi l'emplacement 10 sur ce réglage (Effects.light.lawnSlot).
 local SLOT_GRASS, SLOT_ROCK, SLOT_SAND, SLOT_LAWN = 10, 11, 12, 13
-local LAWN = Color3.fromRGB(134, 202, 88)
+local LAWN_VARIANT, LAWN_TEXTURE, LAWN_STUDS = "Earth_Lawn", "rbxassetid://110978999014204", 32
 
+-- Raccord de la pelouse : sur le dessus d'une Part, le motif part de son bord +X et +Z ; sur le terrain, de l'origine du monde
+-- (mesuré). Il est donc continu si ces deux bords de chaque Part du sol sont des multiples de LAWN_STUDS (32).
 -- Trou du sol (multiples de 4) et région du terrain : une cellule de plus de chaque côté, sous les Parts, pour que le bord du
 -- terrain ne se courbe pas dans le vide.
-local HOLE_MIN_X, HOLE_MAX_X, HOLE_MIN_Z, HOLE_MAX_Z = -224, -132, 104, 192
+local HOLE_MIN_X, HOLE_MAX_X, HOLE_MIN_Z, HOLE_MAX_Z = -224, -132, 96, 192 -- MIN_X, MIN_Z et MAX_Z : multiples de 32
+local GROUND_EDGE = 352 -- bord +X et +Z du sol (multiple de 32) ; l'autre bord reste à -350
 local REGION_MIN = V(HOLE_MIN_X - 4, GROUND_Y - 16, HOLE_MIN_Z - 4)
 local REGION_MAX = V(HOLE_MAX_X + 4, GROUND_Y + 4, HOLE_MAX_Z + 4)
-local UNDER_PART_HEIGHT = GROUND_Y - 0.15 -- sous les Parts du sol : ni rainure au bord ni scintillement
+local UNDER_PART_HEIGHT = GROUND_Y - 0.02 -- sous les Parts du sol : ni rainure au bord ni scintillement (même pelouse)
 
 local WATER_Y = GROUND_Y - 1
 local BED_Y = GROUND_Y - 6.5 -- fond le plus bas ; le terrain descend à GROUND_Y - 16, soit 9 studs de fond sous l'eau
@@ -35,6 +41,18 @@ local BED_Y = GROUND_Y - 6.5 -- fond le plus bas ; le terrain descend à GROUND_
 local LAKE = { { -178, 150, 34 }, { -158, 162, 18 }, { -196, 130, 17 } }
 -- Buttes d'herbe sur les berges (x, z, rayon, hauteur)
 local MOUNDS = { { -215, 182, 8, 1.8 }, { -212, 111, 6, 1.5 }, { -150, 113, 8, 1.6 }, { -219, 140, 5, 1.2 } }
+
+-- Pelouse commune au sol et au terrain ------------------------------------------------------------------------------------
+
+local function buildLawnVariant()
+	local materials = game:GetService("MaterialService")
+	local variant = materials:FindFirstChild(LAWN_VARIANT) or Instance.new("MaterialVariant")
+	variant.Name = LAWN_VARIANT
+	variant.BaseMaterial = Enum.Material.LeafyGrass
+	variant.ColorMap = LAWN_TEXTURE
+	variant.StudsPerTile = LAWN_STUDS
+	variant.Parent = materials
+end
 
 -- Terrain ----------------------------------------------------------------------------------------------------------------
 
@@ -76,7 +94,7 @@ local function buildTerrain()
 	terrain:SetMaterialSlot(SLOT_GRASS, Enum.Material.Grass, "", GRASS)
 	terrain:SetMaterialSlot(SLOT_ROCK, Enum.Material.Rock, "", STONE)
 	terrain:SetMaterialSlot(SLOT_SAND, Enum.Material.Sand, "", SAND)
-	terrain:SetMaterialSlot(SLOT_LAWN, Enum.Material.LeafyGrass, "", LAWN)
+	terrain:SetMaterialSlot(SLOT_LAWN, Enum.Material.LeafyGrass, LAWN_VARIANT, GRASS)
 	-- Propriétés globales du terrain : la Terre est la seule zone qui en a.
 	terrain.WaterColor = Color3.fromRGB(36, 170, 188)
 	terrain.WaterTransparency = 0.45
@@ -126,15 +144,15 @@ local function buildGround()
 		part:Destroy()
 	end
 	for _, rect in {
-		{ -350, 350, -350, HOLE_MIN_Z },
-		{ -350, 350, HOLE_MAX_Z, 350 },
+		{ -350, GROUND_EDGE, -350, HOLE_MIN_Z },
+		{ -350, GROUND_EDGE, HOLE_MAX_Z, GROUND_EDGE },
 		{ -350, HOLE_MIN_X, HOLE_MIN_Z, HOLE_MAX_Z },
-		{ HOLE_MAX_X, 350, HOLE_MIN_Z, HOLE_MAX_Z },
+		{ HOLE_MAX_X, GROUND_EDGE, HOLE_MIN_Z, HOLE_MAX_Z },
 	} do
 		local part = template:Clone()
 		part.Size = V(rect[2] - rect[1], 4, rect[4] - rect[3])
 		part.Position = V((rect[1] + rect[2]) / 2, GROUND_Y - 2, (rect[3] + rect[4]) / 2)
-		part.Color = GRASS
+		part.Color, part.Material, part.MaterialVariant = GRASS, Enum.Material.LeafyGrass, LAWN_VARIANT
 		part.Parent = zone
 	end
 end
@@ -146,6 +164,7 @@ local function place(parent: Instance, mesh: string, name: string, cframe: CFram
 	part.Name = name
 	part.Anchored = true
 	part.CFrame = cframe
+	part.CastShadow = false -- montagnes, collines : des ombres inutiles pour les images par seconde
 	part.Parent = parent
 	return part
 end
@@ -197,7 +216,8 @@ local function buildRelief()
 	for index, rock in rocks do
 		local mesh = "EN_Rock" .. rock[3]
 		local y = GROUND_Y + kit[mesh].Size.Y / 2 - 0.3
-		place(folder, mesh, "Rock" .. index, CFrame.new(rock[1], y, rock[2]) * CFrame.Angles(0, math.rad(rock[4]), 0))
+		local part = place(folder, mesh, "Rock" .. index, CFrame.new(rock[1], y, rock[2]) * CFrame.Angles(0, math.rad(rock[4]), 0))
+		part.CastShadow = rock[3] == "Large"
 	end
 	folder.Parent = zone
 end
@@ -228,6 +248,7 @@ local function dressLake()
 	end
 end
 
+buildLawnVariant()
 buildTerrain()
 buildGround()
 buildMountains()

@@ -195,3 +195,25 @@ Les 40 `MeshPart` sont dans `ServerStorage/Assets/EarthKit`, à plat, avec une s
 - Quêtes : « Les bottes de Sofiane » (`carry`) +57 crédits = 50 × 1,15 (pass VIP du compte) ; « La tournée des pompes » (`fix`) +69 = 60 × 1,15 et 1 pièce. Trajets par `PivotTo`, appuis des mini-jeux par `InputAction:Fire`.
 - Qualité 1 : 73 appels, 36 990 triangles (bâtiments 8 926), textures 95,2 Mo, 60 images/s.
 - Qualité 21, avant → 14.9 : tour 37,9 → 34,1 ; arrivée 38,9 → 34,9 ; plateforme 39,5 → 34,4 ; village 38,7 → 35,1 ; lac 39,7 → 34,0 (-14,4 %, au plus près du seuil) ; intérieur 41,8 → 36,3 ; ensemble 40,9 → 36,6. Lune 38,3 → 38,3.
+
+## 14.10 — Décor et marquages
+
+- Pelouse commune `Earth_Lawn` (LeafyGrass, texture 110978999014204, 32 studs par motif, RGB 122,188,80) sur les 4 `Ground` et l'emplacement de terrain 13. Raccord quasi invisible sur PC ; fine ligne (environ 4 % de luminosité) en qualité 1 au bord x = -132.
+- Copies : EP_Lamppost 9, EP_Bench 6, EP_Crate 10, EP_Antenna 6, EP_Sign 4, EP_Barrier 8, EN_TreeRound 15, EN_TreePine 16, EN_TreeBirch 9, EN_BushRound 8, EN_BushFlower 9, EN_RockSmall 6, EN_RockMedium 6, EN_RockLarge 4.
+- Marquages : un `SurfaceGui` sur `Deck`, 0 part (34 retirées), éléments groupés par `ZIndex` : 73 appels au lieu de 125 au premier essai.
+- 30 poses de vaisseaux (Pionnier et second vaisseau, 15 emplacements) : 0 contact, marge de 5,8 studs. Tutoriel rejoué jusqu'au premier décollage.
+- 464 parts en Edit, 569 en jeu ; 2 220 cellules de terrain.
+- Terrain : une fois, le lac s'est affiché incomplet. Le client le retirait au démarrage, caméra dans l'espace, avant de l'avoir reçu en entier. Depuis, il n'y touche plus dans l'espace : 2 220 cellules à l'arrivée, 0 depuis la Lune, 2 220 au retour.
+
+Qualité 1, au plus : PC 73 appels et 34 406 triangles ; A06 74 et 34 934.
+
+| Vue, qualité 21 | Avant | 14.10 | Écart |
+|---|---|---|---|
+| tour | 37,9 | 36,4 | -4,0 % |
+| arrivée | 38,9 | 37,5 | -3,6 % |
+| plateforme | 39,5 | 37,4 | -5,3 % |
+| village | 38,7 | 36,3 | -6,2 % |
+| lac | 39,7 | 36,1 | -9,1 % |
+| intérieur | 41,8 | 36,0 | -13,9 % |
+| ensemble | 40,9 | 38,4 | -6,1 % |
+| Lune (même séance) | 38,3 | 37,4 | -2,3 % |
