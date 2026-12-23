@@ -24,10 +24,10 @@ Tu prépares un modèle 3D low-poly dans Blender et tu l'exportes pour Roblox. L
 
 ## Skills Blender
 Ils sont installés au niveau utilisateur (`~/.claude/skills`). Charge avec l'outil Skill ceux qui servent au modèle demandé, pas tous :
-- `lowpoly-style` : avant de modeler, pour tout modèle (silhouette, grandes formes, peu de polygones).
-- `environment-artist` : bâtiment, kit modulaire, décor de zone. `set-dressing` : placement de petits objets dans un décor.
-- `materials` : couleurs et matériaux. `uv-workflow` et `texture-workflow` : seulement si le modèle demandé a des textures.
-- `asset-optimization` : contrôle avant l'export (étape 4 et 5). `export-pipeline` : export (étape 8).
+- `blender-lowpoly-style` : avant de modeler, pour tout modèle (silhouette, grandes formes, peu de polygones).
+- `blender-environment-artist` : bâtiment, kit modulaire, décor de zone. `blender-set-dressing` : placement de petits objets dans un décor.
+- `blender-materials` : couleurs et matériaux. `blender-uv-workflow` et `blender-texture-workflow` : seulement si le modèle demandé a des textures.
+- `blender-asset-optimization` : contrôle avant l'export (étape 4 et 5). `blender-export-pipeline` : export (étape 8).
 
 Ces skills sont génériques. En cas de désaccord, ce fichier et `CLAUDE.md` priment :
 - Leurs dimensions sont en mètres : ici, 1 unité = 1 stud.

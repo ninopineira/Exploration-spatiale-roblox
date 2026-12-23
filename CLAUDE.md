@@ -297,4 +297,4 @@ Skills (`.claude/skills/`) :
 
 Skills installés au niveau utilisateur (`~/.claude/skills/`, hors du dépôt, communs à tous les projets). Ils sont génériques : en cas de désaccord, ce fichier prime (`StreamingEnabled = false`, pas de Server Authority, jamais de publication du jeu, même par l'API Open Cloud).
 - Roblox (TabooHarmony/roblox-brain) : `roblox-input`, `roblox-ui`, `roblox-building`, `roblox-animation-vfx`, `roblox-performance`, `roblox-cloud`. À charger avant de travailler sur le sujet correspondant.
-- Blender (arjun988/blender-skills) : `lowpoly-style`, `environment-artist`, `set-dressing`, `materials`, `uv-workflow`, `texture-workflow`, `asset-optimization`, `export-pipeline`. Utilisés par l'agent `blender-modeler`, qui précise quand charger chacun.
+- Blender (arjun988/blender-skills) : `blender-lowpoly-style`, `blender-environment-artist`, `blender-set-dressing`, `blender-materials`, `blender-uv-workflow`, `blender-texture-workflow`, `blender-asset-optimization`, `blender-export-pipeline`. Utilisés par l'agent `blender-modeler`, qui précise quand charger chacun.
