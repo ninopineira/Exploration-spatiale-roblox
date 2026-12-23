@@ -129,4 +129,45 @@ function Drive.stopRecord(every)
 	return table.concat(kept, "\n")
 end
 
+function Drive.ship()
+	for _, model in workspace.Ships:GetChildren() do
+		if model:GetAttribute("OwnerUserId") == player.UserId then
+			return model
+		end
+	end
+	return nil
+end
+
+-- Texte de l'invite de vol, ou "" si elle est masquée.
+function Drive.prompt()
+	local prompt = player.PlayerGui.FlightHUD:FindFirstChild("Prompt", true)
+	return if prompt.Visible then prompt.Text else ""
+end
+
+-- Vole vers `target` par les seules actions injectées, jusqu'à ce que l'invite contienne `untilPrompt` : `look` (pixels/s)
+-- ou `lookStick` oriente, `moveStick` pousse, `boost` accélère quand on est loin. Renvoie le résumé du trajet.
+function Drive.flyTo(target, untilPrompt, look, timeout)
+	local part, startedAt = Drive.ship().PrimaryPart, os.clock()
+	local origin, top = part.Position, 0
+	local scale = if look == "look" then 480 else 1 -- 480 px/s = 120°/s
+	Drive.set("moveStick", Vector2.new(0, 1))
+	while os.clock() - startedAt < (timeout or 180) and not Drive.prompt():find(untilPrompt, 1, true) do
+		local offset = target - part.Position
+		local direction = part.CFrame:VectorToObjectSpace(offset.Unit)
+		local error = Vector2.new(math.atan2(direction.X, -direction.Z), math.asin(math.clamp(direction.Y, -1, 1)))
+		local stick = if error.Magnitude < 0.01 then Vector2.zero else error.Unit * math.clamp(error.Magnitude, 0.12, 1)
+		if look == "look" then
+			stick = Vector2.new(stick.X, -stick.Y)
+		end
+		Drive.set(look, stick * scale)
+		Drive.set("boost", offset.Magnitude > 600 and error.Magnitude < 0.2)
+		top = math.max(top, part.AssemblyLinearVelocity.Magnitude)
+		task.wait()
+	end
+	Drive.set(look, Vector2.zero)
+	Drive.set("boost", false)
+	Drive.set("moveStick", Vector2.zero)
+	return ("%.0f s, %.0f studs, %.0f studs/s au plus, invite « %s »"):format(os.clock() - startedAt, (part.Position - origin).Magnitude, top, Drive.prompt())
+end
+
 return Drive
