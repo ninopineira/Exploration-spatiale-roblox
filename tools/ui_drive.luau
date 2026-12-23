@@ -81,4 +81,52 @@ function Drive.perf(label, seconds)
 	return ("[perf] %s : %.1f im/s, 99e centile %.1f ms, max %.1f ms (%d images)"):format(label, #times / sum, times[math.floor(#times * 0.99)] * 1000, times[#times] * 1000, #times)
 end
 
+-- Contextes actifs, d'après InputController.
+function Drive.context()
+	local list = {}
+	for _, context in player.PlayerScripts.Inputs:GetChildren() do
+		if context.Enabled then
+			table.insert(list, context.Name)
+		end
+	end
+	return table.concat(list, "+")
+end
+
+-- Enregistre toutes les 0,1 s contexte, vitesse et rotation du vaisseau du joueur, puis Drive.stopRecord() les renvoie.
+function Drive.record()
+	local lines, previous, clock, startedAt = {}, nil, 0, os.clock()
+	Drive.recording = RunService.PostSimulation:Connect(function(dt)
+		clock += dt
+		if clock < 0.1 then
+			return
+		end
+		local ship = nil
+		for _, model in workspace.Ships:GetChildren() do
+			if model:GetAttribute("OwnerUserId") == player.UserId then
+				ship = model.PrimaryPart
+			end
+		end
+		local angle = 0
+		if ship and previous then
+			local _, turned = previous:ToObjectSpace(ship.CFrame.Rotation):ToAxisAngle()
+			angle = math.deg(turned) / clock
+		end
+		previous = ship and ship.CFrame.Rotation
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		table.insert(lines, ("%.1f %s v=%.0f rot=%.0f°/s marche=%s"):format(os.clock() - startedAt, Drive.context(),
+			if ship then ship.AssemblyLinearVelocity.Magnitude else -1, angle, humanoid and humanoid.WalkSpeed or "?"))
+		clock = 0
+	end)
+	Drive.lines = lines
+end
+
+function Drive.stopRecord(every)
+	Drive.recording:Disconnect()
+	local kept = {}
+	for index = 1, #Drive.lines, every or 1 do
+		table.insert(kept, Drive.lines[index])
+	end
+	return table.concat(kept, "\n")
+end
+
 return Drive

@@ -172,7 +172,7 @@ StarterPlayer/StarterPlayerScripts/
   Client/              -- [package]
     Main.client        -- initialise tous les contrôleurs
     Controllers/
-      UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
+      UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle), sans état
       InputController    -- (phase 13, à créer) contextes et actions construits depuis Config/Controls, contexte actif selon la situation
       TouchController    -- (phase 13, à créer) joystick virtuel, zone d'orientation et boutons tactiles
       ShipController     -- entrées de vol, réglage local des contraintes
