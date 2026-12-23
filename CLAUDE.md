@@ -72,6 +72,13 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - La touche Espace n'éjecte pas le pilote : le saut est désactivé pendant le pilotage.
 - Commandes, toutes définies dans `Config/Controls` : ZQSD/WASD pour la poussée et le roulis, la souris pour l'orientation (souris verrouillée au centre en vol), Shift pour le boost (consomme plus de carburant) et, à pied, pour courir (`Flight.runSpeed`), F pour monter et descendre du vaisseau, E pour interagir, M pour la carte.
 
+### Appareils et commandes (phase 13)
+- Appareils visés : ordinateur, téléphone, tablette et manette. La VR est désactivée dans les réglages du jeu.
+- **Tout nouvel écran ou action doit fonctionner au clavier/souris, au tactile et à la manette.**
+- Toutes les entrées passent par l'Input Action System (`InputContext`, `InputAction`, `InputBinding`). `Config/Controls` est la source unique des liaisons : chaque action y a une liaison clavier/souris, une manette et une tactile. Un contexte par situation : à pied, en vol, posé, menu, mini-jeu.
+- Au doigt : cibles de 44 px au moins, dans la zone sûre de l'écran. À la manette : focus visible, B pour fermer.
+- Les commandes affichées suivent l'appareil utilisé (`UserInputService.PreferredInput`).
+
 ### Vaisseaux (phase 10)
 - `Config/Ships` est un catalogue. Le Pionnier est le vaisseau de départ. Le second vaisseau, plus grand, a de meilleures stats de base et un hyperpropulseur ; il s'achète à l'atelier de la Terre, **en crédits seulement**, une fois Neptune atteinte (`story_neptune`). Il navigue aussi dans tout le système solaire, avec les mêmes règles que le Pionnier.
 - Le joueur choisit son vaisseau actif dans une station. Chaque vaisseau garde ses propres niveaux d'amélioration, son carburant et sa coque. Hors du système solaire, seul un vaisseau à hyperpropulseur peut être actif.
@@ -115,7 +122,7 @@ ReplicatedStorage/
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
       Failures       -- types de pannes, probabilités, effets, réparation
-      Controls       -- touches de chaque action
+      Controls       -- liaisons de chaque action : clavier/souris ; manette et tactile avec la phase 13
       Flight         -- réglages communs du vol : forces, tolérance de vitesse, montée à bord, stationnement, pilotage, noms partagés (names)
       Theme          -- polices, couleurs, tailles, marges de l'UI
       Monetization   -- developer products et game passes : ID, prix indicatif en Robux, effet (phase 7)
@@ -166,6 +173,8 @@ StarterPlayer/StarterPlayerScripts/
     Main.client        -- initialise tous les contrôleurs
     Controllers/
       UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle, touches), sans état
+      InputController    -- (phase 13, à créer) contextes et actions construits depuis Config/Controls, contexte actif selon la situation
+      TouchController    -- (phase 13, à créer) joystick virtuel, zone d'orientation et boutons tactiles
       ShipController     -- entrées de vol, réglage local des contraintes
       HangarController   -- onglet Hangar du panneau ShopUI : vaisseaux comparés, achat et choix
       StoreController    -- onglets Boutique (Robux) et Livrées du panneau ShopUI
