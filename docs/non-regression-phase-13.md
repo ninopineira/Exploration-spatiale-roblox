@@ -1,8 +1,8 @@
 # Non-régression complète (case 13.15, 2026-12-23)
 
-Rapport de `playtest-verifier` dans le lieu solaire, suivi de ce que l'agent principal a contrôlé ensuite.
+Rapports de `playtest-verifier` dans le lieu solaire, puis dans Zelvaris après la republication des packages, et contrôles de l'agent principal, dont les sauts entre systèmes.
 
-**Bilan : 98 PASS (dont 16 cités), 38 partiels, 0 FAIL** sur les 136 cases cochées. **La case 13.15 n'est pas terminée** : la partie Zelvaris attend la republication des packages `Shared` et `Client`.
+**Bilan des deux lieux : 108 PASS (dont 16 cités), 28 partiels, 0 FAIL** sur les 136 cases cochées. Le tableau du lieu solaire, plus bas, donnait 98 PASS et 38 partiels : 10 partiels attendaient Zelvaris et sont maintenant PASS (10.3, 10.6, 10.8, 10.19, 10.20, 10.21, 10.22, 12.21, 12.22, 12.24).
 
 ## Contrôles de l'agent principal
 
@@ -10,13 +10,27 @@ Rapport de `playtest-verifier` dans le lieu solaire, suivi de ce que l'agent pri
 
 | Racine | Solaire | Zelvaris | |
 |---|---|---|---|
-| Shared | 438b62b7 | f37fb245 | à republier |
-| Client | c5c56d1f | b5152f11 | à republier |
+| Shared (package version 6) | 438b62b7 | 438b62b7 | identique |
+| Client (package version 5) | c5c56d1f | c5c56d1f | identique |
 | Server | da39255b | da39255b | identique |
 | Assets | 6637229e | 6637229e | identique |
 | ReplicatedFirst | 901d686e | 901d686e | identique |
 
-Zelvaris a donc le code de la fin de la phase 12, donneurs de quêtes compris. L'anomalie 5 du vérificateur (« aucun donneur de quêtes ») vient du rapport de la phase 12 et n'est plus vraie depuis la republication du 2026-12-23.
+`Shared` et `Client` ont été republiés le 2026-12-23, après comparaison avec la version en ligne : 7 modules de `Config` et 17 scripts du client, tous de la phase 13, rien de supprimé. Zelvaris s'est mis à jour en moins de 20 s. L'anomalie 5 du rapport solaire (« aucun donneur de quêtes » dans Zelvaris) n'existe plus.
+
+### Sauts entre systèmes
+
+| Saut | Commandes | Résultat |
+|---|---|---|
+| Solaire → Zelvaris | Tactile (Galaxy A06), vrais appuis : Monter, Décoller, joystick tenu sur 350 studs, Sauter | Arrivée à Ondrelle, 9 s |
+| Solaire → Zelvaris | Manette (Xbox, Controller Emulator, actions injectées) : Y, X, stick gauche, X | Arrivée à Ondrelle, 7 s |
+| Zelvaris → solaire | Manette, idem | Arrivée sur la Terre, 7 s |
+
+- Durée : de la libération du profil à sa reprise. Le vaisseau a été rapproché du point de saut par `teleportShip` (120 à 400 studs).
+- Crédits, pièces, vaisseaux, améliorations, coque, quêtes, passes et reçus identiques après chaque saut ; carburant égal à celui du départ, au freinage final près (0,26 au retour).
+- Écran de saut plein écran, avec « Système fictif » vers Zelvaris ; retiré à l'arrivée (« arrival ready »). Console : aucune erreur ni alerte du jeu.
+- Reçu `vz-13.15` accordé dans Zelvaris puis rejoué dans le lieu solaire et de nouveau dans Zelvaris : aucun second gain.
+- Manette dans Zelvaris : Atelier, onglets (R1, L1), carte, journal et dialogue prennent le focus, B le rend. Textes : « [X] Décoller », « [LB] Plein », « [X] Saut vers… », « Carte [Croix ↑] ». Le chapitre 1 de « L'Écho » est proposé dès l'arrivée.
 
 ### Anomalie 1, images par seconde sur ordinateur : la limite est la carte graphique
 
@@ -41,20 +55,58 @@ L'interface n'y est pour rien et le code tient 60 images/s dès que la qualité 
 | 13.6 à 13.9 | commandes et écrans au tactile dans toutes les situations | Journal de ROADMAP.md, le jour des cases ; 0 défaut `ui_check` revu en 13.14 sur A06 (9 écrans) et iPad (10 écrans) |
 | 13.13 | les 19 zones | `docs/mesure-phase-13.md` |
 
-### Ce qui manque, et qui peut le tester
+### Les 28 partiels : ce qui manque, et qui peut le tester
 
 | Cases | Ce qui manque | Qui |
 |---|---|---|
-| 10.3, 10.6 à 10.9, 10.16 à 10.22, 12.4, 12.16 à 12.18, 12.21, 12.22, 12.24, 13.6 | Zelvaris avec le code de la phase 13 ; un saut au tactile et un à la manette | agent principal, après la republication |
-| 13.7, 13.13, 13.14 | deux doigts à la fois, invite « Parler » touchée, puissance d'un vrai téléphone | utilisateur, sur téléphone |
-| 13.5, 13.10 | vrais boutons et sticks | utilisateur, avec une manette |
+| 13.7, 13.13 | deux doigts à la fois, puissance d'un vrai téléphone | utilisateur, sur téléphone |
 | 1.4, 12.2 | la souris verrouillée | utilisateur |
-| 7.4 | un achat réel | utilisateur |
+| 7.4 | un achat réel (fait le 2026-12-22) | utilisateur |
 | 8.1, 10.11 | deux joueurs à la fois (fait par script le 2026-12-22) | utilisateur, ou agent principal par script |
+| 10.7 | 3 essais vers un lieu invalide, demandes en rafale (faits le jour de la case) | agent principal |
+| 10.9 | 3 sauts refaits sur 6 ; les 6 ont été faits le jour de la case | agent principal |
+| 10.16 | comparaison avec la capture du système solaire | agent principal |
+| 10.17, 10.18, 12.16 à 12.18 | bords et bâtiments parcourus à pied | agent principal |
+| 12.4 | ratio d'ombre et intérieurs de Zelvaris | agent principal |
+| 13.6 | demande de portrait au simulateur | agent principal |
+| 13.8, 13.9 | `carry` au doigt, vitesse de course, défilement au doigt | utilisateur, sur téléphone |
 | 9.12, 10.5, 10.15, 11.2, 12.3 | essais longs faits le jour des cases, non refaits | agent principal |
 | 9.1, 9.13, 10.4, 12.1 | mesures « avant » et vrai profil v1, qui n'existent plus | personne : non rejouables |
 
-## Rapport du vérificateur
+De plus, 13.5 et 13.10 sont PASS avec des entrées injectées : vrais boutons et sticks à essayer par l'utilisateur, avec une manette.
+
+## Rapport du vérificateur dans Zelvaris
+
+Lieu 99173380713466, après la republication. Aucune erreur du jeu dans la console, hors échecs de sauvegarde simulés et verrou qui en découle. Aucune image noire, aucun texte coupé.
+
+| Case | Résultat | Mesure du 2026-12-23 |
+|---|---|---|
+| 10.3 | PASS | « Server ready (system Zelvaris) », 23 remotes, 142 quêtes, 135 PNJ ; empreintes et propagation ci-dessus |
+| 10.6 | PASS | Reçu : NotProcessedYet profil libéré, puis accordé une fois (127 → 427) ; rejeu dans l'autre lieu sans gain ; passes actifs |
+| 10.8 | PASS | Voir « Sauts entre systèmes » |
+| 10.16 | partiel | Astres conformes à la config ; coque 240 → 209 en 3 s à 1 100 studs de l'étoile ; 4 captures d'orbite |
+| 10.17, 10.18 | partiel | 9 zones : `zone_check` 0 défaut, atterrissage, décollage, filet du vaisseau (0,02 à 0,27 s) et du personnage (0,21 à 0,43 s) |
+| 10.19 | PASS | Frimaze refusée aux réservoirs 0 à 4, acceptée au 5 ; remorquage vers Cristavel (80 crédits), gratuit vers Ondrelle à 0 crédit ; carte et journal du système |
+| 10.20 | PASS | 36 quêtes refusées faute d'autonomie ; 66 quêtes sur 66 terminées, récompenses exactes (× 1,15 avec le pass VIP) |
+| 10.21 | PASS | Chapitres 1 à 5 enchaînés, 5 réservoirs payés par les seuls gains ; proposé après un vrai saut ; retour fait |
+| 10.22 | PASS | À pied 59,5 images/s, en vol 58,6, atterrissage 59,0 (fenêtre 812 × 404, qualité 21) ; 5 324 parts sur 6 500, zone la plus chargée 590 sur 600 ; saut de 7 à 9 s |
+| 12.4 | partiel | 9 profils appliqués, tous différents ; 9 captures lisibles, dominante bleue |
+| 12.16 à 12.18 | partiel | 9 zones : 553 à 590 parts, 13 ou 14 bâtiments dont 3 ou 4 visitables, 4 donneurs, 8 points, 0 défaut |
+| 12.21, 12.22 | PASS | Comprises dans les 66 quêtes |
+| 12.24 | PASS | 135 PNJ répondent, 270 répliques, 105 caractères au plus, 0 doublon |
+| 13.6 | partiel | A06, iPad et ordinateur : 0 défaut `ui_check` à pied, posé et en vol |
+| 13.7 | partiel | Vrais appuis sur Monter, Décoller, Atterrir, Réparer ; joystick et Sauter pendant le saut au tactile |
+| 13.8 | partiel | Dialogue, acceptation et installation réparée sur A06 et iPad ; E sur ordinateur |
+| 13.9 | partiel | A06 : achat, livrée, quête suivie puis abandonnée, 11 éléments de la carte ; iPad : achat, onglets, dialogue, carte |
+| 13.10 | PASS | Voir « Sauts entre systèmes » |
+| 13.11 | PASS (cité) | Fils au doigt (11,6 s) et à la souris (15,9 s) ; minutage sur A06 et iPad ; clavier et manette : jour de la case |
+| 13.12 | sans objet | Pas de tutoriel dans Zelvaris |
+
+Remarques mineures, sans effet sur une Vérif : la Boutique parle de destinations du système solaire et des prix du Pionnier, même dans Zelvaris avec l'Odyssée ; le rappel d'une quête solaire n'y dit pas qu'elle est dans un autre système (le journal le dit) ; sur ordinateur, le titre du panneau reste « Atelier » sur tous ses onglets.
+
+Profil Nints02 : 127 crédits et 1 pièce, inchangés ; carburant de l'Odyssée 105,13 après les sauts ; reçu d'essai `vz-13.15` ajouté à l'historique.
+
+## Rapport du vérificateur dans le lieu solaire
 
 Lieu : solaire seul (PlaceId 125713626224529). La fenêtre Zelvaris n'a pas été touchée et aucun saut réel n'a été fait.
 
