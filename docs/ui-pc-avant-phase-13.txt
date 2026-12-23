@@ -1,0 +1,555 @@
+## HUD à pied
+MapUI.MapButton 24,590 170x44 "Carte [M]"
+Overlay.Fade 0,-58 1365x768
+QuestUI.JournalButton 24,642 170x44 "Quêtes [J]"
+QuestUI.Prompt 493,574 380x40 "[E] Parler à Capitaine Dubois"
+QuestUI.Tracker 24,534 170x48 "Colis pour les nuages"
+ShopUI.OpenButton 1181,-34 160x44 "Atelier [B]"
+TutorialUI.Panel 1061,86 280x64 "<font color=\"#50aaff\"><b>Tutoriel 5/5</b></font> — Posé à une station, ouvrez l'Atelier (B) et achetez une amélioration, par exemple la coque."
+## Journal
+Overlay.Fade 0,-58 1365x768
+QuestUI.JournalPanel 403,106 560x440
+QuestUI.JournalPanel.Header 419,122 528x40
+QuestUI.JournalPanel.Header.Close 911,124 36x36 "X"
+QuestUI.JournalPanel.Header.Title 419,122 484x40 "Journal de quêtes"
+QuestUI.JournalPanel.List 419,170 528x360
+QuestUI.JournalPanel.List.Section 419,170 520x28 "En cours"
+QuestUI.JournalPanel.List.Section 419,450 520x28 "Terminées"
+QuestUI.JournalPanel.List.deliver_venus 419,206 520x114
+QuestUI.JournalPanel.List.deliver_venus.Abandon 793,258 130x36 "Abandonner"
+QuestUI.JournalPanel.List.deliver_venus.Info 435,214 342x98
+QuestUI.JournalPanel.List.deliver_venus.Info.Description 435,240 342x32 "Portez du matériel à la station flottante de Vénus, à 50 km d'altitude dans les nuages."
+QuestUI.JournalPanel.List.deliver_venus.Info.Details 435,276 342x16 "Destination : Vénus"
+QuestUI.JournalPanel.List.deliver_venus.Info.Reward 435,296 342x16 "Récompense : 150 crédits"
+QuestUI.JournalPanel.List.deliver_venus.Info.Title 435,214 342x22 "Colis pour les nuages"
+QuestUI.JournalPanel.List.deliver_venus.Track 793,214 130x36 "Suivie"
+QuestUI.JournalPanel.List.mars_supply 419,328 520x114
+QuestUI.JournalPanel.List.mars_supply.Abandon 793,380 130x36 "Abandonner"
+QuestUI.JournalPanel.List.mars_supply.Info 435,336 342x98
+QuestUI.JournalPanel.List.mars_supply.Info.Description 435,362 342x32 "Livrez des filtres à l'avant-poste martien, où la poussière s'infiltre partout. Se reprend à volonté."
+QuestUI.JournalPanel.List.mars_supply.Info.Details 435,398 342x16 "Destination : Mars"
+QuestUI.JournalPanel.List.mars_supply.Info.Reward 435,418 342x16 "Récompense : 130 crédits"
+QuestUI.JournalPanel.List.mars_supply.Info.Title 435,336 342x22 "Filtres pour Mars"
+QuestUI.JournalPanel.List.mars_supply.Track 793,336 130x36 "Suivre"
+QuestUI.JournalPanel.List.repair_engine 419,526 520x32
+QuestUI.JournalPanel.List.repair_engine.Title 435,526 423x32 "Vol d'essai"
+QuestUI.JournalPanel.List.visit_moon 419,486 520x32
+QuestUI.JournalPanel.List.visit_moon.Title 435,486 423x32 "Chapitre 1 : Cap sur la Lune"
+## Carte
+MapUI.MapPanel 289,44 788x564
+MapUI.MapPanel.Body 305,112 756x480
+MapUI.MapPanel.Body.Field 305,112 480x480
+MapUI.MapPanel.Body.Field.AsteroidBelt 661,399 24x24 ""
+MapUI.MapPanel.Body.Field.AsteroidBelt.Disk 666,404 14x14
+MapUI.MapPanel.Body.Field.AsteroidBelt.Name 512,403 145x16 "Ceinture d'astéroïdes"
+MapUI.MapPanel.Body.Field.Belt 409,217 271x271
+MapUI.MapPanel.Body.Field.Earth 643,340 24x24 ""
+MapUI.MapPanel.Body.Field.Earth.Disk 647,345 15x15
+MapUI.MapPanel.Body.Field.Earth.Name 671,344 34x16 "Terre"
+MapUI.MapPanel.Body.Field.JumpPoint 626,288 24x24 ""
+MapUI.MapPanel.Body.Field.JumpPoint.Disk 633,295 10x10
+MapUI.MapPanel.Body.Field.JumpPoint.Name 533,292 91x16 "Point de saut"
+MapUI.MapPanel.Body.Field.Jupiter 668,262 24x24 ""
+MapUI.MapPanel.Body.Field.Jupiter.Disk 668,263 23x23
+MapUI.MapPanel.Body.Field.Jupiter.Name 700,266 48x16 "Jupiter"
+MapUI.MapPanel.Body.Field.Mars 645,288 24x24 ""
+MapUI.MapPanel.Body.Field.Mars.Disk 650,294 13x13
+MapUI.MapPanel.Body.Field.Mars.Name 672,292 34x16 "Mars"
+MapUI.MapPanel.Body.Field.Mercury 608,360 24x24 ""
+MapUI.MapPanel.Body.Field.Mercury.Disk 613,366 13x13
+MapUI.MapPanel.Body.Field.Mercury.Name 547,364 58x16 "Mercure"
+MapUI.MapPanel.Body.Field.Moon 657,366 24x24 ""
+MapUI.MapPanel.Body.Field.Moon.Disk 663,372 12x12
+MapUI.MapPanel.Body.Field.Moon.Name 684,370 35x16 "Lune"
+MapUI.MapPanel.Body.Field.Neptune 533,532 24x24 ""
+MapUI.MapPanel.Body.Field.Neptune.Disk 536,535 18x18
+MapUI.MapPanel.Body.Field.Neptune.Name 563,536 61x16 "Neptune"
+MapUI.MapPanel.Body.Field.Orbit_Earth 434,242 221x221
+MapUI.MapPanel.Body.Field.Orbit_Jupiter 388,196 313x313
+MapUI.MapPanel.Body.Field.Orbit_Mars 421,229 247x247
+MapUI.MapPanel.Body.Field.Orbit_Mercury 467,274 156x156
+MapUI.MapPanel.Body.Field.Orbit_Neptune 353,160 384x384
+MapUI.MapPanel.Body.Field.Orbit_Saturn 376,183 338x338
+MapUI.MapPanel.Body.Field.Orbit_Uranus 364,171 362x362
+MapUI.MapPanel.Body.Field.Orbit_Venus 449,256 192x192
+MapUI.MapPanel.Body.Field.Player 649,325 12x12
+MapUI.MapPanel.Body.Field.Saturn 666,444 24x24 ""
+MapUI.MapPanel.Body.Field.Saturn.Disk 667,445 22x22
+MapUI.MapPanel.Body.Field.Saturn.Name 698,448 54x16 "Saturne"
+MapUI.MapPanel.Body.Field.Sun 531,338 28x28 ""
+MapUI.MapPanel.Body.Field.Sun.Disk 531,338 28x28
+MapUI.MapPanel.Body.Field.Sun.Name 568,344 36x16 "Soleil"
+MapUI.MapPanel.Body.Field.Uranus 628,187 24x24 ""
+MapUI.MapPanel.Body.Field.Uranus.Disk 631,190 18x18
+MapUI.MapPanel.Body.Field.Uranus.Name 658,191 49x16 "Uranus"
+MapUI.MapPanel.Body.Field.Venus 623,308 24x24 ""
+MapUI.MapPanel.Body.Field.Venus.DestinationRing 623,308 24x24
+MapUI.MapPanel.Body.Field.Venus.Disk 628,313 14x14
+MapUI.MapPanel.Body.Field.Venus.Name 651,312 44x16 "Vénus"
+MapUI.MapPanel.Body.Info 801,112 260x480
+MapUI.MapPanel.Body.Info.Hint 809,120 244x32 "Survolez ou cliquez un astre pour voir ses détails."
+MapUI.MapPanel.Body.Info.Legend 809,468 244x116
+MapUI.MapPanel.Body.Info.Legend.Legend1 809,468 244x20
+MapUI.MapPanel.Body.Info.Legend.Legend1.Dot 809,472 12x12
+MapUI.MapPanel.Body.Info.Legend.Legend1.Text 829,468 224x20 "Vous"
+MapUI.MapPanel.Body.Info.Legend.Legend2 809,492 244x20
+MapUI.MapPanel.Body.Info.Legend.Legend2.Dot 809,496 12x12
+MapUI.MapPanel.Body.Info.Legend.Legend2.Text 829,492 224x20 "Destination suivie"
+MapUI.MapPanel.Body.Info.Legend.Legend3 809,516 244x20
+MapUI.MapPanel.Body.Info.Legend.Legend3.Dot 809,520 12x12
+MapUI.MapPanel.Body.Info.Legend.Legend3.Text 829,516 224x20 "Visitée"
+MapUI.MapPanel.Body.Info.Legend.Legend4 809,540 244x20
+MapUI.MapPanel.Body.Info.Legend.Legend4.Dot 809,544 12x12
+MapUI.MapPanel.Body.Info.Legend.Legend4.Text 829,540 224x20 "Accessible"
+MapUI.MapPanel.Body.Info.Legend.Legend5 809,564 244x20
+MapUI.MapPanel.Body.Info.Legend.Legend5.Dot 809,568 12x12
+MapUI.MapPanel.Body.Info.Legend.Legend5.Text 829,564 224x20 "Hors de portée"
+MapUI.MapPanel.Header 305,60 756x44
+MapUI.MapPanel.Header.Close 1025,64 36x36 "X"
+MapUI.MapPanel.Header.Title 305,60 712x44 "Carte — Système solaire"
+Overlay.Fade 0,-58 1365x768
+## Atelier
+Overlay.Fade 0,-58 1365x768
+ShopUI.Panel 303,-28 760x708
+ShopUI.Panel.Header 319,-12 728x48
+ShopUI.Panel.Header.Close 1011,-6 36x36 "X"
+ShopUI.Panel.Header.Credits 735,-12 260x48 "Crédits : 625"
+ShopUI.Panel.Header.Title 319,-12 291x48 "Atelier"
+ShopUI.Panel.Tabs 319,44 728x40
+ShopUI.Panel.Tabs.atelier 319,44 150x40 "Atelier"
+ShopUI.Panel.Tabs.hangar 477,44 150x40 "Hangar"
+ShopUI.Panel.Tabs.liveries 793,44 150x40 "Livrées"
+ShopUI.Panel.Tabs.store 635,44 150x40 "Boutique"
+ShopUI.Panel.atelierPage 319,92 728x572
+ShopUI.Panel.atelierPage.Message 319,636 728x28 ""
+ShopUI.Panel.atelierPage.ShipLine 319,92 728x24 "Vaisseau amélioré : Pionnier"
+ShopUI.Panel.atelierPage.fuelTank 319,236 728x104
+ShopUI.Panel.atelierPage.fuelTank.Info 335,244 530x88
+ShopUI.Panel.atelierPage.fuelTank.Info.Description 335,282 530x16 "Augmente la capacité de carburant, donc l'autonomie."
+ShopUI.Panel.atelierPage.fuelTank.Info.Effect 335,302 530x18 "Réservoir : 120 unités → 180 unités"
+ShopUI.Panel.atelierPage.fuelTank.Info.Title 335,256 530x22 "Réservoir  <font color=\"#50aaff\">Niveau 0 / 5</font>"
+ShopUI.Panel.atelierPage.fuelTank.Side 881,244 150x88
+ShopUI.Panel.atelierPage.fuelTank.Side.Buy 881,279 150x40 "Acheter"
+ShopUI.Panel.atelierPage.fuelTank.Side.Cost 881,257 150x18 "1 500 crédits"
+ShopUI.Panel.atelierPage.hull 319,348 728x104
+ShopUI.Panel.atelierPage.hull.Info 335,356 530x88
+ShopUI.Panel.atelierPage.hull.Info.Description 335,394 530x16 "Renforce la coque : plus d'intégrité maximale."
+ShopUI.Panel.atelierPage.hull.Info.Effect 335,414 530x18 "Coque max : 100 → 125"
+ShopUI.Panel.atelierPage.hull.Info.Title 335,368 530x22 "Coque  <font color=\"#50aaff\">Niveau 0 / 5</font>"
+ShopUI.Panel.atelierPage.hull.Side 881,356 150x88
+ShopUI.Panel.atelierPage.hull.Side.Buy 881,391 150x40 "Acheter"
+ShopUI.Panel.atelierPage.hull.Side.Cost 881,369 150x18 "150 crédits"
+ShopUI.Panel.atelierPage.parts 319,572 728x56
+ShopUI.Panel.atelierPage.parts.Buy 881,580 150x40 "40 crédits"
+ShopUI.Panel.atelierPage.parts.Title 335,572 530x56 "Pièces détachées  <font color=\"#50aaff\">En stock : 4</font>"
+ShopUI.Panel.atelierPage.reliability 319,460 728x104
+ShopUI.Panel.atelierPage.reliability.Info 335,468 530x88
+ShopUI.Panel.atelierPage.reliability.Info.Description 335,506 530x16 "Réduit la fréquence des pannes."
+ShopUI.Panel.atelierPage.reliability.Info.Effect 335,526 530x18 "Pannes : 0 % → −15 %"
+ShopUI.Panel.atelierPage.reliability.Info.Title 335,480 530x22 "Fiabilité  <font color=\"#50aaff\">Niveau 0 / 5</font>"
+ShopUI.Panel.atelierPage.reliability.Side 881,468 150x88
+ShopUI.Panel.atelierPage.reliability.Side.Buy 881,503 150x40 "Acheter"
+ShopUI.Panel.atelierPage.reliability.Side.Cost 881,481 150x18 "200 crédits"
+ShopUI.Panel.atelierPage.speed 319,124 728x104
+ShopUI.Panel.atelierPage.speed.Info 335,132 530x88
+ShopUI.Panel.atelierPage.speed.Info.Description 335,170 530x16 "Augmente la vitesse maximale du vaisseau."
+ShopUI.Panel.atelierPage.speed.Info.Effect 335,190 530x18 "Vitesse max : 50 u/s → 57,5 u/s"
+ShopUI.Panel.atelierPage.speed.Info.Title 335,144 530x22 "Moteur  <font color=\"#50aaff\">Niveau 0 / 5</font>"
+ShopUI.Panel.atelierPage.speed.Side 881,132 150x88
+ShopUI.Panel.atelierPage.speed.Side.Buy 881,167 150x40 "Acheter"
+ShopUI.Panel.atelierPage.speed.Side.Cost 881,145 150x18 "200 crédits"
+## Hangar
+Overlay.Fade 0,-58 1365x768
+ShopUI.Panel 303,-28 760x708
+ShopUI.Panel.Header 319,-12 728x48
+ShopUI.Panel.Header.Close 1011,-6 36x36 "X"
+ShopUI.Panel.Header.Credits 735,-12 260x48 "Crédits : 625"
+ShopUI.Panel.Header.Title 319,-12 291x48 "Atelier"
+ShopUI.Panel.Tabs 319,44 728x40
+ShopUI.Panel.Tabs.atelier 319,44 150x40 "Atelier"
+ShopUI.Panel.Tabs.hangar 477,44 150x40 "Hangar"
+ShopUI.Panel.Tabs.liveries 793,44 150x40 "Livrées"
+ShopUI.Panel.Tabs.store 635,44 150x40 "Boutique"
+ShopUI.Panel.hangarPage 319,92 728x572
+ShopUI.Panel.hangarPage.List 319,92 728x536
+ShopUI.Panel.hangarPage.List.odyssey 319,244 720x168
+ShopUI.Panel.hangarPage.List.odyssey.Stats 335,346 688x34
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat1 335,346 138x34
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat1.Label 335,346 138x16 "Vitesse max"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat1.Value 335,362 138x18 "70 u/s"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat2 472,346 138x34
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat2.Label 472,346 138x16 "Autonomie"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat2.Value 472,362 138x18 "10 000 studs"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat3 610,346 138x34
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat3.Label 610,346 138x16 "Coque max"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat3.Value 610,362 138x18 "160"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat4 747,346 138x34
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat4.Label 747,346 138x16 "Pannes"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat4.Value 747,362 138x18 "−20 %"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat5 885,346 138x34
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat5.Label 885,346 138x16 "Hyperpropulseur"
+ShopUI.Panel.hangarPage.List.odyssey.Stats.Stat5.Value 885,362 138x18 "Oui"
+ShopUI.Panel.hangarPage.List.odyssey.StatsTitle 335,322 688x16 "Stats de base, sans amélioration"
+ShopUI.Panel.hangarPage.List.odyssey.Status 335,388 688x16 "Terminez d'abord la quête « Chapitre 7 : Aux confins »."
+ShopUI.Panel.hangarPage.List.odyssey.Top 335,252 688x62
+ShopUI.Panel.hangarPage.List.odyssey.Top.Info 335,252 472x58
+ShopUI.Panel.hangarPage.List.odyssey.Top.Info.Description 335,278 472x32 "Plus grand, plus rapide et plus solide, avec un hyperpropulseur pour quitter le système solaire."
+ShopUI.Panel.hangarPage.List.odyssey.Top.Info.Title 335,252 472x22 "Odyssée"
+ShopUI.Panel.hangarPage.List.odyssey.Top.Side 823,252 200x62
+ShopUI.Panel.hangarPage.List.odyssey.Top.Side.Action 823,274 200x40 "Verrouillé"
+ShopUI.Panel.hangarPage.List.odyssey.Top.Side.Price 823,252 200x18 "10 000 crédits"
+ShopUI.Panel.hangarPage.List.starter 319,92 720x144
+ShopUI.Panel.hangarPage.List.starter.Stats 335,194 688x34
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat1 335,194 138x34
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat1.Label 335,194 138x16 "Vitesse max"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat1.Value 335,210 138x18 "50 u/s"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat2 472,194 138x34
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat2.Label 472,194 138x16 "Autonomie"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat2.Value 472,210 138x18 "6 000 studs"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat3 610,194 138x34
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat3.Label 610,194 138x16 "Coque max"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat3.Value 610,210 138x18 "100"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat4 747,194 138x34
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat4.Label 747,194 138x16 "Pannes"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat4.Value 747,210 138x18 "0 %"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat5 885,194 138x34
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat5.Label 885,194 138x16 "Hyperpropulseur"
+ShopUI.Panel.hangarPage.List.starter.Stats.Stat5.Value 885,210 138x18 "Non"
+ShopUI.Panel.hangarPage.List.starter.StatsTitle 335,170 688x16 "Vos stats actuelles, améliorations comprises (hors pannes)"
+ShopUI.Panel.hangarPage.List.starter.Top 335,100 688x62
+ShopUI.Panel.hangarPage.List.starter.Top.Info 335,100 472x58
+ShopUI.Panel.hangarPage.List.starter.Top.Info.Description 335,126 472x32 "Le vaisseau de départ, compact et maniable, pour explorer le système solaire."
+ShopUI.Panel.hangarPage.List.starter.Top.Info.Title 335,100 472x22 "Pionnier"
+ShopUI.Panel.hangarPage.List.starter.Top.Side 823,100 200x62
+ShopUI.Panel.hangarPage.List.starter.Top.Side.Action 823,122 200x40 "Actif"
+ShopUI.Panel.hangarPage.List.starter.Top.Side.Price 823,100 200x18 "Possédé"
+ShopUI.Panel.hangarPage.Message 319,636 728x28 ""
+## Boutique
+Overlay.Fade 0,-58 1365x768
+ShopUI.Panel 303,-28 760x708
+ShopUI.Panel.Header 319,-12 728x48
+ShopUI.Panel.Header.Close 1011,-6 36x36 "X"
+ShopUI.Panel.Header.Credits 735,-12 260x48 "Crédits : 625"
+ShopUI.Panel.Header.Title 319,-12 291x48 "Atelier"
+ShopUI.Panel.Tabs 319,44 728x40
+ShopUI.Panel.Tabs.atelier 319,44 150x40 "Atelier"
+ShopUI.Panel.Tabs.hangar 477,44 150x40 "Hangar"
+ShopUI.Panel.Tabs.liveries 793,44 150x40 "Livrées"
+ShopUI.Panel.Tabs.store 635,44 150x40 "Boutique"
+ShopUI.Panel.storePage 319,92 728x572
+ShopUI.Panel.storePage.List 319,92 728x536
+ShopUI.Panel.storePage.List.Section 319,92 720x28 "Achats en Robux"
+ShopUI.Panel.storePage.List.credits_large 319,376 720x116
+ShopUI.Panel.storePage.List.credits_large.Info 335,384 472x100
+ShopUI.Panel.storePage.List.credits_large.Info.Description 335,421 472x16 "4 500 crédits, de quoi payer les réservoirs 1 et 2 du Pionnier (4 000)."
+ShopUI.Panel.storePage.List.credits_large.Info.PlayEquivalent 335,441 472x32 "En jeu : environ 6 livraisons vers Uranus (720 crédits chacune), soit 17 minutes."
+ShopUI.Panel.storePage.List.credits_large.Info.Title 335,395 472x22 "Pack de crédits : grand"
+ShopUI.Panel.storePage.List.credits_large.Side 823,384 200x100
+ShopUI.Panel.storePage.List.credits_large.Side.Action 823,425 200x40 "Acheter"
+ShopUI.Panel.storePage.List.credits_large.Side.Price 823,403 200x18 "450 R$"
+ShopUI.Panel.storePage.List.credits_medium 319,252 720x116
+ShopUI.Panel.storePage.List.credits_medium.Info 335,260 472x100
+ShopUI.Panel.storePage.List.credits_medium.Info.Description 335,297 472x16 "1 500 crédits, le prix du réservoir de niveau 1 du Pionnier."
+ShopUI.Panel.storePage.List.credits_medium.Info.PlayEquivalent 335,317 472x32 "En jeu : 5 livraisons vers Jupiter (300 crédits chacune), environ 10 minutes."
+ShopUI.Panel.storePage.List.credits_medium.Info.Title 335,271 472x22 "Pack de crédits : moyen"
+ShopUI.Panel.storePage.List.credits_medium.Side 823,260 200x100
+ShopUI.Panel.storePage.List.credits_medium.Side.Action 823,301 200x40 "Acheter"
+ShopUI.Panel.storePage.List.credits_medium.Side.Price 823,279 200x18 "200 R$"
+ShopUI.Panel.storePage.List.credits_small 319,128 720x116
+ShopUI.Panel.storePage.List.credits_small.Info 335,136 472x100
+ShopUI.Panel.storePage.List.credits_small.Info.Description 335,165 472x32 "300 crédits pour vos premières améliorations, comme le moteur 1 (200)."
+ShopUI.Panel.storePage.List.credits_small.Info.PlayEquivalent 335,201 472x32 "En jeu : 3 livraisons vers Mars (130 crédits chacune), environ 4 minutes."
+ShopUI.Panel.storePage.List.credits_small.Info.Title 335,139 472x22 "Pack de crédits : petit"
+ShopUI.Panel.storePage.List.credits_small.Side 823,136 200x100
+ShopUI.Panel.storePage.List.credits_small.Side.Action 823,177 200x40 "Acheter"
+ShopUI.Panel.storePage.List.credits_small.Side.Price 823,155 200x18 "50 R$"
+ShopUI.Panel.storePage.List.refuel 319,500 720x116
+ShopUI.Panel.storePage.List.refuel.Info 335,508 472x100
+ShopUI.Panel.storePage.List.refuel.Info.Description 335,553 472x16 "Remplit votre réservoir tout de suite, même en plein vol."
+ShopUI.Panel.storePage.List.refuel.Info.PlayEquivalent 335,573 472x16 "En jeu : le plein en station, 30 à 275 crédits pour un réservoir vide."
+ShopUI.Panel.storePage.List.refuel.Info.Title 335,527 472x22 "Plein instantané"
+ShopUI.Panel.storePage.List.refuel.Side 823,508 200x100
+ShopUI.Panel.storePage.List.refuel.Side.Action 823,549 200x40 "Réservoir plein"
+ShopUI.Panel.storePage.List.refuel.Side.Price 823,527 200x18 "25 R$"
+ShopUI.Panel.storePage.List.tow 319,624 720x116
+ShopUI.Panel.storePage.Message 319,636 728x28 "Chaque article de la boutique s'obtient aussi en jouant."
+## Livrées
+Overlay.Fade 0,-58 1365x768
+ShopUI.Panel 303,-28 760x708
+ShopUI.Panel.Header 319,-12 728x48
+ShopUI.Panel.Header.Close 1011,-6 36x36 "X"
+ShopUI.Panel.Header.Credits 735,-12 260x48 "Crédits : 625"
+ShopUI.Panel.Header.Title 319,-12 291x48 "Atelier"
+ShopUI.Panel.Tabs 319,44 728x40
+ShopUI.Panel.Tabs.atelier 319,44 150x40 "Atelier"
+ShopUI.Panel.Tabs.hangar 477,44 150x40 "Hangar"
+ShopUI.Panel.Tabs.liveries 793,44 150x40 "Livrées"
+ShopUI.Panel.Tabs.store 635,44 150x40 "Boutique"
+ShopUI.Panel.liveriesPage 319,92 728x572
+ShopUI.Panel.liveriesPage.List 319,92 728x536
+ShopUI.Panel.liveriesPage.List.Section 319,92 720x28 "Couleurs du vaisseau"
+ShopUI.Panel.liveriesPage.List.mars_red 319,208 720x72
+ShopUI.Panel.liveriesPage.List.mars_red.Info 411,216 396x56
+ShopUI.Panel.liveriesPage.List.mars_red.Info.Status 411,249 396x16 "Débloquée"
+ShopUI.Panel.liveriesPage.List.mars_red.Info.Title 411,223 396x22 "Rouge martien"
+ShopUI.Panel.liveriesPage.List.mars_red.Side 823,216 200x56
+ShopUI.Panel.liveriesPage.List.mars_red.Side.Action 823,224 200x40 "Porter"
+ShopUI.Panel.liveriesPage.List.mars_red.Swatches 335,230 60x28
+ShopUI.Panel.liveriesPage.List.mars_red.Swatches.Hull 335,230 28x28
+ShopUI.Panel.liveriesPage.List.mars_red.Swatches.Trail 367,230 28x28
+ShopUI.Panel.liveriesPage.List.nebula 319,448 720x72
+ShopUI.Panel.liveriesPage.List.nebula.Info 411,456 396x56
+ShopUI.Panel.liveriesPage.List.nebula.Info.Status 411,489 396x16 "Débloquée"
+ShopUI.Panel.liveriesPage.List.nebula.Info.Title 411,463 396x22 "Nébuleuse"
+ShopUI.Panel.liveriesPage.List.nebula.Side 823,456 200x56
+ShopUI.Panel.liveriesPage.List.nebula.Side.Action 823,464 200x40 "Porter"
+ShopUI.Panel.liveriesPage.List.nebula.Swatches 335,470 60x28
+ShopUI.Panel.liveriesPage.List.nebula.Swatches.Hull 335,470 28x28
+ShopUI.Panel.liveriesPage.List.nebula.Swatches.Trail 367,470 28x28
+ShopUI.Panel.liveriesPage.List.saturn_gold 319,288 720x72
+ShopUI.Panel.liveriesPage.List.saturn_gold.Info 411,296 396x56
+ShopUI.Panel.liveriesPage.List.saturn_gold.Info.Status 411,329 396x16 "Débloquée"
+ShopUI.Panel.liveriesPage.List.saturn_gold.Info.Title 411,303 396x22 "Or de Saturne"
+ShopUI.Panel.liveriesPage.List.saturn_gold.Side 823,296 200x56
+ShopUI.Panel.liveriesPage.List.saturn_gold.Side.Action 823,304 200x40 "Porter"
+ShopUI.Panel.liveriesPage.List.saturn_gold.Swatches 335,310 60x28
+ShopUI.Panel.liveriesPage.List.saturn_gold.Swatches.Hull 335,310 28x28
+ShopUI.Panel.liveriesPage.List.saturn_gold.Swatches.Trail 367,310 28x28
+ShopUI.Panel.liveriesPage.List.standard 319,128 720x72
+ShopUI.Panel.liveriesPage.List.standard.Info 411,136 396x56
+ShopUI.Panel.liveriesPage.List.standard.Info.Status 411,169 396x16 "Débloquée"
+ShopUI.Panel.liveriesPage.List.standard.Info.Title 411,143 396x22 "Standard"
+ShopUI.Panel.liveriesPage.List.standard.Side 823,136 200x56
+ShopUI.Panel.liveriesPage.List.standard.Side.Action 823,144 200x40 "Portée"
+ShopUI.Panel.liveriesPage.List.standard.Swatches 335,150 60x28
+ShopUI.Panel.liveriesPage.List.standard.Swatches.Hull 335,150 28x28
+ShopUI.Panel.liveriesPage.List.standard.Swatches.Trail 367,150 28x28
+ShopUI.Panel.liveriesPage.List.uranus_ice 319,368 720x72
+ShopUI.Panel.liveriesPage.List.uranus_ice.Info 411,376 396x56
+ShopUI.Panel.liveriesPage.List.uranus_ice.Info.Status 411,409 396x16 "Débloquée"
+ShopUI.Panel.liveriesPage.List.uranus_ice.Info.Title 411,383 396x22 "Glace d'Uranus"
+ShopUI.Panel.liveriesPage.List.uranus_ice.Side 823,376 200x56
+ShopUI.Panel.liveriesPage.List.uranus_ice.Side.Action 823,384 200x40 "Porter"
+ShopUI.Panel.liveriesPage.List.uranus_ice.Swatches 335,390 60x28
+ShopUI.Panel.liveriesPage.List.uranus_ice.Swatches.Hull 335,390 28x28
+ShopUI.Panel.liveriesPage.List.uranus_ice.Swatches.Trail 367,390 28x28
+ShopUI.Panel.liveriesPage.Message 319,636 728x28 ""
+## HUD près d'un PNJ
+MapUI.MapButton 24,590 170x44 "Carte [M]"
+Overlay.Fade 0,-58 1365x768
+QuestUI.JournalButton 24,642 170x44 "Quêtes [J]"
+QuestUI.Prompt 493,574 380x40 "[E] Parler à Capitaine Dubois"
+QuestUI.Tracker 24,534 170x48 "Colis pour les nuages"
+ShopUI.OpenButton 1181,-34 160x44 "Atelier [B]"
+TutorialUI.Panel 1061,86 280x64 "<font color=\"#50aaff\"><b>Tutoriel 5/5</b></font> — Posé à une station, ouvrez l'Atelier (B) et achetez une amélioration, par exemple la coque."
+## Dialogue
+Overlay.Fade 0,-58 1365x768
+QuestUI.Panel 423,134 520x384
+QuestUI.Panel.Body 439,198 488x184
+QuestUI.Panel.Body.Description 439,234 488x84 "Livrez un module de support de vie à l'avant-poste martien."
+QuestUI.Panel.Body.QuestTitle 439,198 488x28 "Un module pour Mars"
+QuestUI.Panel.Body.Reward 439,326 488x24 "Récompense : 180 crédits"
+QuestUI.Panel.Body.Status 439,358 488x24 ""
+QuestUI.Panel.Buttons 439,462 488x40
+QuestUI.Panel.Buttons.Accept 525,462 150x40 "Accepter"
+QuestUI.Panel.Buttons.CloseButton 691,462 150x40 "Fermer"
+QuestUI.Panel.Header 439,150 488x40
+QuestUI.Panel.Header.Close 891,152 36x36 "X"
+QuestUI.Panel.Header.Name 439,150 444x40 "Capitaine Dubois"
+QuestUI.Panel.Message 439,430 488x24 "Responsable de la station Aurore"
+QuestUI.Panel.Nav 439,390 488x32
+QuestUI.Panel.Nav.Counter 483,390 400x32 "1 / 12"
+QuestUI.Panel.Nav.Next 883,390 44x32 ">"
+QuestUI.Panel.Nav.Previous 439,390 44x32 "<"
+## HUD posé
+FlightHUD.Panel 497,622 372x64
+FlightHUD.Panel.Carburant 629,630 108x48
+FlightHUD.Panel.Carburant.Name 629,630 108x16 "Carburant"
+FlightHUD.Panel.Carburant.Track 629,666 108x12
+FlightHUD.Panel.Carburant.Track.Fill 629,666 108x12
+FlightHUD.Panel.Carburant.Value 629,646 108x16 "120 / 120"
+FlightHUD.Panel.Coque 753,630 108x48
+FlightHUD.Panel.Coque.Name 753,630 108x16 "Coque"
+FlightHUD.Panel.Coque.Track 753,666 108x12
+FlightHUD.Panel.Coque.Track.Fill 753,666 108x12
+FlightHUD.Panel.Coque.Value 753,646 108x16 "100 %"
+FlightHUD.Panel.Vitesse 505,630 108x48
+FlightHUD.Panel.Vitesse.Name 505,630 108x16 "Vitesse"
+FlightHUD.Panel.Vitesse.Track 505,666 108x12
+FlightHUD.Panel.Vitesse.Value 505,646 108x16 "0 u/s"
+FlightHUD.Prompt 579,576 208x38 "[E] Décoller — Terre"
+MapUI.MapButton 24,590 170x44 "Carte [M]"
+Overlay.Fade 0,-58 1365x768
+QuestUI.JournalButton 24,642 170x44 "Quêtes [J]"
+QuestUI.Tracker 24,534 170x48 "Colis pour les nuages"
+ShopUI.OpenButton 1181,-34 160x44 "Atelier [B]"
+TutorialUI.Panel 1061,86 280x64 "<font color=\"#50aaff\"><b>Tutoriel 5/5</b></font> — Posé à une station, ouvrez l'Atelier (B) et achetez une amélioration, par exemple la coque."
+## HUD alarme
+FailureAlarm.EdgeBottom 0,646 1365x64
+FailureAlarm.EdgeLeft 0,-58 64x768
+FailureAlarm.EdgeRight 1301,-58 64x768
+FailureAlarm.EdgeTop 0,-58 1365x64
+FailureAlarm.Panel 493,-46 380x56
+FailureAlarm.Panel.Help 501,-16 364x18 "[H] Réparer"
+FailureAlarm.Panel.List 501,-38 364x18 "PANNE : Carburant"
+FlightHUD.Panel 497,622 372x64
+FlightHUD.Panel.Carburant 629,630 108x48
+FlightHUD.Panel.Carburant.Name 629,630 108x16 "Carburant"
+FlightHUD.Panel.Carburant.Track 629,666 108x12
+FlightHUD.Panel.Carburant.Track.Fill 629,666 108x12
+FlightHUD.Panel.Carburant.Value 629,646 108x16 "120 / 120"
+FlightHUD.Panel.Coque 753,630 108x48
+FlightHUD.Panel.Coque.Name 753,630 108x16 "Coque"
+FlightHUD.Panel.Coque.Track 753,666 108x12
+FlightHUD.Panel.Coque.Track.Fill 753,666 108x12
+FlightHUD.Panel.Coque.Value 753,646 108x16 "100 %"
+FlightHUD.Panel.Vitesse 505,630 108x48
+FlightHUD.Panel.Vitesse.Name 505,630 108x16 "Vitesse"
+FlightHUD.Panel.Vitesse.Track 505,666 108x12
+FlightHUD.Panel.Vitesse.Value 505,646 108x16 "0 u/s"
+FlightHUD.Prompt 579,576 208x38 "[E] Décoller — Terre"
+MapUI.MapButton 24,590 170x44 "Carte [M]"
+Overlay.Fade 0,-58 1365x768
+QuestUI.JournalButton 24,642 170x44 "Quêtes [J]"
+QuestUI.Tracker 24,534 170x48 "Colis pour les nuages"
+ShopUI.OpenButton 1181,-34 160x44 "Atelier [B]"
+TutorialUI.Panel 1061,86 280x64 "<font color=\"#50aaff\"><b>Tutoriel 5/5</b></font> — Posé à une station, ouvrez l'Atelier (B) et achetez une amélioration, par exemple la coque."
+## Réparations (liste)
+FailureAlarm.EdgeBottom 0,646 1365x64
+FailureAlarm.EdgeLeft 0,-58 64x768
+FailureAlarm.EdgeRight 1301,-58 64x768
+FailureAlarm.EdgeTop 0,-58 1365x64
+FailureAlarm.Panel 493,-46 380x56
+FailureAlarm.Panel.Help 501,-16 364x18 "[H] Réparer"
+FailureAlarm.Panel.List 501,-38 364x18 "PANNE : Carburant"
+FlightHUD.Panel 497,622 372x64
+FlightHUD.Panel.Carburant 629,630 108x48
+FlightHUD.Panel.Carburant.Name 629,630 108x16 "Carburant"
+FlightHUD.Panel.Carburant.Track 629,666 108x12
+FlightHUD.Panel.Carburant.Track.Fill 629,666 108x12
+FlightHUD.Panel.Carburant.Value 629,646 108x16 "120 / 120"
+FlightHUD.Panel.Coque 753,630 108x48
+FlightHUD.Panel.Coque.Name 753,630 108x16 "Coque"
+FlightHUD.Panel.Coque.Track 753,666 108x12
+FlightHUD.Panel.Coque.Track.Fill 753,666 108x12
+FlightHUD.Panel.Coque.Value 753,646 108x16 "100 %"
+FlightHUD.Panel.Vitesse 505,630 108x48
+FlightHUD.Panel.Vitesse.Name 505,630 108x16 "Vitesse"
+FlightHUD.Panel.Vitesse.Track 505,666 108x12
+FlightHUD.Panel.Vitesse.Value 505,646 108x16 "0 u/s"
+FlightHUD.Prompt 579,576 208x38 "[E] Décoller — Terre"
+Overlay.Fade 0,-58 1365x768
+RepairUI.Panel 403,168 560x316
+RepairUI.Panel.Body 419,228 528x208
+RepairUI.Panel.Body.List 419,228 528x208
+RepairUI.Panel.Body.List.fuelLeak 419,228 528x44
+RepairUI.Panel.Body.List.fuelLeak.Label 435,228 306x44 "Carburant — 1 pièce"
+RepairUI.Panel.Body.List.fuelLeak.Repair 753,233 190x34 "Réparer"
+RepairUI.Panel.Close 915,184 32x32 "X"
+RepairUI.Panel.Message 419,444 528x24 "Le vaisseau s'arrête pendant la réparation."
+RepairUI.Panel.Parts 747,184 160x36 "Pièces : 4"
+RepairUI.Panel.Title 419,184 320x36 "Réparations"
+## Mini-jeu minutage
+FailureAlarm.EdgeBottom 0,646 1365x64
+FailureAlarm.EdgeLeft 0,-58 64x768
+FailureAlarm.EdgeRight 1301,-58 64x768
+FailureAlarm.EdgeTop 0,-58 1365x64
+FailureAlarm.Panel 493,-46 380x56
+FailureAlarm.Panel.Help 501,-16 364x18 "[H] Réparer"
+FailureAlarm.Panel.List 501,-38 364x18 "PANNE : Carburant"
+FlightHUD.Panel 497,622 372x64
+FlightHUD.Panel.Carburant 629,630 108x48
+FlightHUD.Panel.Carburant.Name 629,630 108x16 "Carburant"
+FlightHUD.Panel.Carburant.Track 629,666 108x12
+FlightHUD.Panel.Carburant.Track.Fill 629,666 108x12
+FlightHUD.Panel.Carburant.Value 629,646 108x16 "120 / 120"
+FlightHUD.Panel.Coque 753,630 108x48
+FlightHUD.Panel.Coque.Name 753,630 108x16 "Coque"
+FlightHUD.Panel.Coque.Track 753,666 108x12
+FlightHUD.Panel.Coque.Track.Fill 753,666 108x12
+FlightHUD.Panel.Coque.Value 753,646 108x16 "100 %"
+FlightHUD.Panel.Vitesse 505,630 108x48
+FlightHUD.Panel.Vitesse.Name 505,630 108x16 "Vitesse"
+FlightHUD.Panel.Vitesse.Track 505,666 108x12
+FlightHUD.Panel.Vitesse.Value 505,646 108x16 "0 u/s"
+FlightHUD.Prompt 579,576 208x38 "[E] Décoller — Terre"
+Overlay.Fade 0,-58 1365x768
+RepairUI.Panel 403,168 560x316
+RepairUI.Panel.Body 419,228 528x208
+RepairUI.Panel.Body.Game 419,228 528x208
+RepairUI.Panel.Body.Game.Bar 419,290 528x36
+RepairUI.Panel.Body.Game.Bar.Cursor 658,290 6x36
+RepairUI.Panel.Body.Game.Bar.Zone 457,290 132x36
+RepairUI.Panel.Body.Game.Hit 588,402 190x34 "Stop [E]"
+RepairUI.Panel.Body.Game.Progress 419,228 528x22 "Réussites : 0 / 2"
+RepairUI.Panel.Close 915,184 32x32 "X"
+RepairUI.Panel.Message 419,444 528x24 "Arrêtez le curseur dans la zone verte."
+RepairUI.Panel.Parts 747,184 160x36 "Pièces : 4"
+RepairUI.Panel.Title 419,184 320x36 "Réparation — Carburant"
+## Mini-jeu fils
+FailureAlarm.EdgeBottom 0,646 1365x64
+FailureAlarm.EdgeLeft 0,-58 64x768
+FailureAlarm.EdgeRight 1301,-58 64x768
+FailureAlarm.EdgeTop 0,-58 1365x64
+FailureAlarm.Panel 493,-46 380x56
+FailureAlarm.Panel.Help 501,-16 364x18 "[H] Réparer"
+FailureAlarm.Panel.List 501,-38 364x18 "PANNE : Coque"
+FlightHUD.Panel 497,622 372x64
+FlightHUD.Panel.Carburant 629,630 108x48
+FlightHUD.Panel.Carburant.Name 629,630 108x16 "Carburant"
+FlightHUD.Panel.Carburant.Track 629,666 108x12
+FlightHUD.Panel.Carburant.Track.Fill 629,666 108x12
+FlightHUD.Panel.Carburant.Value 629,646 108x16 "120 / 120"
+FlightHUD.Panel.Coque 753,630 108x48
+FlightHUD.Panel.Coque.Name 753,630 108x16 "Coque"
+FlightHUD.Panel.Coque.Track 753,666 108x12
+FlightHUD.Panel.Coque.Track.Fill 753,666 108x12
+FlightHUD.Panel.Coque.Value 753,646 108x16 "100 %"
+FlightHUD.Panel.Vitesse 505,630 108x48
+FlightHUD.Panel.Vitesse.Name 505,630 108x16 "Vitesse"
+FlightHUD.Panel.Vitesse.Track 505,666 108x12
+FlightHUD.Panel.Vitesse.Value 505,646 108x16 "0 u/s"
+FlightHUD.Prompt 579,576 208x38 "[E] Décoller — Terre"
+Overlay.Fade 0,-58 1365x768
+RepairUI.Panel 403,168 560x316
+RepairUI.Panel.Body 419,228 528x208
+RepairUI.Panel.Body.Game 419,228 528x208
+RepairUI.Panel.Body.Game.Left1 419,232 110x32 "Jaune"
+RepairUI.Panel.Body.Game.Left2 419,274 110x32 "Violet"
+RepairUI.Panel.Body.Game.Left3 419,316 110x32 "Bleu"
+RepairUI.Panel.Body.Game.Left4 419,357 110x32 "Rouge"
+RepairUI.Panel.Body.Game.Left5 419,399 110x32 "Vert"
+RepairUI.Panel.Body.Game.Right1 837,232 110x32 "Violet"
+RepairUI.Panel.Body.Game.Right2 837,274 110x32 "Bleu"
+RepairUI.Panel.Body.Game.Right3 837,316 110x32 "Rouge"
+RepairUI.Panel.Body.Game.Right4 837,357 110x32 "Vert"
+RepairUI.Panel.Body.Game.Right5 837,399 110x32 "Jaune"
+RepairUI.Panel.Close 915,184 32x32 "X"
+RepairUI.Panel.Message 419,444 528x24 "Reliez chaque câble à la prise de la même couleur."
+RepairUI.Panel.Parts 747,184 160x36 "Pièces : 4"
+RepairUI.Panel.Title 419,184 320x36 "Réparation — Coque"
+## HUD en vol
+FlightHUD.Panel 497,622 372x64
+FlightHUD.Panel.Carburant 629,630 108x48
+FlightHUD.Panel.Carburant.Name 629,630 108x16 "Carburant"
+FlightHUD.Panel.Carburant.Track 629,666 108x12
+FlightHUD.Panel.Carburant.Track.Fill 629,666 107x12
+FlightHUD.Panel.Carburant.Value 629,646 108x16 "119 / 120"
+FlightHUD.Panel.Coque 753,630 108x48
+FlightHUD.Panel.Coque.Name 753,630 108x16 "Coque"
+FlightHUD.Panel.Coque.Track 753,666 108x12
+FlightHUD.Panel.Coque.Track.Fill 753,666 108x12
+FlightHUD.Panel.Coque.Value 753,646 108x16 "100 %"
+FlightHUD.Panel.Vitesse 505,630 108x48
+FlightHUD.Panel.Vitesse.Name 505,630 108x16 "Vitesse"
+FlightHUD.Panel.Vitesse.Track 505,666 108x12
+FlightHUD.Panel.Vitesse.Track.Fill 505,666 54x12
+FlightHUD.Panel.Vitesse.Value 505,646 108x16 "50 u/s"
+MapUI.MapButton 24,590 170x44 "Carte [M]"
+NavMarker.Root.Diamond 1212,147 24x24
+NavMarker.Root.Label 1141,181 166x26 "Vénus — 1 621 studs"
+Overlay.Fade 0,-58 1365x768
+QuestUI.JournalButton 24,642 170x44 "Quêtes [J]"
+QuestUI.Tracker 24,534 170x48 "Colis pour les nuages"
+ShopUI.OpenButton 1181,-34 160x44 "Boutique [B]"
+TutorialUI.Panel 1061,86 280x64 "<font color=\"#50aaff\"><b>Tutoriel 5/5</b></font> — Posé à une station, ouvrez l'Atelier (B) et achetez une amélioration, par exemple la coque."
