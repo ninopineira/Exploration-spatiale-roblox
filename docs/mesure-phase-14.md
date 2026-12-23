@@ -1,0 +1,93 @@
+# Phase 14 — Mesures (lieu solaire)
+
+## Protocole
+
+- Outils : `tools/perf_bench.luau` (images/s, appels de dessin, triangles), `tools/photo_tour.luau` (6 points de vue de `Config/Viewpoints`), `tools/zone_print.luau` (empreinte des zones), `tools/lighting_print.luau` (éclairage).
+- Ordinateur : appareil simulé personnalisé « PC_1366x768 » (forme `Desktop`, fenêtre utile 1365 × 768), qualités 21 et 10. Téléphone : émulation Galaxy A06 (705 × 338), qualité 1. **Le processeur et la carte graphique (Intel Iris Xe) sont ceux du PC** : ces images/s ne prédisent pas celles d'un vrai téléphone.
+- Chaque valeur est la médiane de 3 passages. En qualité 21, 25 s de préchauffage, une seule fenêtre Studio, Blender au repos. Une série dont l'écart entre passages atteint 5 % est refaite.
+- La dérive d'une série à l'autre atteint 10 % sur ce PC (échauffement) : on mesure la Lune, qui ne change pas, dans la même séance que la Terre, pour distinguer une vraie baisse d'une dérive.
+
+## 14.1 — Avant (2026-12-23)
+
+### Ordinateur, qualité 21
+
+| Vue | Parts | Images/s | Écart | 99e centile (ms) | Appels : scène + ombres | Triangles : scène + ombres |
+|---|---|---|---|---|---|---|
+| Terre, tour | 585 | 37,9 | 2,4 % | 30,8 | 70 + 87 | 24 696 + 40 467 |
+| · arrivée | | 38,9 | 1,7 % | 28,8 | 64 + 18 | 22 102 + 21 252 |
+| · plateforme | | 39,5 | 2,4 % | 28,2 | 34 + 18 | 17 734 + 21 234 |
+| · village | | 38,7 | 1,4 % | 29,3 | 45 + 0 | 4 448 + 0 |
+| · lac | | 39,7 | 1,3 % | 28,5 | 29 + 0 | 4 792 + 0 |
+| · intérieur | | 41,8 | 1,4 % | 26,5 | 30 + 0 | 1 192 + 0 |
+| · ensemble | | 40,9 | 2,5 % | 27,5 | 59 + 6 | 36 856 + 7 078 |
+| Lune, tour | 583 | 38,3 | 1,8 % | 29,5 | 48 + 74 | 19 942 + 39 753 |
+| Mars, tour | 567 | 38,0 | 1,9 % | 29,7 | 53 + 75 | 16 638 + 37 007 |
+
+### Ordinateur, qualité 10
+
+| Vue | Images/s | Écart | 99e centile (ms) | Appels : scène + ombres | Triangles : scène + ombres |
+|---|---|---|---|---|---|
+| Terre, tour | 60,0 | 0,0 % | 18,5 | 72 + 43 | 24 514 + 7 247 |
+| · arrivée | 60,0 | 0,0 % | 18,2 | 64 + 24 | 21 418 + 16 572 |
+| · plateforme | 60,0 | 0,1 % | 18,2 | 50 + 26 | 17 734 + 17 166 |
+| · village | 60,0 | 0,1 % | 18,3 | 28 + 0 | 3 764 + 0 |
+| · lac | 60,0 | 0,0 % | 18,1 | 30 + 0 | 4 792 + 0 |
+| · intérieur | 60,0 | 0,0 % | 18,5 | 10 + 0 | 508 + 0 |
+| · ensemble | 60,0 | 0,0 % | 18,2 | 71 + 0 | 34 708 + 0 |
+| Lune, tour | 60,0 | 0,0 % | 18,5 | 58 + 38 | 19 856 + 8 713 |
+| Mars, tour | 59,7 | 1,0 % | 19,0 | 50 + 39 | 16 028 + 6 095 |
+
+### Téléphone (Galaxy A06 émulé), qualité 1
+
+| Vue | Images/s | Écart | 99e centile (ms) | Appels de dessin | Triangles |
+|---|---|---|---|---|---|
+| Terre, tour | 60,0 | 0,0 % | 18,4 | 52 | 25 762 |
+| · arrivée | 60,0 | 0,1 % | 18,0 | 43 | 21 560 |
+| · plateforme | 60,0 | 0,1 % | 18,4 | 35 | 18 176 |
+| · village | 60,0 | 0,0 % | 18,4 | 26 | 4 266 |
+| · lac | 60,0 | 0,0 % | 18,5 | 29 | 5 810 |
+| · intérieur | 60,0 | 0,0 % | 18,3 | 10 | 556 |
+| · ensemble | 60,0 | 0,0 % | 18,1 | 50 | 24 280 |
+| Lune, tour | 60,0 | 0,0 % | 18,3 | 38 | 18 882 |
+| Mars, tour | 60,0 | 0,0 % | 18,6 | 36 | 16 328 |
+
+Mémoire graphique : textures 84 Mo (le 2026-12-23 au matin, dans une session Studio plus ancienne : 125 Mo), parts 7 Mo, meshes 3 Mo, particules 15 Mo, terrain 0, interface 32 à 35 Mo, parts physiques 28 Mo.
+
+### Empreintes (`zone_print`, en Edit)
+
+| Zone | Parts | Empreinte |
+|---|---|---|
+| AsteroidBelt | 444 | 935b67f2 |
+| Earth | 480 | f95c21b5 |
+| Jupiter | 478 | 558b74ab |
+| Mars | 462 | dcbb2c68 |
+| Mercury | 446 | c53bd08f |
+| Moon | 478 | 31974d23 |
+| Neptune | 477 | 24580ca7 |
+| Saturn | 472 | d6665c73 |
+| Uranus | 472 | ef477d16 |
+| Venus | 476 | ed6cd6b8 |
+
+Terrain : 0 cellule. `MaterialService` : 0 variante.
+
+### Éclairage (`lighting_print`, côté client)
+
+| Lieu affiché | Ambient | OutdoorAmbient | ColorShift_Top | Brightness |
+|---|---|---|---|---|
+| Espace | 141622 | 1a1c2a | 000000 | 3,000 |
+| Lune | 686a72 | 626674 | 040408 | 2,400 |
+| Mars | 7a685e | 886c5c | 120600 | 2,300 |
+| Terre | 6c6e76 | 68748c | 0a0800 | 2,500 |
+
+Partout : `ColorShift_Bottom` 000000, `ClockTime` 14,5, `GeographicLatitude` 0, `FogStart` 0, `FogEnd` 1 000 000, `EnvironmentDiffuseScale` 0,15, `EnvironmentSpecularScale` 0,30, `ExposureCompensation` 0, `GlobalShadows` vrai, `ShadowSoftness` 0,2 ; Bloom actif (intensité 1, taille 24, seuil 2), rayons du soleil (0,01, étendue 0,1) et profondeur de champ coupés ; ciel étoilé 168387135, 3 000 étoiles, astres célestes masqués ; ni atmosphère ni nuages.
+
+### Les 6 vues (`docs/captures/terre-avant/`)
+
+Position de la caméra = `ShipSpot` (-40, 20 001, 0) + `eye`. Le tour relancé donne les mêmes positions au millième.
+
+1. **Arrivée du joueur** (-100, 20 013, 24) : le joueur sur sa dalle bleue, Dubois, la plateforme gris foncé et ses 15 croix ; au fond, tour, laboratoire, village. Ciel noir étoilé, bords en blocs sombres.
+2. **Plateforme et vaisseau** (56, 20 025, 72) : grande dalle presque vide, hangar en boîte grise, observatoire, fusée d'exposition. Gazon uniforme.
+3. **Place du village** (86, 20 018, 30) : fontaine, bancs, trois bâtiments en boîtes aux vitres jaunes très lumineuses, arbres en boules.
+4. **Lac** (-128, 20 019, 86) : disques bleus plats et opaques, bordure de sable polygonale, ponton, radeau, cabane.
+5. **Intérieur de la cantine** (118, 20 009, 106) : deux tables, comptoir, plafond rouge sombre, deux néons brûlés, tableau noir vide.
+6. **Vue d'ensemble** (240, 20 131, 250) : zone circulaire verte et plate, bâtiments épars, falaises en blocs, ciel d'espace.
