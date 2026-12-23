@@ -169,3 +169,29 @@ Les 40 `MeshPart` sont dans `ServerStorage/Assets/EarthKit`, à plat, avec une s
 | Earth_Metal | Metal | 119095493221155 | 12 (cuves, fusée, éoliennes) |
 
 `StudsPerTile` 16, couleur donnée par la Part. Aucun matériau de base remplacé, 0 part hors de la Terre. Qualité 1 (fenêtre PC) : 64 appels, 32 968 triangles, textures 91,2 Mo.
+
+## 14.9 — Bâtiments
+
+14 bâtiments refaits avec le kit (`tools/earth_buildings.luau`), 164 → 189 parts ; zone : 493 parts en Edit, 598 en jeu.
+
+| Bâtiment | Rôle | `Building` | Parts avant → après |
+|---|---|---|---|
+| Canteen | cantine | open | 30 → 24 |
+| Lab | laboratoire | open | 26 → 21 |
+| Observatory | observatoire | open | 18 → 15 |
+| Greenhouse | serre | open | 19 → 19 |
+| CottageRed | maison rouge | closed | 7 → 9 |
+| CottageBlue | maison bleue | closed | 7 → 9 |
+| MeteoHut | météo | closed | 6 → 9 |
+| Boathouse | cabane du lac | closed | 6 → 8 |
+| AstroDepot | dépôt | closed | 7 → 13 |
+| RocketPavilion | musée spatial | closed | 7 → 9 |
+| Market | marché | closed | 10 → 12 |
+| Housing | logements | closed | 10 → 17 |
+| Hangar | hangar | closed | 6 → 16 |
+| ControlTower | tour de contrôle | closed | 5 → 8 |
+
+- Entrée et sortie des 4 visitables au clavier ; au tactile, simulées par `Humanoid:MoveTo`.
+- Quêtes : « Les bottes de Sofiane » (`carry`) +57 crédits = 50 × 1,15 (pass VIP du compte) ; « La tournée des pompes » (`fix`) +69 = 60 × 1,15 et 1 pièce. Trajets par `PivotTo`, appuis des mini-jeux par `InputAction:Fire`.
+- Qualité 1 : 73 appels, 36 990 triangles (bâtiments 8 926), textures 95,2 Mo, 60 images/s.
+- Qualité 21, avant → 14.9 : tour 37,9 → 34,1 ; arrivée 38,9 → 34,9 ; plateforme 39,5 → 34,4 ; village 38,7 → 35,1 ; lac 39,7 → 34,0 (-14,4 %, au plus près du seuil) ; intérieur 41,8 → 36,3 ; ensemble 40,9 → 36,6. Lune 38,3 → 38,3.
