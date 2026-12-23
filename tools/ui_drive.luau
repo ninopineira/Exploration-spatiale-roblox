@@ -9,7 +9,9 @@ local UiCheck = require(script.Parent.UiCheck)
 local Drive = { layouts = {} }
 
 local function bindingOf(name)
-	for _, action in player.PlayerScripts:GetDescendants() do
+	-- Les actions de Roblox (MoveAction…) sont sous StarterPlayer.PlayerModule, les nôtres sous PlayerScripts.
+	local root = if name == "MoveAction" then game:GetService("StarterPlayer").PlayerModule else player.PlayerScripts
+	for _, action in root:GetDescendants() do
 		if action:IsA("InputAction") and action.Name == name and action.Parent.Enabled then
 			local binding = action:FindFirstChild("TestFire")
 			if not binding then
@@ -272,6 +274,55 @@ function Drive.flightBench()
 		table.insert(effects, ("%s %.0f Mo"):format(tag, Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag[tag])))
 	end
 	return table.concat(out, "\n") .. "\n" .. table.concat(effects, ", ")
+end
+
+-- Case 13.14 : marche réelle vers `target` en poussant l'action de déplacement de Roblox (saut si le personnage est coincé).
+function Drive.walkTo(target, reach, timeout)
+	local character = player.Character
+	local root, humanoid = character.HumanoidRootPart, character.Humanoid
+	local start, origin = os.clock(), root.Position
+	local last, lastAt, side = root.Position, os.clock(), 0
+	local function flat(v)
+		return Vector3.new(v.X, 0, v.Z)
+	end
+	while flat(target - root.Position).Magnitude > (reach or 5) and os.clock() - start < (timeout or 40) do
+		if os.clock() - lastAt > 1 then
+			if (root.Position - last).Magnitude < 4 then
+				humanoid.Jump = true
+				side = if side == 0 then 1 else -side
+			else
+				side = 0
+			end
+			last, lastAt = root.Position, os.clock()
+		end
+		local direction = flat(target - root.Position).Unit
+		direction = (direction + direction:Cross(Vector3.yAxis) * side * 1.5).Unit
+		local look = flat(workspace.CurrentCamera.CFrame.LookVector).Unit
+		local right = look:Cross(Vector3.yAxis)
+		Drive.set("MoveAction", Vector2.new(direction:Dot(right), direction:Dot(look)))
+		task.wait()
+	end
+	Drive.set("MoveAction", Vector2.zero)
+	task.wait(0.6)
+	return ("marche %.0f studs en %.0f s, reste %.1f"):format((root.Position - origin).Magnitude, os.clock() - start, flat(target - root.Position).Magnitude)
+end
+
+-- Journal de toutes les entrées reçues par le client, par type et touche.
+function Drive.logInputs()
+	Drive.inputs = {}
+	game:GetService("UserInputService").InputBegan:Connect(function(input)
+		local key = input.UserInputType.Name .. (if input.KeyCode ~= Enum.KeyCode.Unknown then " " .. input.KeyCode.Name else "")
+		Drive.inputs[key] = (Drive.inputs[key] or 0) + 1
+	end)
+end
+
+function Drive.inputLog()
+	local list = {}
+	for key, count in Drive.inputs do
+		table.insert(list, key .. " x" .. count)
+	end
+	table.sort(list)
+	return "entrées : " .. (if #list > 0 then table.concat(list, ", ") else "aucune")
 end
 
 return Drive
