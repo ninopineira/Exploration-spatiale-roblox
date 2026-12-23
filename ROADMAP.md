@@ -371,7 +371,7 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
 
 - [x] **12.27 Modèle avec quêtes locales** `exec: game-data-author` (chronos : `principal`) : `tools/progression_model.luau` prend en compte les quêtes locales, la marche et la course, avec deux joueurs types : l'un fait toutes les quêtes locales de chaque palier, l'autre aucune.
   - Vérif : 4 quêtes locales chronométrées sans téléportation (une par forme), écart de 15 % au plus avec le modèle ; tableau « avant ajustement » par palier : crédits par heure, coût cumulé, temps estimé.
-- [ ] **12.28 Rééquilibrage** `exec: game-data-author` : une quête locale rapporte à peu près autant par heure que les trajets de son palier ; ajuster les récompenses, et les coûts seulement si cela ne suffit pas. Recalculer les équivalents en temps de jeu de la boutique.
+- [x] **12.28 Rééquilibrage** `exec: game-data-author` : une quête locale rapporte à peu près autant par heure que les trajets de son palier ; ajuster les récompenses, et les coûts seulement si cela ne suffit pas. Recalculer les équivalents en temps de jeu de la boutique.
   - Vérif : pour les deux joueurs types, Neptune entre 3 h 24 et 4 h 36, puis le second système entre 2 h 33 et 3 h 27 ; 3 répétitions au plus par palier ; chaque achat Robux pris seul fait gagner 30 % du parcours au plus et aucun palier n'en exige ; tableau de progression avant/après dans le Journal ; fil rouge rejoué en playtest.
 - [ ] **12.29 Mesure de fin** `exec: principal` : parcours de 12.1 rejoué, plus une minute de course dans les 3 zones les plus chargées de chaque lieu.
   - Vérif : tableau avant/après (parts par zone et par lieu, images/s, 99e centile) ; 55 images/s au moins partout ; tout dépassement de parts dans « Blocages » avec sa proposition.
@@ -646,6 +646,28 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
   | Odyssée 5 | 8 min, 6 h 43 | 31 402 | 15 min, 7 h 19 | 21 180 | 5 min, 13 938 | 78 310 |
 
   Une quête locale paie donc entre 30 et 90 % de son palier : à corriger en 12.28.
+- 2026-12-23 — **12.28 Rééquilibrage** (données : game-data-author, simulé et vérifié par moi) : récompenses des 76 quêtes locales recalculées d'après leur durée, à 80 % des crédits bruts par heure des trajets de leur palier, pièce comprise. Au taux plein, faire toutes les quêtes locales menait à Neptune en 3 h 18, sous la borne : elles ne coûtent ni carburant ni panne. Aucun coût modifié ; les 66 autres quêtes sont identiques. Neptune : 3 h 42 sans quête locale, 3 h 32 en les faisant toutes ; second système : 3 h 01 et 3 h 02 ; 3 répétitions au plus par palier, aucun tour à perte. Variantes du modèle (boost, erreurs, lecture, améliorations) pour le joueur qui les fait toutes : Neptune de 3 h 13 à 4 h 19, suite de 2 h 50 à 3 h 29. Hors bornes dans quatre variantes : aucune erreur (Neptune en 3 h 13), toujours en courant (3 h 21), beaucoup d'erreurs ou vol 30 % plus lent (suite en 3 h 28 et 3 h 29, pour 3 h 27).
+  Achats pris seuls, gain sans quête locale / en les faisant toutes : petit pack 4,0 / 0,9 %, moyen 9,7 / 3,6 %, grand 18,4 / 9,4 %, plein et remorquage 0,7 / 0,3 %, pièces 4,5 / 0 %, VIP 27,9 / 18,0 %. Équivalents en temps de jeu de la boutique recalculés : inchangés, car leurs trajets de référence n'ont pas bougé.
+  Playtest, les deux fils rouges avec les seuls crédits gagnés (vols abrégés, carburant déduit puis payé, pannes coupées) : solaire, 8 chapitres, 40 quêtes locales, 5 réservoirs payés ; Zelvaris (lieu solaire forcé, Odyssée, 548 crédits de départ), 5 chapitres, 36 quêtes locales, 5 réservoirs payés en 70 trajets. 3 répétitions au plus par palier, récompenses exactes, solde jamais négatif, 0 avertissement. La partie solaire a été interrompue une fois au chapitre 3 (erreur du pilote de test, 5 trajets inutiles) et reprise avec 450 crédits rendus — Config/{Quests, Monetization}
+  Aussi, deux remarques mineures de la revue de fin de phase : `NpcController` écrit toutes les touches d'une action, `LightingController` signale un système sans profil d'espace.
+
+  **Avant / après, joueur qui fait toutes les quêtes locales** (le joueur qui n'en fait aucune ne change pas, voir 12.27) :
+
+  | Palier | Durée | Cumul | cr/h bruts | cr/h des quêtes locales | Coût cumulé |
+  |---|---|---|---|---|---|
+  | Pionnier 0 | 41 → 37 min | 0 h 40 → 0 h 37 | 2 898 → 4 203 | 2 058 → 5 262 | 200 |
+  | Pionnier 1 | 23 → 14 min | 1 h 03 → 0 h 51 | 8 245 → 10 104 | 3 593 → 5 646 | 2 200 |
+  | Pionnier 2 | 46 → 38 min | 1 h 48 → 1 h 29 | 7 705 → 9 141 | 3 181 → 6 540 | 4 850 |
+  | Pionnier 3 | 52 → 47 min | 2 h 40 → 2 h 16 | 10 655 → 11 617 | 4 585 → 7 872 | 11 050 |
+  | Pionnier 4 | 57 → 51 min | 3 h 37 → 3 h 07 | 13 330 → 14 387 | 6 170 → 10 447 | 17 550 |
+  | Pionnier 5 | 27 → 25 min | 4 h 03 → **3 h 32** | 6 606 → 6 893 | 11 313 → 10 825 | 28 550 |
+  | Achat Odyssée et saut | 29 → 29 min | 4 h 32 → 4 h 00 | 19 411 → 18 737 | — | 38 550 |
+  | Odyssée 0 | 17 → 17 min | 4 h 49 → 4 h 18 | 5 717 → 8 575 | 4 544 → 8 425 | 38 550 |
+  | Odyssée 1 | 20 → 13 min | 5 h 09 → 4 h 31 | 13 137 → 16 551 | 5 318 → 11 434 | 40 930 |
+  | Odyssée 2 | 34 → 33 min | 5 h 43 → 5 h 04 | 14 348 → 14 790 | 9 099 → 11 374 | 45 130 |
+  | Odyssée 3 | 38 → 38 min | 6 h 21 → 5 h 41 | 17 478 → 18 213 | 8 641 → 14 852 | 52 130 |
+  | Odyssée 4 | 43 → 39 min | 7 h 04 → 6 h 20 | 26 429 → 28 607 | 15 207 → 23 907 | 62 910 |
+  | Odyssée 5 | 15 → 15 min | 7 h 19 → **6 h 35** | 21 180 → 24 568 | 13 938 → 25 196 | 78 310 |
 
 ## Blocages
 <!-- Case — problème — tentatives faites. Seulement une case réellement bloquée après 3 tentatives (CLAUDE.md §6, point 8) ; une remarque de revue à traiter plus tard va sous la case concernée. -->
@@ -685,7 +707,7 @@ Pour les cases de quêtes : 4 ou 5 donneurs par zone, répartis dans les quartie
 - **Course (12.9)** : 28 studs/s, contre 16 à la marche, sans endurance ni limite.
 - **Quêtes à pied (12.6, 12.7)** : une analyse interrompue recommence au début du point ; une installation ratée relance aussitôt un nouveau défi ; un colis porté n'est pas visible sur le personnage. Les mini-jeux sont ceux des pannes, choisis par quête.
 - **Quêtes locales (12.6 et 12.19 à 12.22, prévu)** : non répétables, au moins 76 en tout, jouables quand le vaisseau est posé dans la zone. Réparer une installation ne consomme pas de pièce.
-- **Récompenses locales (12.28, prévu)** : payées comme les trajets du même palier, pour que les faire ou les ignorer mène à Neptune dans le même temps.
+- **Récompenses locales (12.28)** : payées 80 % du taux horaire brut des trajets du même palier, soit à peu près leur gain net ; les faire toutes ou les ignorer mène à Neptune en 3 h 32 ou 3 h 42. Pour qui les fait toutes dès le début, le premier palier dure 37 min au lieu de 16 : à juger en jouant.
 - **Budget de parts (phase 12)** : 600 parts par zone et 6 500 par lieu au lieu de 250 et 3 000, pour 15 PNJ et 12 bâtiments par zone (8 par station). Provisoire : l'essai de charge de 12.1 le confirme ou le corrige.
 - **Équilibrage (phase 11)** : durées calculées par un modèle calé sur un pilote automate ; les hésitations d’un vrai joueur sont supposées. À confirmer en jouant : Neptune en 3 h 42, puis 3 h pour le second système. 16 frets répétables ajoutés pour éviter de refaire la même quête plus de 3 fois par palier. Les chances de panne n’ont pas changé.
 - **Remorquage sans crédits (11.7)** : un joueur qui ne peut pas payer le remorquage est ramené à la station principale (Terre ou Ondrelle) au lieu de la plus proche, pour ne jamais rester coincé loin de tout. En échange, une panne sèche volontaire donne un retour gratuit.

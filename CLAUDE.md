@@ -83,7 +83,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - **Réparations** : depuis le cockpit (touche H), vaisseau à l'arrêt. Un mini-jeu raté se recommence sans pénalité. La panne de navigation se répare sans pièce.
 - **Coque** : se poser à une station la répare gratuitement. À 0, le vaisseau explose puis repart remis à neuf de sa dernière station, pour `WreckCost` crédits au plus (jamais plus que le solde).
 - **Quêtes répétables** : une quête `repeatable` se reprend après avoir été terminée, pour qu'un joueur ait toujours un revenu.
-- **Quêtes à pied** (phase 12) : elles se jouent dans la zone où le vaisseau est posé, et le serveur vérifie position, zone et durée. `collect` : ramasser à des points ; `scan` : rester près de chaque point, un éloignement fait recommencer l'analyse ; `carry` : E près de chaque PNJ, dans l'ordre ; `fix` : E près d'une installation ouvre un mini-jeu de réparation, sans pièce ni pénalité. Les lieux sont dans `Config/PointsOfInterest`.
+- **Quêtes à pied** (phase 12) : elles se jouent dans la zone où le vaisseau est posé, et le serveur vérifie position, zone et durée. `collect` : ramasser à des points ; `scan` : rester près de chaque point, un éloignement fait recommencer l'analyse ; `carry` : E près de chaque PNJ, dans l'ordre ; `fix` : E près d'une installation ouvre un mini-jeu de réparation, sans pièce ni pénalité. Les lieux sont dans `Config/PointsOfInterest`. Une quête locale paie 80 % du taux horaire brut des trajets de son palier, pièce comprise (calculé par `tools/progression_model.luau`).
 - **Abandon** (case 9.2) : une quête en cours s'abandonne depuis le journal, sans pénalité. Seule sa progression est perdue.
 
 ### Monétisation
