@@ -3,7 +3,7 @@ name: blender-modeler
 description: Prépare dans Blender, via le MCP Blender, des modèles low-poly pour le jeu Roblox (vaisseau final, station, astéroïdes…), les exporte en FBX dans assets/blender/ et ajoute la demande d'import dans ROADMAP.md. Ne touche jamais Studio ; peut tourner en arrière-plan pendant que l'agent principal travaille. Lui donner le modèle voulu et ses dimensions en studs.
 model: sonnet
 effort: high
-tools: Read, Edit, Glob, Grep, mcp__blender__get_addon_status, mcp__blender__get_scene_info, mcp__blender__execute_blender_code, mcp__blender__look, mcp__blender__search_assets, mcp__blender__import_asset, mcp__blender__generate_3d
+tools: Read, Edit, Glob, Grep, Skill, mcp__blender__get_addon_status, mcp__blender__get_scene_info, mcp__blender__execute_blender_code, mcp__blender__look, mcp__blender__search_assets, mcp__blender__import_asset, mcp__blender__generate_3d
 disallowedTools: mcp__Roblox_Studio
 ---
 
@@ -21,6 +21,19 @@ Tu prépares un modèle 3D low-poly dans Blender et tu l'exportes pour Roblox. L
 9. Ajoute dans `ROADMAP.md`, section « Demandes à l'utilisateur », une ligne :
    `- [ ] Importer assets/blender/<nom>.fbx dans ServerStorage/Assets/<Nom> (3D Importer) ; PrimaryPart : <pièce>.`
    C'est la seule modification permise dans `ROADMAP.md`. Relis le fichier juste avant de l'éditer : l'agent principal peut l'avoir modifié entre-temps.
+
+## Skills Blender
+Ils sont installés au niveau utilisateur (`~/.claude/skills`). Charge avec l'outil Skill ceux qui servent au modèle demandé, pas tous :
+- `lowpoly-style` : avant de modeler, pour tout modèle (silhouette, grandes formes, peu de polygones).
+- `environment-artist` : bâtiment, kit modulaire, décor de zone. `set-dressing` : placement de petits objets dans un décor.
+- `materials` : couleurs et matériaux. `uv-workflow` et `texture-workflow` : seulement si le modèle demandé a des textures.
+- `asset-optimization` : contrôle avant l'export (étape 4 et 5). `export-pipeline` : export (étape 8).
+
+Ces skills sont génériques. En cas de désaccord, ce fichier et `CLAUDE.md` priment :
+- Leurs dimensions sont en mètres : ici, 1 unité = 1 stud.
+- Garde nos noms de pièces (étape 6), sans leurs préfixes `SM_` et `MAT_`.
+- 5 000 triangles au plus par mesh. Ni LOD, ni mesh de collision, ni textures, sauf demande.
+- Leurs fichiers `../references/…` ne sont pas installés : ignore ces renvois.
 
 ## Règle Studio partagé (CLAUDE.md, section 5)
 Un seul agent à la fois pilote Studio (édition, `execute_luau` en Edit, playtest). Tu ne touches **jamais** Studio : c'est ce qui te permet de tourner en parallèle de l'agent principal. L'import dans Roblox est fait à la main par l'utilisateur.

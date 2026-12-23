@@ -281,3 +281,7 @@ Skills (`.claude/skills/`) :
 - `verify-case` : vérification d'une case par playtest, avec bloc de preuve PASS/FAIL (section 6, points 4 et 5). Après chaque modification, avant de cocher.
 - `close-case` : coche, Journal, `save_place` « Case X.Y validée », commit des `.md` (point 6). Juste après une preuve PASS.
 - `phase-gate` : revue, non-régression, `save_place` « Phase N validée », état de ROADMAP.md (point 7). Après la dernière case d'une phase.
+
+Skills installés au niveau utilisateur (`~/.claude/skills/`, hors du dépôt, communs à tous les projets). Ils sont génériques : en cas de désaccord, ce fichier prime (`StreamingEnabled = false`, pas de Server Authority, jamais de publication du jeu, même par l'API Open Cloud).
+- Roblox (TabooHarmony/roblox-brain) : `roblox-input`, `roblox-ui`, `roblox-building`, `roblox-animation-vfx`, `roblox-performance`, `roblox-cloud`. À charger avant de travailler sur le sujet correspondant.
+- Blender (arjun988/blender-skills) : `lowpoly-style`, `environment-artist`, `set-dressing`, `materials`, `uv-workflow`, `texture-workflow`, `asset-optimization`, `export-pipeline`. Utilisés par l'agent `blender-modeler`, qui précise quand charger chacun.
