@@ -157,3 +157,15 @@ Les 40 `MeshPart` sont dans `ServerStorage/Assets/EarthKit`, à plat, avec une s
 | ensemble | 50 → 60 | 24 280 → 28 744 |
 
 60 images/s ; textures 89,8 Mo. Qualité 21 : Terre 32,5 images/s, Lune 36,9 dans la même séance.
+
+## 14.8 — Matériaux
+
+`generate_material` échoue 5 fois sur 5 (« MaterialGenTool:232: invalid argument #2 to 'assert' (string expected, got table) »), droits accordés. Repli : 3 textures raccordables de 512 px faites dans Blender (`earth_materials.fbx`, asset 98843086620845, « Approved »).
+
+| Variante | Base | Texture | Parts (Terre seule) |
+|---|---|---|---|
+| Earth_Tarmac | Asphalt | 101650272086329 | 1 (plateforme) |
+| Earth_Concrete | Concrete | 108256708539347 | 46 (chemins, place, socle) |
+| Earth_Metal | Metal | 119095493221155 | 12 (cuves, fusée, éoliennes) |
+
+`StudsPerTile` 16, couleur donnée par la Part. Aucun matériau de base remplacé, 0 part hors de la Terre. Qualité 1 (fenêtre PC) : 64 appels, 32 968 triangles, textures 91,2 Mo.
