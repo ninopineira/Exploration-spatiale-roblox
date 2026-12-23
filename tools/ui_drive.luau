@@ -221,4 +221,57 @@ function Drive.boardShip()
 	return Drive.context()
 end
 
+-- Case 13.13 : Terre -> Lune au boost en qualité graphique 1, au tactile. Images/s, appels de dessin et triangles par phase.
+function Drive.flightBench()
+	local Stats = game:GetService("Stats")
+	local rendering = settings().Rendering
+	local quality = rendering.QualityLevel
+	local out, current = {}, nil
+	local connection = RunService.RenderStepped:Connect(function(dt)
+		if current then
+			table.insert(current.times, dt)
+			current.draws = math.max(current.draws, Stats.SceneDrawcallCount)
+			current.triangles = math.max(current.triangles, Stats.SceneTriangleCount)
+		end
+	end)
+	local function phase(label, run)
+		current = { times = {}, draws = 0, triangles = 0 }
+		local text = run()
+		local done, sum = current, 0
+		current = nil
+		table.sort(done.times)
+		for _, dt in done.times do
+			sum += dt
+		end
+		table.insert(out, ("| %s | %.1f | %.1f | %d | %d | %s"):format(label, #done.times / sum, done.times[math.max(1, math.floor(#done.times * 0.99))] * 1000, done.draws, done.triangles, text or ""))
+	end
+	Drive.boardShip()
+	rendering.QualityLevel = Enum.QualityLevel.Level01
+	phase("Décollage", function()
+		Drive.press("interact")
+		task.wait(4)
+	end)
+	phase("Vol au boost, en panne", function()
+		return Drive.flyTo(Vector3.new(4950, 0, 120), "Lune", "look", 150)
+	end)
+	local effects = {}
+	for _, effect in Drive.ship():GetDescendants() do
+		if effect:IsA("ParticleEmitter") then
+			table.insert(effects, ("%s %.0f/s%s"):format(effect.Name, effect.Rate, effect.Enabled and " actif" or ""))
+		elseif effect:IsA("Trail") then
+			table.insert(effects, ("%s %.2f s"):format(effect.Name, effect.Lifetime))
+		end
+	end
+	phase("Atterrissage", function()
+		Drive.press("interact")
+		task.wait(5)
+	end)
+	connection:Disconnect()
+	rendering.QualityLevel = quality
+	for _, tag in { "GraphicsTexture", "GraphicsParts", "GraphicsMeshParts", "GraphicsParticles", "Gui", "PhysicsParts" } do
+		table.insert(effects, ("%s %.0f Mo"):format(tag, Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag[tag])))
+	end
+	return table.concat(out, "\n") .. "\n" .. table.concat(effects, ", ")
+end
+
 return Drive

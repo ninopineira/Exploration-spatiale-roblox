@@ -59,3 +59,59 @@ Le tutoriel est affiché dans les trois HUD. Une capture par écran et par appar
 | En vol, de la Terre vers le Soleil | 60,0 | 18,7 ms | 20,9 ms |
 
 Le processeur est celui du PC : ces valeurs ne prédisent pas celles d'un vrai téléphone.
+
+# Performance mobile (case 13.13, 2026-12-23)
+
+Émulation Galaxy A06, Studio en qualité graphique 1 (la plus basse). `tools/perf_bench.luau` fait tourner la caméra autour de chaque zone ; `UiDrive.flightBench` mesure le vol. **Le processeur est celui du PC** : ces images/s ne prédisent pas celles d'un vrai téléphone. Les nombres d'appels de dessin, de triangles et de parts, eux, valent aussi sur téléphone.
+
+## Zones du système solaire, avant → après
+
+| Zone | Parts | Images/s | 99e centile (ms) | Appels de dessin | Triangles |
+|---|---|---|---|---|---|
+| Mercure | 551 | 60,0 → 60,0 | 19,0 → 18,7 | 30 → 30 | 14 504 → 14 504 |
+| Vénus | 581 | 60,0 → 60,0 | 18,6 → 18,5 | 64 → 64 | 34 316 → 34 304 |
+| Terre | 585 | 60,0 → 60,0 | 18,5 → 18,5 | 60 → 49 | 27 065 → 25 941 |
+| Lune | 583 | 60,0 → 60,0 | 18,5 → 18,2 | 38 → 63 | 19 020 → 22 352 |
+| Mars | 567 | 60,0 → 60,0 | 18,6 → 18,6 | 36 → 36 | 16 352 → 16 352 |
+| Ceinture | 549 | 60,0 → 60,0 | 18,8 → 18,6 | 35 → 35 | 18 143 → 18 167 |
+| Jupiter | 583 | 60,0 → 60,0 | 18,6 → 18,8 | 39 → 39 | 21 075 → 21 075 |
+| Saturne | 577 | 60,0 → 60,0 | 18,7 → 18,8 | 58 → 58 | 25 064 → 25 076 |
+| Uranus | 577 | 60,0 → 60,0 | 18,8 → 19,1 | 52 → 52 | 23 421 → 23 433 |
+| Neptune | 582 | 60,0 → 60,0 | 18,5 → 18,6 | 46 → 46 | 22 843 → 22 867 |
+
+Aucune zone n'a été modifiée. L'écart entre la Terre et la Lune vient du vaisseau, posé sur la Terre avant et sur la Lune après.
+
+## Zones de Zelvaris (aucun changement prévu dans les zones, une seule mesure)
+
+| Zone | Parts | Images/s | 99e centile (ms) | Appels de dessin | Triangles |
+|---|---|---|---|---|---|
+| Frimaze | 556 | 60,0 | 18,4 | 39 | 18 446 |
+| Cristavel | 556 | 60,0 | 18,3 | 42 | 16 557 |
+| Sirocelle | 562 | 60,0 | 18,4 | 39 | 22 058 |
+| Ondrelle | 582 | 60,0 | 18,5 | 70 | 36 596 |
+| Nacrine | 562 | 60,0 | 18,3 | 33 | 36 305 |
+| Ignavelle | 590 | 60,0 | 18,2 | 35 | 17 599 |
+| ShardBelt | 553 | 60,0 | 18,2 | 28 | 26 403 |
+| Volutaire | 566 | 60,0 | 18,2 | 52 | 27 133 |
+| Tessele | 553 | 60,0 | 18,1 | 28 | 14 130 |
+
+Zelvaris a été mesuré avec l'ancien code client : ses packages ne sont pas encore republiés.
+
+## Vol Terre → Lune (7 s), vaisseau en panne
+
+| Phase | Images/s | 99e centile (ms) | Appels de dessin | Triangles |
+|---|---|---|---|---|
+| Décollage | 59,8 → 60,0 | 21,0 → 18,5 | 62 → 62 | 22 883 → 22 803 |
+| Vol | 60,0 → 60,0 | 18,8 → 18,6 | 44 → 44 | 17 680 → 17 571 |
+| Atterrissage | 60,0 → 60,0 | 18,6 → 18,4 | 57 → 57 | 19 793 → 19 701 |
+
+## Effets et mémoire
+
+| Par vaisseau, au boost et en panne | Ordinateur | Tactile |
+|---|---|---|
+| Particules par seconde, au plus | 230 | 115 |
+| Durée de la traînée | 0,70 s | 0,35 s |
+
+- Mémoire graphique du client : textures 125 Mo, parts 7 Mo, meshes 3 Mo, particules 15 Mo, interface 41 à 48 Mo. Parts physiques : 28 Mo. La mémoire totale lue dans Studio comprend l'éditeur : elle ne dit rien du téléphone.
+- Ombres : aucun appel de dessin en qualité 1, donc rien à alléger. Les imposteurs du ciel restent : sans eux, le ciel est vide en qualité basse.
+- Parts des lieux, en Edit : 5 052 (solaire, dont 367 dans l'espace) et 4 379 (Zelvaris, dont 244).
