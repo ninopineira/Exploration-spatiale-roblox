@@ -20,7 +20,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 ### Monde : un lieu par système, à échelle réduite
 - **Chaque système stellaire est un lieu (place) distinct de la même expérience** (phase 10). Le système solaire est le lieu de départ. À l'intérieur d'un système, tout tient dans un seul lieu : espace et surfaces, sans TeleportService.
 - **Chaque lieu sait quel système il héberge** par `Config/Systems` (PlaceId → système). Un PlaceId inconnu vaut le système solaire, avec un warning. Le code ne lit les astres que par `Shared/Systems`, qui ne renvoie que ceux du système courant. Les ids d'astres et de quêtes sont uniques entre systèmes.
-- **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. La conversion en package et la publication d'une version sont faites à la main par l'utilisateur ; avant tout test dans le second lieu, on compare les empreintes du code des deux lieux.
+- **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. Une nouvelle version se publie quand l'utilisateur le demande : par Claude (section 5, « Republier un package »), ou à la main par l'utilisateur (« Publish to Package »). Avant tout test dans le second lieu, on compare les empreintes du code des deux lieux (`tools/code_hash.luau`).
 - **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Le saut est gratuit et ne consomme pas de carburant. Un écran de chargement personnalisé couvre le trajet ; à l'arrivée, Roblox l'oublie avant que les contrôleurs démarrent, d'où `ReplicatedFirst/ArrivalScreen`, hors packages et identique dans chaque lieu, qui le garde pour `JumpController`. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
 - **Profil et saut** : le profil est bloqué, sauvegardé, puis libéré avant le saut, et rechargé à l'arrivée. Pas de saut si la sauvegarde échoue ; si le saut échoue, le serveur reprend le verrou. Le verrou de session s'appuie sur un identifiant créé au démarrage du serveur, pas sur `game.JobId`, qui est vide dans les tests Studio.
 - **Ajouter un système** ne demande que des données (`Config/Systems`, `Planets`, `Quests`, `Npcs`) et un lieu construit, aucune nouvelle logique.
@@ -79,7 +79,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 
 ### Économie, réparations et quêtes (choix validés)
 - **Atelier** : il s'ouvre par le bouton « Atelier [B] » ou la touche B dès que le vaisseau est posé à une station, à pied ou à bord, sans terminal ni PNJ. Une amélioration achetée garde le carburant et la coque courants.
-- **Carburant** : un joueur n'est jamais bloqué. Le remorquage mène à la station la plus proche, ou à la station principale du système si le solde ne suffit pas à le payer ; il ne prend jamais plus que le solde, et un plein de secours gratuit remonte le carburant jusqu'à `TowFuelRefill`. Carburant et coque sont gardés d'une session à l'autre.
+- **Carburant** : un joueur n'est jamais bloqué. Le remorquage mène à la station la plus proche, ou à la station principale du système si le solde ne suffit pas à le payer ; il ne prend jamais plus que le solde, et un plein de secours gratuit remonte le carburant jusqu'à `TowFuelRefill`. Le carburant est gardé d'une session à l'autre ; la coque est toujours pleine à la connexion, car le vaisseau y apparaît posé à une station.
 - **Réparations** : depuis le cockpit (touche H), vaisseau à l'arrêt. Un mini-jeu raté se recommence sans pénalité. La panne de navigation se répare sans pièce.
 - **Coque** : se poser à une station la répare gratuitement. À 0, le vaisseau explose puis repart remis à neuf de sa dernière station, pour `WreckCost` crédits au plus (jamais plus que le solde).
 - **Quêtes répétables** : une quête `repeatable` se reprend après avoir été terminée, pour qu'un joueur ait toujours un revenu.
@@ -99,7 +99,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 
 Tout le code est en Luau. Chaque système vit dans un ModuleScript, et les Scripts et LocalScripts ne font qu'initialiser les modules.
 
-L'arborescence ci-dessous est la cible des phases 9 et 10 ; ce qui n'existe pas encore porte le numéro de sa case. `[package]` marque les 4 racines partagées entre les lieux. Ce sont encore de simples dossiers tant que l'utilisateur ne les a pas convertis (10.3).
+`[package]` marque les 4 racines partagées entre les lieux.
 
 ```
 ReplicatedStorage/
@@ -219,6 +219,7 @@ Workspace/
 - Doc officielle Roblox : `http_get`. Utilise-le, ou l'agent `roblox-docs`, avant d'employer une API dont tu n'es pas sûr.
 - Assets : `generate_mesh`, `generate_procedural_model`, `generate_material`, `search_asset`, `insert_asset`.
 - `save_place` enregistre une nouvelle version avec une note. Ne publie jamais.
+- **Republier un package**, à la demande de l'utilisateur : en Edit dans le lieu solaire, compare d'abord la version en ligne (`InsertService:LoadAsset`) au dossier local, pour ne publier que les changements voulus ; clone le dossier sans son `PackageLink`, puis `AssetService:CreatePlatformContentAsync(clone, Enum.AssetType.Model, { UpdateTarget = "rbxassetid://<id>" })`. Le second lieu, s'il est ouvert, se met à jour en quelques secondes : compare les empreintes, puis `save_place` dans les deux lieux.
 - N'utilise pas `close_place`, `open_place` ni `upload_image`.
 - **Deux lieux (phase 10)** : l'utilisateur ouvre chaque lieu dans sa propre fenêtre de Studio. `list_roblox_studios` donne un `studio_id` par fenêtre : vérifie le `placeId` avant chaque édition. `save_place` se fait dans chaque lieu modifié.
 - **Test d'un saut** : `TeleportAsync` fonctionne en mode Test, sans publier ; le lieu d'arrivée s'ouvre comme un nouveau serveur de test, dans la même fenêtre et avec le même `studio_id` : le MCP la voit en mode Edit pendant 30 à 60 s, puis de nouveau en Play. Le lieu d'arrivée est chargé dans sa version **enregistrée** : `save_place` avant le test, sinon les modifications n'y sont pas. Dans ces tests, `JobId` et `PrivateServerId` sont vides.
@@ -230,7 +231,7 @@ Workspace/
 **Un seul agent à la fois pilote Studio** (édition, `execute_luau` en Edit, playtest). Deux playtests ou deux éditions en parallèle se marchent dessus. La règle vaut pour l'ensemble des fenêtres Studio ouvertes. Les agents en lecture seule (`luau-reviewer`, `roblox-docs`) et `blender-modeler` peuvent tourner en parallèle.
 
 ### MCP Blender
-Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur. En attendant, continue avec un modèle provisoire en Parts.
+Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur, ou par Claude avec le plugin Roblox de Blender si l'utilisateur l'autorise pour ce modèle précis (un accord ne vaut que pour un modèle). En attendant, continue avec un modèle provisoire en Parts.
 
 ### Visuel
 - Par défaut, construis en Parts, Unions et MeshParts générés (`generate_mesh` / `generate_procedural_model`), dans un style low-poly cohérent.
@@ -260,8 +261,9 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 - Garder Studio ouvert sur le place, avec « Enable Studio as MCP server » activé.
 - Avoir sauvegardé le place une fois à la main (`save_place` ne fonctionne qu'ensuite).
 - Pour tester le DataStore : publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security).
-- Importer les modèles Blender listés dans « Demandes à l'utilisateur ».
-- Phase 10 : créer le second lieu, l'ouvrir dans une seconde fenêtre de Studio, convertir les 4 racines en packages, puis publier leurs nouvelles versions quand Claude le demande.
+- Importer les modèles Blender listés dans « Demandes à l'utilisateur », ou autoriser Claude à envoyer un modèle précis vers Roblox.
+- Ouvrir le second lieu dans une seconde fenêtre de Studio quand une case le demande.
+- Demander à Claude de republier les packages modifiés, ou les publier à la main.
 - Valider ou modifier les choix notés dans « Questions ouvertes ».
 - Publier le jeu.
 
