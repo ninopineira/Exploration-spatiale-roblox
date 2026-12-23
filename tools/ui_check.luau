@@ -103,7 +103,11 @@ local function collect()
 			end
 			local item = { object = object, rect = rect, full = rectOf(object), path = pathOf(object), scale = scale }
 			if object:IsA("GuiButton") or (gui.Name == "TouchGui" and object.Name:find("Thumbstick") and object.Name:find("Frame")) then
+				-- Zone invisible du joystick de Roblox, plus grande que le joystick dessiné.
+				item.activation = gui.Name == "TouchGui" and object.Name:find("^DynamicThumbstick") ~= nil
 				table.insert(clickables, item)
+			elseif gui.Name == "TouchGui" and object.Name == "ThumbstickStart" then
+				table.insert(blocks, item) -- le joystick dessiné
 			elseif gui.Name ~= "TouchGui" and object.BackgroundTransparency < 1 and object.Parent == gui then
 				table.insert(blocks, item)
 			end
@@ -138,7 +142,9 @@ function UiCheck.report(name: string): string
 		end
 	end
 	for _, item in blocks do
-		checkSafe(item)
+		if not item.path:find("^TouchGui") then
+			checkSafe(item)
+		end
 	end
 	-- Chevauchements : entre cibles, et entre une cible ou un bloc et un bloc qui ne la contient pas.
 	local items = table.clone(clickables)
@@ -147,6 +153,10 @@ function UiCheck.report(name: string): string
 		for other = index + 1, #items do
 			local second = items[other]
 			if first.object:IsDescendantOf(second.object) or second.object:IsDescendantOf(first.object) then
+				continue
+			end
+			-- Sous la zone du joystick, seul un bouton gênerait : un cadre ou un texte laisse passer le toucher.
+			if (first.activation and not second.object:IsA("GuiButton")) or (second.activation and not first.object:IsA("GuiButton")) then
 				continue
 			end
 			local common = intersect(first.rect, second.rect)
@@ -164,7 +174,10 @@ function UiCheck.report(name: string): string
 		if size < MIN_TEXT - 0.01 then
 			add("texte trop petit : %s (%.1f px)", item.path, size)
 		end
-		if not item.object.TextFits and item.object.TextTruncate == Enum.TextTruncate.None then
+		-- Un texte d'une ligne à largeur automatique (NavMarker) n'est jamais coupé, quoi qu'en dise TextFits.
+		local autoWidth = item.object.AutomaticSize == Enum.AutomaticSize.X and not item.object.TextWrapped
+			and not item.object:FindFirstChildOfClass("UISizeConstraint")
+		if not item.object.TextFits and not autoWidth and item.object.TextTruncate == Enum.TextTruncate.None then
 			add("texte coupé : %s", item.path)
 		end
 	end

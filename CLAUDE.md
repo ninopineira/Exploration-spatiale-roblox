@@ -51,6 +51,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - `Workspace.FallenPartsDestroyHeight` à la plus petite valeur acceptée. Avec la valeur par défaut (-500), le vaisseau serait détruit dès qu'il passe sous Y = -500.
 - `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
 - `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
+- `StarterGui.ScreenOrientation = LandscapeSensor` : le jeu reste en paysage sur téléphone et tablette.
 - Éclairage : `Config/Lighting` donne un profil par système pour l'espace et un par zone de surface, appliqués côté client par `LightingController` quand la zone affichée change (un profil d'espace garde des ombres très sombres, un profil de zone les éclaircit : l'ombre vaut 25 à 40 % de la partie éclairée). Les valeurs de l'espace sont aussi posées en Edit dans chaque lieu, avec sa skybox : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
 - Astres lointains : en qualité graphique Automatic, Roblox raccourcit la distance d'affichage et ne dessine plus les astres lointains. Des imposteurs côté client les gardent visibles (case 6.4).
 
@@ -76,6 +77,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - Appareils visés : ordinateur, téléphone, tablette et manette. La VR est désactivée dans les réglages du jeu.
 - **Tout nouvel écran ou action doit fonctionner au clavier/souris, au tactile et à la manette.**
 - Toutes les entrées passent par l'Input Action System (`InputContext`, `InputAction`, `InputBinding`). `Config/Controls` est la source unique des liaisons : chaque action y a une liaison clavier/souris, une manette et une tactile. Un contexte par situation : à pied, en vol, posé, menu, mini-jeu.
+- Au tactile, le HUD prend la disposition compacte de `Theme.touch` (`UIKit.adapt`), mesurée depuis la zone sûre (`UIKit.safeArea`) ; ailleurs, il garde la sienne. Les deux coins du bas sont réservés aux commandes : rien d'autre n'y entre.
 - Au doigt : cibles de 44 px au moins, dans la zone sûre de l'écran. À la manette : focus visible, B pour fermer.
 - Les commandes affichées suivent l'appareil utilisé (`UserInputService.PreferredInput`). Un texte nomme une commande par `{commande}` (clé de `Controls.keys`), entre crochets pour une invite : `InputController.render` écrit la touche, le bouton de manette, ou rien au tactile. Un texte écrit une seule fois se réécrit sur `InputController.deviceChanged`.
 
@@ -172,7 +174,7 @@ StarterPlayer/StarterPlayerScripts/
   Client/              -- [package]
     Main.client        -- initialise tous les contrôleurs
     Controllers/
-      UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle), sans état
+      UIKit              -- briques d'UI partagées (panneau, texte, bouton, mise à l'échelle), zone sûre et disposition tactile du HUD (`adapt`)
       InputController    -- (phase 13, à créer) contextes et actions construits depuis Config/Controls, contexte actif selon la situation
       TouchController    -- (phase 13, à créer) joystick virtuel, zone d'orientation et boutons tactiles
       ShipController     -- entrées de vol, réglage local des contraintes
