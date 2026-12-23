@@ -170,4 +170,55 @@ function Drive.flyTo(target, untilPrompt, look, timeout)
 	return ("%.0f s, %.0f studs, %.0f studs/s au plus, invite « %s »"):format(os.clock() - startedAt, (part.Position - origin).Magnitude, top, Drive.prompt())
 end
 
+-- Case 13.11 : boutons du panneau de réparation (coordonnées de l'outil souris, décalage `dx`), mini-jeu « timing » gagné par
+-- l'action au bon moment, installation ouverte par son invite.
+function Drive.repairButtons(dx)
+	local out = {}
+	for _, button in player.PlayerGui.RepairUI.Panel:GetDescendants() do
+		if button:IsA("GuiButton") then
+			local center = button.AbsolutePosition + button.AbsoluteSize / 2
+			table.insert(out, ("%s « %s » %d,%d %dx%d"):format(button:GetFullName():match("Panel%.(.*)"), button.Text, center.X + (dx or 0), center.Y, button.AbsoluteSize.X, button.AbsoluteSize.Y))
+		end
+	end
+	return table.concat(out, "\n")
+end
+
+function Drive.timing()
+	local panel = player.PlayerGui.RepairUI.Panel
+	local game_ = panel.Body.Game
+	while game_.Parent and game_.Hit.Active do
+		if math.abs(game_.Bar.Cursor.Position.X.Scale - game_.Bar.Zone.Position.X.Scale) < 0.04 then
+			Drive.set("repairHit", true)
+			task.wait(0.05)
+			Drive.set("repairHit", false)
+			task.wait(0.1)
+		end
+		task.wait()
+	end
+	task.wait(1.5)
+	return panel.Message.Text
+end
+
+function Drive.fixAt(position)
+	player.Character:PivotTo(CFrame.new(position))
+	task.wait(1.8)
+	local prompt = workspace.Terrain.TalkAnchor.ProximityPrompt
+	local text = prompt.ObjectText .. "/" .. prompt.ActionText .. "/" .. tostring(prompt.Enabled)
+	if prompt.Enabled then
+		prompt:InputHoldBegin()
+		task.wait(0.1)
+		prompt:InputHoldEnd()
+		task.wait(1.2)
+	end
+	return text .. " -> " .. Drive.context() .. " « " .. player.PlayerGui.RepairUI.Panel.Title.Text .. " »"
+end
+
+function Drive.boardShip()
+	player.Character:PivotTo(Drive.ship():GetPivot() * CFrame.new(-14, 1.25, -2))
+	task.wait(1.5)
+	Drive.press("board")
+	task.wait(1.5)
+	return Drive.context()
+end
+
 return Drive
