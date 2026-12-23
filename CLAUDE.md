@@ -78,6 +78,7 @@ Second système (phase 10), inventé : une étoile bleue, 6 planètes aux ambian
 - **Tout nouvel écran ou action doit fonctionner au clavier/souris, au tactile et à la manette.**
 - Toutes les entrées passent par l'Input Action System (`InputContext`, `InputAction`, `InputBinding`). `Config/Controls` est la source unique des liaisons : chaque action y a une liaison clavier/souris, une manette et une tactile. Un contexte par situation : à pied, en vol, posé, menu, mini-jeu.
 - Au tactile, le HUD prend la disposition compacte de `Theme.touch` (`UIKit.adapt`), mesurée depuis la zone sûre (`UIKit.safeArea`) ; ailleurs, il garde la sienne. Les deux coins du bas sont réservés aux commandes : rien d'autre n'y entre.
+- À pied, les commandes de Roblox (joystick, saut) restent actives et rien de chez nous ne les recouvre. Parler, remettre un colis et réparer une installation passent par une seule `ProximityPrompt`, créée côté client par `QuestController` et coupée à bord ou derrière un panneau ; le serveur contrôle toujours la distance et la quête.
 - Au doigt : cibles de 44 px au moins, dans la zone sûre de l'écran. À la manette : focus visible, B pour fermer.
 - Les commandes affichées suivent l'appareil utilisé (`UserInputService.PreferredInput`). Un texte nomme une commande par `{commande}` (clé de `Controls.keys`), entre crochets pour une invite : `InputController.render` écrit la touche, le bouton de manette, ou rien au tactile. Un texte écrit une seule fois se réécrit sur `InputController.deviceChanged`.
 
@@ -184,9 +185,9 @@ StarterPlayer/StarterPlayerScripts/
       LightingController -- applique à Lighting le profil de la zone affichée ou de l'espace
       UIController       -- construit et met à jour les ScreenGui (sauf RepairUI, QuestUI, MapUI, TutorialUI et le repère de navigation)
       RepairController   -- panneau RepairUI et mini-jeux de réparation côté client (pannes, installations des quêtes)
-      WalkController     -- course à pied (Shift)
+      WalkController     -- course à pied : Shift maintenu au clavier, bascule à la manette (L3) et au tactile
       NavController      -- repère NavMarker : destination en vol, étape de la quête suivie à pied, avec la distance
-      QuestController    -- PNJ ou installation le plus proche et invite [E] (registerTalker), dialogue des donneurs et « ! » au-dessus de ceux qui ont une quête disponible, cristal de l'étape des quêtes à pied (construit QuestUI)
+      QuestController    -- PNJ ou installation le plus proche et sa ProximityPrompt (registerTalker), dialogue des donneurs et « ! » au-dessus de ceux qui ont une quête disponible, cristal de l'étape des quêtes à pied (construit QuestUI)
       JournalController  -- journal de quêtes et rappel de la quête suivie (dans QuestUI)
       MapController      -- carte du système, touche M (construit MapUI)
       TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
