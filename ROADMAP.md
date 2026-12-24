@@ -550,7 +550,7 @@ Règles de ces cases, en plus de celles de la phase :
 
 ## Phase 15 — Déploiement du style
 
-**Attend la validation du rendu semi-réaliste de la Terre (Demande de 14.25) et le choix des méthodes au banc d'essai (Demande de 14.19). Ne pas commencer avant.**
+**Conditions remplies le 2026-12-24 : rendu de la Terre validé, méthode choisie (Blender partout). À commencer quand l'utilisateur le demande.**
 
 But : traiter, zone par zone, tout ce que recense `docs/audit-visuel.md`, avec les méthodes choisies par l'utilisateur et la recette de `docs/style-graphique.md`. 18 zones : 9 dans le système solaire, 9 dans Zelvaris. S'y ajoutent le second vaisseau (15.11) et les PNJ de ces zones (15.12, 15.13).
 
@@ -1028,7 +1028,7 @@ Règles de la phase :
   5. Sur le téléphone, mêmes lieux. Regarder surtout la fluidité au village et au lac, et la lisibilité des enseignes. Noter le modèle et les images/s. Cible : 30 au moins.
   6. Répondre à Claude : le style convient-il pour les autres planètes ? Trop vif, trop simple, trop vide ? Comparer avec `docs/comparaison-terre.md`.
 - [x] (Plus nécessaire le 2026-12-24 : le lieu a été recensé en jeu, après un saut) **Ouvrir le second lieu (Zelvaris) dans une seconde fenêtre de Studio** (14.17) : les 10 zones du système solaire sont recensées dans `docs/audit-visuel.md` ; il manque les 9 zones de Zelvaris, leurs empreintes et la mémoire client de ce lieu. Fermer d'autres programmes avant : il restait environ 2 Go de mémoire libre sur ce PC.
-- [ ] **Choisir une méthode par type d'objet** (14.19) : captures dans `docs/captures/banc-14.19/`, mesures dans `docs/mesure-phase-14.md`. Le travail continue avec la recommandation ; un autre choix rouvre les cases concernées.
+- [x] (Répondu le 2026-12-24 : **Blender partout**, inscrit dans `CLAUDE.md`) **Choisir une méthode par type d'objet** (14.19) : captures dans `docs/captures/banc-14.19/`, mesures dans `docs/mesure-phase-14.md`. Le travail continue avec la recommandation ; un autre choix rouvre les cases concernées.
   - Végétation : recommandé **Blender** (1 947 triangles, 2 pièces, feuillage crédible). `generate_mesh` : 3 996 triangles, feuillage en boules. Creator Store : le plus beau de près, mais 7 000 à 28 000 triangles par arbre complet, et des textures dont la taille n’est pas lisible.
   - Rochers isolés : recommandé **Blender** (990 triangles, 1 pièce). `generate_mesh` : forme trop plate. Creator Store : 1 564 triangles ou plus.
   - Objets reconnaissables : recommandé **Blender**, tous les objets partageant une seule texture ; `generate_mesh` en secours, correct en une seule pièce (5 898 triangles).

@@ -90,7 +90,7 @@ Contrôles : l'ombre au sol vaut 25 à 40 % de la partie éclairée ; moins de 0
 
 ## 4. Fabriquer un modèle
 
-Méthode provisoire, en attendant le choix de l'utilisateur (Demande de 14.19) : **Blender** pour la végétation, les rochers, les objets et les vaisseaux ; `generate_mesh` en secours, pour un objet unique (ex. la lunette de l'observatoire).
+Méthode choisie par l'utilisateur (2026-12-24) : **Blender** pour la végétation, les rochers, les objets et les vaisseaux ; `generate_mesh` en secours, pour un objet unique (ex. la lunette de l'observatoire).
 
 1. Modéliser en studs, origine au centre, normales lissées sur les formes rondes.
 2. Un atlas par famille : bâtiments, objets, feuillage, écorces, roche. 1 024 px au plus, 512 px si l'objet est petit.
