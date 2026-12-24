@@ -1,68 +1,76 @@
 # Style graphique : semi-réaliste (modèle : la Terre)
 
-> **Le style « low-poly stylisé » est abandonné (2026-12-24)**, au profit du style semi-réaliste décrit ici. La partie « Ancienne recette », plus bas, décrit ce qui est encore en place sur la Terre : ne l'applique à aucune nouvelle zone. La case 14.24 la remplacera par la recette complète.
+Référence : la berge du lac de la Terre, herbe en relief, terre et eau. Tout le reste s'accorde avec elle, sans mélanger deux styles. Les valeurs sont celles du jeu. Sources : `Config/Lighting`, `Assets/EarthKit`, `Assets/NpcBodies`, `tools/earth_terrain.luau`, `earth_buildings.luau`, `earth_decor.luau`, `earth_textures.luau`, `npc_classic.luau`.
 
-## Direction semi-réaliste
-
-**Référence** : la berge du lac de la Terre (herbe en relief, terre, eau). Tout le reste doit s'accorder avec elle, sans mélange de deux styles.
+## 1. Règles
 
 | Élément | Règle | Interdit |
 |---|---|---|
-| Sol naturel, collines, montagnes, falaises, affleurements, gros rochers | terrain Roblox texturé (herbe, terre, roche, ardoise, sable, boue, neige…), peint selon la pente et l'altitude | sol en Part unie, relief en maillage à facettes |
-| Zones herbeuses | herbe en relief, comme au bord du lac, y compris au pied des bâtiments | pelouse lisse d'une seule couleur |
-| Sentiers | terre ou gravier, transitions douces avec l'herbe | bord net entre deux couleurs unies |
-| Arbres, buissons, petits rochers isolés | vrais modèles texturés : écorce, feuillage, roche | facettes, aplats de couleur |
-| Bâtiments | matériaux texturés (Concrete, Metal, DiamondPlate, Slate, Asphalt, Wood, Glass…) et `MaterialVariant` partagées | surface visible en SmoothPlastic ou en Plastic uni |
-| Objets reconnaissables | vrais modèles 3D : `generate_mesh`, Creator Store nettoyé de tout script, ou Blender | assemblage de pavés et de cylindres |
-| Murs, dalles, plateformes | primitives permises, avec un matériau texturé | |
-| Vaisseaux | modèles 3D texturés, comportement en vol inchangé | assemblage de primitives, surface unie en SmoothPlastic |
-| PNJ | proportions Roblox R15, tenue cohérente avec le rôle, visages et couleurs variés | accessoires et vêtements superposés en nombre |
+| Sol naturel, collines, montagnes, falaises, gros rochers | terrain Roblox texturé, peint selon la pente et l'altitude | sol en Part unie, relief en maillage |
+| Zones herbeuses | herbe en relief par touffes, y compris au pied des bâtiments | pelouse lisse d'une seule couleur |
+| Sentiers | terre ou gravier peints dans le terrain, bords fondus | dalle posée, bord net |
+| Arbres, buissons, petits rochers | vrais modèles texturés | aplats de couleur, facettes visibles |
+| Bâtiments | kit texturé, teintes sobres | surface visible en SmoothPlastic ou en Plastic |
+| Objets reconnaissables | vrai modèle 3D en une pièce | assemblage de pavés et de cylindres |
+| Murs, dalles, plateformes, meubles simples | primitives permises, avec un matériau texturé | |
+| Vaisseaux | modèle 3D texturé, vol inchangé | |
+| PNJ | **style Roblox classique**, une tenue par rôle, 1 ou 2 accessoires simples | corps ou têtes réalistes, vêtements superposés |
 
-**Règle des rochers** :
+**Rochers** : falaise, affleurement ou rocher de plus de 10 studs environ : terrain (Rock, Slate). Rocher isolé plus petit : modèle.
 
-- falaise, affleurement, rocher intégré au relief, ou rocher de plus de 10 studs environ : **terrain** (roche, ardoise), pour garder la même texture que le sol ;
-- rocher isolé plus petit : **modèle**, fait avec la méthode retenue au banc d'essai (14.19).
+Chaque astre a ses propres matériaux : pas d'herbe partout.
 
-Chaque astre a ses propres matériaux : pas d'herbe partout (phase 15).
+## 2. Terrain
 
-**À compléter par la phase 14** :
+Une cellule mesure 4 studs. Le sol plat est à Y = 20 000 exactement sous tout ce qui est posé. Tout s'écrit en une fois par `tools/earth_terrain.luau` (138 138 cellules pour la Terre), jamais à la main.
 
-- méthode par type d'objet : banc d'essai (14.19), choix de l'utilisateur ;
-- recette des PNJ (tenue par rôle, source des vêtements, nombre d'accessoires, coût d'un PNJ) : 14.22, reprise dans les autres zones par la phase 15 ;
-- cibles téléphone, images/s et mémoire client : 14.23. D'ici là, cibles provisoires de la phase 13 : 55 images/s en émulation, 30 sur un vrai téléphone, 150 Mo de textures ; la mémoire client totale est mesurée en 14.17, pas encore de cible ;
-- matériaux par type de sol, règles de pente et d'altitude, variantes, règles d'optimisation : 14.24.
+### Matériaux de la Terre
 
----
+Une couleur se donne à un **emplacement** (`Terrain:SetMaterialSlot`), jamais au matériau entier : les autres zones garderaient la teinte.
 
-# Ancienne recette (low-poly, abandonnée)
+| Emplacement | Matériau | RGB | Emploi |
+|---|---|---|---|
+| 10 | Grass | 106,140,68 | touffes à brins |
+| 23 | Grass | 122,150,76 | touffes à brins, plus claires |
+| 24 | LeafyGrass | 96,118,60 | herbe sombre, sans brins |
+| 30 | LeafyGrass | 112,142,70 | prairie sans brins, versants |
+| 25 | Ground | 124,102,74 | terre, pied des bâtiments, rebords |
+| 26 | Ground | 158,144,120 | gravier : sentiers, places, plateforme |
+| 12 | Sand | 206,184,138 | berge |
+| 11 | Rock | 146,136,118 | falaises, affleurements |
+| 29 | Rock | 178,164,138 | strates claires |
+| 27 | Slate | 120,111,97 | bandes sombres des parois |
+| 28 | Snow | 232,236,240 | sommets |
 
-Restent utiles pour la suite : la lumière (section 2), les règles de placement (section 6) et les pièges (section 8). La palette, le kit, les matériaux et le relief (sections 1, 3, 4 et 5) seront remplacés.
+Écriture : `Terrain:WriteVoxelChannels(région, 4, { SolidMaterialIndex = …, SolidOccupancy = … })`, où l’index est le numéro d’emplacement. Procéder par tuiles, avec un `task.wait()` entre deux.
 
-Cette partie décrit le style posé sur la Terre par les cases 14.1 à 14.16. Les valeurs sont celles du jeu. Sources : `Config/Lighting`, `ServerStorage/Assets/EarthKit`, `MaterialService`, `assets/blender/palette.json`, `tools/earth_terrain.luau`, `tools/earth_buildings.luau`, `tools/earth_decor.luau`.
+Les teintes sont ternes exprès : une couleur vive efface la texture.
 
-**L'idée en une phrase** : des volumes simples à facettes, des aplats de couleur vifs, une lumière de jour franche, et peu de modèles différents copiés beaucoup de fois.
+- **Brins d'herbe** : `GrassLength` 0,3, sur des touffes seulement, à 4 studs au moins des portes, bancs et autres objets bas : elles les cachent. Partout, ils coûtaient trop d'images/s. Au tactile, le jeu les retire (`Config/Effects`) : ils ajoutent jusqu'à 39 % de triangles.
+- **Sentiers** : 3,5 studs de demi-largeur, en gravier, tracés d'un lieu à l'autre.
+- **Eau** : niveau 1 stud sous la plaine, fond à 6,5 ; couleur 36,170,188 ; transparence 0,45.
 
-## 1. Palette
+### Peindre un relief
 
-Une seule texture (`rbxassetid://103905914862233`) sert à tout le kit. Codes RGB :
+Pente mesurée sur 4 colonnes, plus un bruit de 16° au maximum pour casser les lignes. On applique la première règle vraie :
 
-| Rôle | Couleurs |
+| Condition | Matériau |
 |---|---|
-| Murs | off_white 236,234,226 · beige 218,202,170 · light_blue 124,180,236 · light_gray 200,205,210 |
-| Toits, enseignes, portes | blue 54,112,196 · night_blue 34,48,86 · turquoise 38,184,180 · coral 246,122,102 · tile_red 176,80,62 · anthracite 52,58,70 |
-| Accents | yellow 250,206,72 · hazard_yellow 255,206,24 · orange 244,142,52 · red 212,60,58 |
-| Socles, cadres | dark_gray 96,104,118 · mid_gray 148,155,166 · soft_black 30,32,38 |
-| Métal | light_metal 198,208,220 · metal 142,154,170 · dark_metal 86,96,112 |
-| Vitres (opaques) | glass_sky 140,206,244 · glass_dark 42,78,132 · glass_warm 255,212,128 |
-| Bois | wood_light 208,164,108 · wood_mid 166,118,72 · wood_dark 112,76,50 · trunk 122,88,62 |
-| Sol et pierre | grass 122,188,80 · sand 224,198,140 · stone_light 190,186,176 · stone_mid 148,144,138 · stone_dark 104,100,100 |
-| Végétation | leaf_light 150,208,86 · leaf_mid 96,172,74 · leaf_dark 60,128,66 · fir_green 42,100,80 |
-| Fleurs | flower_pink 244,138,182 · flower_white 248,246,242 · flower_purple 162,112,210 |
-| Lueurs | cyan_glow 112,244,255 · lamp_glow 255,236,176 · green_glow 128,255,162 |
+| plus de 101 studs de haut (± 14) et pente sous 56° | neige |
+| à moins de 10 studs du bord de la falaise | roche ou terre, par taches |
+| pente sous 35° | prairie sans brins |
+| pente de 35 à 45° | terre et prairie mêlées |
+| au-delà | roche, avec des bandes d'ardoise |
 
-Règle : un bâtiment = une couleur de mur claire, une couleur de toit vive, socle et cadres sombres. Deux voisins n'ont pas le même toit.
+Entre 60 et 100 studs de haut, les seuils de pente baissent de 0 à 9° : l'herbe se raréfie en montant.
 
-## 2. Lumière
+### Forme du bord
+
+Pied de falaise entre 322 et 356 studs du centre, crête entre 31 et 66 studs, versant derrière. La paroi rentre de 0,26 stud par stud de haut : on ne peut pas la gravir. Le relief est creux (coque de 14 studs) et son dos n'est pas construit. 24 parois invisibles, cachées dans la roche, servent de filet. Collines : 46 à 80 studs de large, 8 à 13 de haut.
+
+La zone porte les Attributes `TerrainMin` et `TerrainMax` : le client retire ce terrain quand une autre zone est affichée.
+
+## 3. Lumière
 
 Profil de la zone dans `Config/Lighting` ; `LightingController` le pose et le retire. Rien n'est réglé en Edit.
 
@@ -78,114 +86,165 @@ Profil de la zone dans `Config/Lighting` ; `LightingController` le pose et le re
 | Bloom | Intensity 0,35 · Size 20 · Threshold 1,8 |
 | SunRays | Intensity 0,06 · Spread 0,6 |
 
-Contrôles : l'ombre au sol vaut 25 à 40 % de la partie éclairée (Terre : 35 %) ; moins de 0,2 % de pixels brûlés sur chaque vue.
+Contrôles : l'ombre au sol vaut 25 à 40 % de la partie éclairée ; moins de 0,2 % de pixels brûlés sur chaque vue. Néons sombres seulement (152,132,92 au chaud, 104,140,156 au froid) : un Néon clair brûle en plein jour.
 
-## 3. Kit
+## 4. Fabriquer un modèle
 
-40 `MeshPart` à plat dans `Assets/EarthKit`. On les clone, on ne les modifie jamais. L'origine est au centre.
+Méthode provisoire, en attendant le choix de l'utilisateur (Demande de 14.19) : **Blender** pour la végétation, les rochers, les objets et les vaisseaux ; `generate_mesh` en secours, pour un objet unique (ex. la lunette de l'observatoire).
 
-- `EK_` (bâtiment) et `EP_` (accessoires) : `SurfaceAppearance` en `AlphaMode` Overlay. `MeshPart.Color` colore les murs, toits et portes ; cadres et vitres gardent leur couleur.
-- `EN_` (nature) et `ER_` (relief) : `TextureID`. `Color` n'a aucun effet : on varie l'échelle (0,8 à 1,3) et le lacet.
+1. Modéliser en studs, origine au centre, normales lissées sur les formes rondes.
+2. Un atlas par famille : bâtiments, objets, feuillage, écorces, roche. 1 024 px au plus, 512 px si l'objet est petit.
+3. Exporter en FBX dans `assets/blender/`, puis importer. L'import tourne les pièces de 180° : mesurer le sens de chacune.
+4. Ranger le gabarit dans `Assets/EarthKit`. On le clone, on ne le modifie jamais.
+5. Poser `CollisionFidelity` une fois le maillage chargé, puis la relire. Box par défaut, Hull pour un volume simple, PreciseConvexDecomposition seulement pour ce qu'on traverse (mur à porte) ou contourne de près (tronc, fontaine).
 
-| Pièce | Taille (L × H × P) |
+**Repères de coût** : arbre 2 pièces et environ 2 000 triangles ; rocher 1 pièce et 1 000 ; objet 1 pièce ; vaisseau 6 011 triangles.
+
+### Images
+
+- **Deux façons d'habiller une pièce** : `SurfaceAppearance` (couleur, relief, métal) ou `TextureID` (couleur seule). La Terre et le Pionnier sont en `TextureID`.
+- **Pourquoi** : une image envoyée le jour même n'a pas encore sa version compressée (KTX2). `SurfaceAppearance` reste alors grise ; `TextureID` se rabat sur l'image d'origine. `tools/earth_textures.luau` passe de l'un à l'autre (`MODE`).
+- `TextureID` ignore `MeshPart.Color`. Il faut donc une image par teinte de bâtiment (5 pour la Terre), et une pièce à recolorer, comme une livrée, n'a pas d'image : seulement le matériau Metal.
+- **Après un clone** : les gabarits du kit gardent leur `SurfaceAppearance`. La retirer et donner à la pièce l’image de sa famille (liste dans `tools/earth_textures.luau`), sinon elle reste grise.
+- **Feuillage** : image avec transparence, `Transparency` = 0,02 pour que les feuilles se découpent, `CastShadow` gardé.
+- Si une image reste grise en test, la lire une fois en Edit ; ne pas la précharger par `PreloadAsync`, qui fige l'échec.
+
+## 5. Bâtiments
+
+Kit `EK_`, assemblé par `tools/earth_buildings.luau` : murs de 8, 16 et 24 studs (12 de haut, 1,5 d'épaisseur), avec porte, fenêtre ou baie ; angle, corniche, toit plat et toit en pente, auvent, coupole, serre, porte de hangar, cabine de tour.
+
+Repère : sol à y = 0, façade vers -Z.
+
+1. Murs avant et arrière sur toute la largeur ; ceux des côtés tiennent entre eux. Face travaillée des murs, portes et corniches vers +Z : les tourner de 180°.
+2. Un angle à chaque coin, corniche à y = 12,6, puis le toit. Sans corniche, descendre le toit en pente de 1,2 stud.
+3. Visitable : dalle à +0,4, ouverture de 5 × 9 au moins, 5 studs de passage.
+4. Une enseigne et un détail de métier : la silhouette doit suffire à reconnaître le lieu.
+5. Une pièce ne s'étire que de 0,8 à 1,3. Deux faces ne sont jamais coplanaires : 0,02 à 0,05 stud d'écart.
+
+| Teinte de mur ou de toit | RGB |
 |---|---|
-| EK_Wall8, 16, 24 · WallDoor8 · WallWindow8, 16 · WallBay16, 24 | largeur × 12 × 1,5 (ouverture de porte 5 × 9) |
-| EK_Corner · EK_Cornice24 | 2 × 12 × 2 · 24 × 1,2 × 2 |
-| EK_RoofFlat · EK_RoofGable | 24 × 2 × 24 · 24 × 8 × 18 |
-| EK_Door · EK_Floor · EK_LightStrip | 5 × 9 × 0,5 · 24 × 1 × 24 · 8 × 0,4 × 0,4 |
-| EK_Awning · EK_Dome · EK_HangarDoor | 12 × 2,5 × 5 · 24 × 12 × 24 · 40 × 20 × 1,5 |
-| EK_TowerCab · EK_Greenhouse | 28 × 14 × 28 · 32 × 14 × 20 |
-| EP_Lamppost · Bench · Crate · Antenna · Sign · Barrier | 2 × 10 × 2 · 6 × 3 × 2,4 · 4 × 4 × 4 · 4 × 12 × 4 · 4 × 7 × 0,8 · 8 × 3,5 × 0,6 |
-| EN_TreeRound · TreePine · TreeBirch | 12 × 18 × 12 · 9 × 20 × 9 · 8 × 16 × 8 |
-| EN_BushRound · BushFlower | 5 × 3 × 5 · 5 × 3 × 4 |
-| EN_RockSmall · RockMedium · RockLarge | 3 × 2 × 3 · 7 × 5 × 6 · 14 × 11 × 12 |
-| ER_MountainA · B · C | 130 de large, 90 de profondeur, 95 · 72 · 108 de haut |
-| ER_HillA · HillB | 70 × 12 × 52 · 44 × 8 × 38 |
+| blanc cassé | 226,222,212 |
+| beige | 200,186,160 |
+| gris bleuté | 170,182,190 |
+| brique | 142,74,58 |
+| ardoise | 66,76,88 |
 
-**Assembler un bâtiment de 24 × 16** (repère : sol à Y = 0, façade vers -Z) :
+Deux voisins n'ont pas la même paire mur et toit. Les couleurs vives restent à la signalisation (jaune 232,188,40, rouge 172,60,48).
 
-1. Murs : axes à x = ±12 et z = ±8, centre à Y = 6. Façade à lacet 0, arrière 180, côté x = -12 à +90, côté x = +12 à -90. Les murs avant et arrière couvrent toute la largeur ; ceux des côtés tiennent entre eux.
-2. Angles aux 4 coins (`Color` laissée blanche) ; corniche à Y = 12,6, facultative.
-3. Toit plat 22 × 2 × 14 à Y = 13, ou toit en pente 27 × 8 × 20,4 à Y = 17,2 au-dessus d'une corniche. **Sans corniche, le toit en pente descend à Y = 16**, sinon un jour de 1,2 stud reste visible.
-4. Porte à Y = 4,5. Bâtiment visitable : pas de porte, dalle dont le dessus est à +0,4, ouverture de 5 × 9 au moins, circulation de 5 studs.
-5. Auvent : lacet 180, centre à Y = 10,4 et 3,25 studs devant l'axe du mur ; `Color` donne la couleur des bandes (coral ou yellow), l'autre bande reste blanche.
-6. Une enseigne (`SurfaceGui` sur une Part) et un détail de métier : la silhouette doit suffire à reconnaître le lieu.
+**Variantes de matériau** (`MaterialService` du lieu) : `Earth_Tarmac` (Asphalt, plateforme), `Earth_Concrete` (Concrete, socles), `Earth_Metal` (Metal, tôles), motif de 16 studs. Trois suffisent. Aucun matériau de base n'est remplacé : il changerait toutes les zones.
 
-Règles : une pièce ne s'étire que de 0,8 à 1,3 en largeur. Les faces peu regardées sont des Parts pleines (12 triangles). Deux faces ne sont jamais coplanaires : 0,02 à 0,05 stud d'écart. `CastShadow` est coupé sur ce qui mesure moins de 12 studs.
+## 6. Placement du décor
 
-**Sens** : face travaillée vers -Z pour les murs et la porte ; vers **+Z** pour l'auvent, la coupole, l'entrée de la serre, la porte de hangar, le panneau et la falaise des montagnes. Il faut donc les tourner de 180°.
+Terre, 700 studs de large : 40 arbres (3 essences), 14 buissons, 4 rochers isolés, 9 lampadaires, 6 bancs, 10 caisses, 8 barrières, 6 antennes, 4 panneaux.
 
-**Banc** : à lacet 0, le dossier est du côté -Z et l'assise regarde +Z.
+- En bosquets de 2 à 5, jamais semés régulièrement. Pins et chênes en lisière, bouleaux et fleurs près des habitations et de l'eau.
+- Un quartier = une ambiance : barrières et caisses à l'astroport, bancs et fleurs au village, antennes au quartier technique.
+- Le pied de chaque pièce se pose sur le terrain trouvé par un rayon.
+- Un arbre = un tronc et un feuillage, chacun avec son décalage par rapport au pied (`TREE_PARTS` dans `tools/earth_decor.luau`).
+- Échelle de 0,65 à 1,3 et lacet varié : trois modèles suffisent.
+- Rien dans les 15 emplacements (26 × 28), à moins de 8 studs d'un PNJ ou d'un point d'intérêt, de 6 d'un ramassage, ni sur un chemin.
+- Marquages au sol : un seul `SurfaceGui`, éléments groupés par `ZIndex`.
 
-**Lampadaire** : `EP_LamppostLight` à +3,9 du centre de `EP_Lamppost`.
+## 7. Vaisseaux
 
-## 4. Matériaux
+- Le modèle visible est à part de la physique : les anciennes Parts restent, invisibles, avec leur masse et leurs collisions. Le vol ne change pas.
+- Même `PrimaryPart`, même siège, mêmes attachments (`Config/Flight.names`), aux mêmes positions. Une seule assembly.
+- Coque en un maillage texturé. Pièces de livrée séparées, sans image, en Metal. Verrière en Glass, à part.
+- Contrôler masse, centre de masse, vitesse, consommation, pannes, livrées et 15 vaisseaux posés.
 
-Par défaut, `SmoothPlastic`. Chaque matériau de plus coûte un appel de dessin.
+## 8. PNJ
 
-| Variante (`MaterialService`) | Base | Studs par motif | Emploi et couleur de la Part |
-|---|---|---|---|
-| Earth_Tarmac | Asphalt | 16 | plateforme 116,124,138 |
-| Earth_Concrete | Concrete | 16 | chemins 232,214,176 · place 240,226,194 · socle 214,216,218 |
-| Earth_Metal | Metal | 16 | cuves 240,243,248 · fusée et éoliennes 244,246,250 |
-| Earth_Lawn | LeafyGrass | 32 | sol et pelouse du terrain 122,188,80 |
+**Seul le décor est semi-réaliste.** Les personnages gardent le style Roblox (décision de l'utilisateur, 2026-12-24) :
 
-La texture est presque blanche : la couleur vient de la Part. Aucun matériau de base n'est remplacé (`SetBaseMaterialOverride` interdit) : il changerait toutes les zones. Néons : couleurs sombres seulement (152,132,92 au chaud, 104,140,156 au froid, 196,168,104 pour les lampadaires) ; un Néon clair brûle.
+- proportions et visages classiques, comme les avatars des joueurs ; ni corps ni tête réalistes, pas de `generate_avatar` ;
+- pas de vêtements superposés (« layered ») ;
+- le rôle se reconnaît aux couleurs de la tenue et à **un ou deux accessoires simples** (casque, casquette, toque, écharpe, coiffure).
 
-## 5. Sol, relief et terrain
+Recette, avec `tools/npc_classic.luau` :
 
-- Sol plat : des Parts en `Earth_Lawn`, RGB 122,188,80. Il se perce là où il y a du terrain.
-- Terrain Roblox : petites surfaces seulement (le lac, environ 100 × 100 studs, 2 220 cellules). Un terrain de zone entière coûte 224 000 triangles en qualité 1.
-- Emplacements : 10 herbe à brins, 11 roche, 12 sable, 13 pelouse sans brins. Les couleurs passent par `SetMaterialSlot`.
-- Attributes `TerrainMin` et `TerrainMax` sur la zone : le client retire ce terrain quand une autre zone est affichée.
-- Raccord invisible : même variante et même couleur des deux côtés, bords du trou alignés sur le motif de 32 studs, terrain 0,02 stud sous les Parts.
-- Bord : anneau de 18 montagnes (3 modèles, rayon 370, tous les 20°), puis 9 collines et des rochers au pied. Il remplace un mur : aucun passage.
+1. **Corps** : R6 classique, 6 parts, couleur de peau variée, visage Roblox.
+2. **Tenue** : `Shirt` et `Pants` classiques, dessinés par le code (585 × 559 px) puis envoyés. Un pantalon sert à plusieurs PNJ.
+3. **Accessoires** : articles classiques du créateur Roblox, par les champs `HatAccessory`, `HairAccessory`, `FaceAccessory` et `NeckAccessory` de `HumanoidDescription`. Les coiffures récentes, en couches, ne tiennent pas sur un corps R6.
+4. **Nettoyage** : ni script, ni son, ni articulation ; tout est ancré, sans collision, contact ni requête ; `EvaluateStateMachine` coupé ; `PrimaryPart` = `Torso`.
+5. **Ranger** dans `Assets/NpcBodies`, puis citer le nom du modèle dans `appearance` (`Config/Npcs`). Sans `appearance`, le PNJ garde le gabarit coloré par `look`. Un nom inconnu est signalé dans la console et ne bloque rien.
 
-## 6. Densité du décor
-
-Pour 700 studs de large : 40 arbres (3 modèles), 17 buissons, 16 rochers, 9 lampadaires, 6 bancs, 10 caisses, 8 barrières, 6 antennes, 4 panneaux.
-
-- En bosquets de 2 à 5, jamais semés régulièrement. Pins et arbres ronds en lisière, bouleaux et fleurs près des habitations et de l'eau.
-- Un quartier = une ambiance : barrières et caisses à l'astroport, bancs et fleurs au village, antennes et rochers au quartier technique.
-- Rien dans les 15 emplacements (26 × 28), à moins de 8 studs d'un PNJ ou d'un point d'intérêt, à moins de 6 d'un ramassage, ni sur un chemin.
-- Marquages au sol : un seul `SurfaceGui`, sans part, éléments groupés par `ZIndex` (73 appels au lieu de 125).
-
-## 7. Budgets
-
-| | Ordinateur (qualité 21) | Téléphone (qualité 1) |
+| PNJ de la Terre | Tenue | Accessoires |
 |---|---|---|
-| Parts de la zone, PNJ compris | 600 | 600 |
-| Appels de dessin | | 80 |
-| Triangles à l'écran | | 40 000 |
-| Textures | | 150 Mo |
-| Images/s | baisse de 15 % au plus | 55 au moins |
-| Particules d'ambiance | 150 par seconde | 60 par seconde |
+| Capitaine Dubois | uniforme bleu nuit, galons | casquette |
+| Léa, mécanicienne | combinaison orange à bandes | coiffure |
+| Sofiane, océanographe | haut bleu-vert | coiffure |
+| Awa, agente de piste | gilet jaune | casquette |
+| Amadou, cuisinier | veste blanche, liseré rouge | toque |
+| Ingrid, chercheuse | blouse blanche | coiffure |
+| Mateo, horticulteur | chemise et salopette | chapeau de paille |
+| Priya, marchande | tunique jaune, gilet rouge | coiffure |
+| Kenji, instituteur | gilet, cravate | lunettes, coiffure |
+| Ronan, batelier | marinière, cuissardes jaunes | bonnet, barbe |
+| Yasmine, contrôleuse | chemise blanche | casque audio, coiffure |
+| Lucien, guide d'expo | veste, écharpe | béret, écharpe |
+| Nia, prévisionniste | coupe-vent bleu ciel | coiffure |
+| Diego, magasinier | chemise de travail | casque de chantier |
+| Hanna, factrice | veste bleue à bande jaune | coiffure |
 
-Répartition des triangles en qualité 1 : terrain 14 000, bâtiments 9 000, végétation et relief 7 000, accessoires 3 000, reste 7 000. Une pièce : 200 triangles au plus. Un modèle copié 100 fois = 1 appel, même avec des teintes différentes ; 10 modèles = 10 appels.
+**Budget des PNJ d'une zone (15 PNJ), en émulation téléphone** :
 
-## 8. Pièges
+| Mesure | Budget | Terre |
+|---|---|---|
+| Mémoire (`GraphicsTexture` + `GraphicsTextureCharacter`) | 10 Mo au plus | 6,7 Mo |
+| Parts | 120 au plus, 8 par PNJ | 109 |
+| Triangles, tous les PNJ à l'écran | 25 000 au plus | 20 900 |
 
-- `TextureID` ignore la transparence de la case de teinte : il faut `SurfaceAppearance` en Overlay pour colorer une pièce.
-- `CollisionFidelity` posée avant le chargement du maillage est perdue : la reposer ensuite, puis la relire.
-- Une vitre en `Glass` qui n'est pas un pavé coûte plusieurs appels (pignons de la serre : 14 ; en `SmoothPlastic` : 2).
+Mesurer par écart dans une même séance, avec puis sans les PNJ, après les avoir tous affichés de près : une image jamais affichée ne compte pas. Les corps réalistes abandonnés prenaient 23,4 Mo en images de 512 px et 70,7 Mo en 1 024 px.
+
+## 9. Cibles téléphone
+
+Une cible non tenue fait alléger la zone ; elle ne se relève pas.
+
+| Mesure | Cible | D'où vient le chiffre |
+|---|---|---|
+| Images/s, Galaxy A06 émulé, qualité 1 | 55 au moins | notre budget (phase 13) ; Roblox vise 60 images/s, soit 16,67 ms par image [1] |
+| Images/s, vrai téléphone | 30 au moins | notre choix, à vérifier par l'utilisateur |
+| 99e centile du temps d'image, en émulation | 33,3 ms au plus | notre choix : jamais moins de 30 images/s hors 1 % des images |
+| Mémoire des textures | 150 Mo au plus | notre budget (13.13) ; Roblox ne publie pas de chiffre |
+| Taille d'une texture | 1 024 px au plus, 512 px dès que possible | une image de 1 024 px coûte 4 fois celle de 512 px [2] |
+| Appels de dessin, triangles | 80 et 40 000, repères | nos repères ; l'exemple de Roblox est bien plus haut : 1 000 et 1 000 000 [1] |
+
+- **Mémoire client totale** : pas de cible en Mo dans Studio. La valeur lue y comprend l'éditeur, plus de 2 Go (skill `roblox-performance`). On suit les catégories (textures, maillages, terrain) et l'écart avec la mesure précédente. Le total se juge sur un vrai téléphone : environ 60 % des joueurs Android ont 2 à 4 Go de mémoire [3], et Roblox ne publie pas de seuil de plantage.
+- L'émulation reproduit l'écran et la qualité, pas la puissance : le processeur reste celui du PC.
+
+Sources : [1] https://create.roblox.com/docs/performance-optimization/design · [2] https://create.roblox.com/docs/performance-optimization/improve · [3] https://create.roblox.com/docs/performance-optimization/test-on-hardware
+
+## 10. Règles d'optimisation
+
+- Peu de modèles, beaucoup de copies : un modèle copié 100 fois coûte un appel de dessin, tant que son image est la même.
+- Un atlas commun plutôt qu'une image par objet ; 3 variantes de matériau au plus par zone.
+- `CastShadow` seulement au-dessus de 12 studs environ, et sur les arbres.
+- `CanTouch` coupé partout. `CanCollide` et `CanQuery` coupés sur les petites pièces (lanterne, volant, tuyau) ; une caisse, un banc ou un pupitre reste solide.
+- 6 lumières dans la zone ; seuls les 3 émetteurs les plus proches de la caméra sont allumés.
+- 600 parts par zone, PNJ compris. Sur PC, baisse de 15 % d'images/s au plus par rapport à la mesure d'avant.
+
+## 11. Pièges
+
+- Une vitre en `Glass` qui n'est pas un pavé coûte plusieurs appels de dessin.
 - Ne jamais copier ni retirer le terrain au démarrage, caméra dans l'espace : il n'est pas encore reçu en entier.
-- `Terrain.Decoration` ne s'écrit pas en jeu : au tactile, l'emplacement à brins prend le matériau de la pelouse.
-- `generate_material` est en panne : les textures raccordables viennent de Blender, envoyées dans un FBX.
-- Sur ce PC, les images/s dérivent jusqu'à 10 % : mesurer la Lune dans la même séance.
+- `Terrain.Decoration` ne s'écrit pas en jeu : au tactile, l'emplacement à brins prend le matériau de la prairie.
+- `Material` reste visible sous une image absente : donner à chaque gabarit un matériau texturé, jamais Plastic.
+- Sur ce PC, les images/s dérivent jusqu'à 10 % : mesurer la Lune dans la même séance, et prendre la médiane de 3 passages.
+- L'éclairage d'Edit est celui de l'espace : juger une zone de jour en test, jamais en Edit.
 
-## 9. Refaire une autre planète
+## 12. Refaire une autre planète
 
-1. Prendre les photos et mesures « avant » (`tools/photo_tour.luau`, `tools/perf_bench.luau`) et l'empreinte des zones (`tools/zone_print.luau`).
-2. Écrire son profil de lumière dans `Config/Lighting` (section 2) et contrôler l'ombre et les pixels brûlés.
-3. Choisir 2 couleurs de murs, 3 de toits et 1 accent dans la palette ; ajouter au plus 3 couleurs propres à la planète.
-4. Sol et bord (section 5), puis bâtiments (section 3), chemins et matériaux (section 4), décor (section 6).
-5. Après chaque étape : `tools/zone_check.luau`, empreintes des autres zones, qualité 1.
-6. Refaire les photos aux mêmes positions et comparer.
+1. Photos et mesures « avant » (`tools/photo_tour.luau`, `tools/perf_bench.luau`) et empreintes (`tools/zone_print.luau`).
+2. Profil de lumière dans `Config/Lighting` (section 3).
+3. Terrain (section 2) : choisir 6 à 11 emplacements libres, garder les règles de pente, changer les matériaux.
+4. Bâtiments (section 5), objets et décor (section 6), PNJ (section 8).
+5. Après chaque étape : `tools/zone_check.luau`, empreintes des autres zones, contrôle en qualité 1.
+6. Photos aux mêmes positions, puis comparaison.
 
-Ce qui change :
+### Ce qui change selon le lieu
 
-- **Sol sans vie (Lune, Mars, Mercure)** : ni végétation ni lac ; rochers et relief seuls. Le relief `ER_` a de l'herbe dans sa texture et ne se teinte pas : il faut en exporter une version de roche nue depuis Blender.
-- **Station (Vénus, géantes gazeuses)** : ni sol ni montagnes ; garde-corps, plateforme en `Metal`, bâtiments compacts, lumière d'espace ou de nuages.
-- **Second lieu** : le kit et la config arrivent par les packages, une fois ceux-ci republiés. Les **variantes de matériau, le terrain et les réglages d'eau ne sont pas dans les packages** : il faut les recréer dans ce lieu.
-
-**Essai du 2026-12-24** : une maison de 24 × 16, son chemin, deux arbres, un buisson, un lampadaire et un banc refaits avec ce seul document ([capture](captures/essai-style-14.15.jpg)), puis supprimés. Les manques trouvés sont ajoutés ci-dessus : hauteur du toit sans corniche, teinte et place de l'auvent, sens du banc, couleurs des sols.
+| Lieu | À changer |
+|---|---|
+| Sol sans vie (Mars, Mercure, Lune) | ni herbe, ni eau, ni arbre : Sand, Ground, Basalt, Rock, Slate ou Salt selon l'astre. Cratères et éboulis en terrain. L'intérêt vient du relief, des rochers et des traces au sol. En extérieur, combinaison dessinée sur la tenue et casque léger (section 8). |
+| Station (Vénus, géantes) | aucun terrain. Ponts en DiamondPlate, Metal et Concrete, garde-corps, modules texturés. La végétation reste en bac ou en serre. |
+| Second lieu (Zelvaris) | `Assets` et `Shared` arrivent par les packages. Le terrain, les emplacements de matériaux et les `MaterialVariant` appartiennent au lieu : relancer les scripts dans le second lieu. |
