@@ -327,3 +327,50 @@ Sur la Lune, terrain de la Terre retiré : GraphicsTerrain 32,1, TerrainVoxels 1
 Étalés sur plusieurs images (`Flight.terrainSlice`, `terrainBudget`) : 0,9 à 1 s chacun, image la plus longue 31 ms (47 ms après 19 inversions rapides, 51 ms avec un atterrissage en fondu). Cellules identiques avant et après. Mesuré avant la dernière passe sur la crête.
 
 Captures : `docs/captures/terre-semi-realiste/14.18/` (6 vues PC et `phone-*`).
+
+## 14.19 — Banc d’essai des modèles (2026-12-24)
+
+| Modèle | Méthode | Origine (asset) | Parts | Triangles | Textures | Mémoire des textures (calcul) | Appels de dessin |
+|---|---|---|---|---|---|---|---|
+| Arbre | generate_mesh | 140299562168134 | 1 | 3 996 | 1 (1 024) | 1,3 Mo | 1 |
+| Arbre | Creator Store | 96924659951632 (Stridity_1234) | 2 | 8 633 | 4 (taille illisible) | non connue | 2 |
+| Arbre | Blender | 127821779048715 | 2 | 1 947 | 3 (1 024 et 2 × 512 × 1 024) | 2,7 Mo | non relevé |
+| Rocher | generate_mesh | 101215130780001 | 1 | 1 166 | 1 (1 024) | 1,3 Mo | 1 |
+| Rocher | Creator Store | 117784609380408 (r4y_fx76) | 2 | 1 564 | 4 (3 × 1 024, 1 de 4) | 4,0 Mo | 1 |
+| Rocher | Blender | 118882556109114 | 1 | 990 | 3 (512) | 1,0 Mo | non relevé |
+| Module lunaire | generate_mesh | 128060289813695 | 1 | 5 898 | 1 (1 024) | 1,3 Mo | 1 |
+| Module lunaire | Creator Store | 3505316709 (moven_tosh) | 516 | 24 470 | 0 | 0 | 20 |
+| Module lunaire | Blender | 127079384126603 | 2 | 4 303 | 4 (1 024) | 5,3 Mo | non relevé |
+
+- 0 script dans les 9 modèles. Écartés après essai : 5 autres arbres, 1 rocher et 1 module du Creator Store (1 564 à 27 696 triangles).
+- Mémoire des textures : calculée (1 octet par pixel compressé, mipmaps comprises), pas mesurée ; celle des maillages est négligeable à cette échelle. Les cartes PBR de Blender ne servent pas pour l’instant (voir ci-dessous) : une seule image par matériau est affichée.
+- Captures : `docs/captures/banc-14.19/` (ensemble, trois modèles à 50 studs, chacun à 10 studs, en qualité 21 et 1). Prises dans l’éditeur, sous l’éclairage de jour de la Terre remis ensuite à l’identique. À 50 studs, de gauche à droite : generate_mesh, Creator Store, Blender.
+- **Images envoyées le jour même** : Roblox n’a pas encore produit leur version compressée (KTX2). `SurfaceAppearance` reste grise ; `TextureID` se rabat sur l’image d’origine, parfois après un premier échec.
+- Recommandation : **Blender** pour les quatre types d’objets ; `generate_mesh` en secours pour un objet unique. Le banc est retiré de `Workspace`.
+
+## 14.21 — Bâtiments, nature et objets (2026-12-24) — provisoire, à rejouer textures visibles
+
+Relevés faits alors que les SurfaceAppearance du nouveau kit s'affichaient encore grises dans Studio : avec les textures (et la transparence des feuillages), les valeurs peuvent changer. Zone : 360 parts au moment des relevés (493 en jeu avec les PNJ), 357 après la dernière retouche (trois pupitres à la place de boîtes). Processeur et carte graphique du PC, y compris en émulation. Trois passages, médiane.
+
+### Ordinateur (1365 × 768)
+
+| Vue | 14.13, qualité 21 | 14.21, qualité 21 | Écart à 14.13 | Appels, qualité 21 : scène + ombres | Triangles, qualité 21 : scène + ombres | 14.21, qualité 10 |
+|---|---|---|---|---|---|---|
+| Terre, tour | 38,9 | 33,8 | -13 % | 203 + 477 | 377 666 + 1 199 273 | 54,2 |
+| · arrivée | 40,7 | 36,8 | -10 % | 193 + 371 | 322 214 + 909 633 | 60,0 |
+| · plateforme | 39,4 | 38,7 | -2 % | 148 + 72 | 245 267 + 197 832 | 60,0 |
+| · village | 41,2 | 37,2 | -10 % | 130 + 0 | 209 222 + 0 | 60,0 |
+| · lac | 40,2 | 35,6 | -11 % | 104 + 0 | 179 758 + 0 | 55,7 |
+| · intérieur | 39,9 | 42,3 | +6 % | 59 + 0 | 95 921 + 0 | 60,0 |
+| · ensemble | 41,3 | 35,7 | -14 % | 219 + 23 | 387 705 + 40 388 | 57,2 |
+| Lune, tour (témoin) | 37,9 | 41,0 | +8 % | 48 + 74 | 19 858 + 39 753 | 60,0 |
+
+### Téléphone (Galaxy A06 émulé, 705 × 338, tactile), qualité 1
+
+60,0 images/s sur les sept relevés de la Terre et sur la Lune (99e centile 18,1 à 18,5 ms). Appels, ombres comprises : 26 à 164 ; triangles : 13 088 à 198 568.
+
+### Mémoire client (Mo), PC qualité 21 et téléphone
+
+Textures 93,0 (71,6 en 14.18), meshes 22,0, terrain 43,8, voxels 8,2 à 8,6. Le total du processus (4 551 et 4 399) n'est pas comparable à 14.18 : session Studio très longue.
+
+Captures PC : `docs/captures/terre-semi-realiste/14.21/` (textures grises, à refaire).
