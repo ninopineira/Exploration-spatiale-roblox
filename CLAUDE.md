@@ -43,7 +43,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Bords** : chaque zone est fermée par un relief naturel (falaises, montagnes, cratères) ou, sur une station, par des garde-corps. Jamais un mur invisible comme seule barrière.
 - **Filet de sécurité** : le serveur ramène à la station de la zone tout personnage ou vaisseau passé sous elle, sans pénalité. Pour un vaisseau, seulement s'il est rattaché à cette zone (Attribute `Zone`) : le filet ne doit jamais poser un vaisseau sur une planète hors de portée.
 - **Bases** (phase 12) : au moins 12 bâtiments par zone au sol et 8 par station, dont 3 visitables, bâtis à partir du kit `Assets/Buildings` et de `tools/zone_build.luau` : un astroport, un quartier de vie, un quartier technique et au moins 2 lieux à découvrir, reliés par des chemins et répartis dans les 4 quarts de la zone. `tools/zone_check.luau` contrôle une zone. Les emplacements de stationnement, les abords des donneurs de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
-- **PNJ** : tous décrits dans `Config/Npcs`, donneurs de quêtes compris (`role`, `quests = true`) ; aucun n'est posé en Edit. Chaque quête cite son donneur (`npc`), et le serveur contrôle la distance à ce PNJ. Un donneur sans quête à proposer dit une réplique. Ils sont ancrés, avec une animation d'attente au plus. Leur apparence est optionnelle (`appearance`, pièces de `Config/NpcLooks`) ; seule la Terre s'en sert. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
+- **PNJ** : tous décrits dans `Config/Npcs`, donneurs de quêtes compris (`role`, `quests = true`) ; aucun n'est posé en Edit. Chaque quête cite son donneur (`npc`), et le serveur contrôle la distance à ce PNJ. Un donneur sans quête à proposer dit une réplique. Ils sont ancrés, avec une animation d'attente au plus. Leur apparence est optionnelle (`appearance` : nom d'un corps de `Assets/NpcBodies`, à la place du gabarit coloré par `look`) ; seule la Terre s'en sert. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
 - **Budget** : 600 parts au plus par zone, 6 500 par lieu hors vaisseaux (confirmé par l’essai de charge de 12.1), 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
 - **Budget téléphone** (13.13, qualité graphique 1, `tools/perf_bench.luau`) : 80 appels de dessin et 40 000 triangles au plus à l'écran, 150 Mo de textures, 120 particules/s par vaisseau. Au tactile, `EffectsController` applique `Effects.light` (particules et traînées réduites) ; l'ordinateur garde le rendu complet. Pour une zone en style semi-réaliste, les cibles d'images/s et de mémoire client de `docs/style-graphique.md` décident ; appels de dessin et triangles y sont des repères, dont tout dépassement est mesuré et noté.
 
@@ -122,7 +122,6 @@ ReplicatedStorage/
       Ships          -- catalogue des vaisseaux : gabarit, stats de base, prix, déblocage, hyperpropulseur
       Economy        -- réglages communs : crédits de départ, prix du plein, du remorquage, d'une pièce, de la reconstruction
       Npcs           -- PNJ, donneurs de quêtes compris : zone, nom, rôle, position, répliques, apparence
-      NpcLooks       -- pièces d'apparence des PNJ : coiffures, couvre-chefs, tenues, accessoires
       PointsOfInterest -- lieux des quêtes à pied : zone, nom, position
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
@@ -150,7 +149,8 @@ ReplicatedStorage/
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
     Buildings/       -- kit de bâtiments des quartiers
-    EarthKit/        -- ancienne direction, à remplacer (case 14.21) : maillages à facettes et palette commune, pièces de bâtiment (EK_), accessoires (EP_), nature (EN_), relief (ER_)
+    EarthKit/        -- kit semi-réaliste de la Terre : pièces de bâtiment (EK_), nature (RN_), objets (RP_)
+    NpcBodies/       -- corps des PNJ (style Roblox classique R6, 7 ou 8 parts), cités par `appearance` ; faits avec `tools/npc_classic.luau`
     Npc              -- gabarit des PNJ
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
@@ -250,15 +250,15 @@ Workspace/
 Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur, ou par Claude avec le plugin Roblox de Blender si l'utilisateur l'autorise pour ce modèle précis (un accord ne vaut que pour un modèle). En attendant, continue avec un modèle provisoire en Parts.
 
 ### Visuel
-- **Direction artistique : semi-réaliste.** La référence est la berge du lac de la Terre : herbe en relief, terre, eau. Recette dans `docs/style-graphique.md`. N'utilise pas le skill `lowpoly-style` dans ce projet.
+- **Direction artistique : décor semi-réaliste, personnages de style Roblox.** La référence est la berge du lac de la Terre : herbe en relief, terre, eau. Recette dans `docs/style-graphique.md`. N'utilise pas le skill `lowpoly-style` dans ce projet.
 - **Sol et relief** : terrain Roblox texturé pour tout le sol naturel, les collines, les montagnes, les falaises, les affleurements et les rochers intégrés au relief ou de plus de 10 studs environ (roche, ardoise), peint selon la pente et l'altitude, avec l'herbe en relief sur les zones herbeuses. Aucun relief en maillage à facettes.
 - **Arbres, buissons, rochers isolés de moins de 10 studs environ** : vrais modèles texturés (écorce, feuillage, roche), sans facettes.
 - **Bâtiments et objets** : matériaux texturés (`Concrete`, `Metal`, `DiamondPlate`, `Slate`, `Asphalt`, `Wood`, `Glass`…) et `MaterialVariant` partagées. Aucune surface visible en `SmoothPlastic` ni en `Plastic` uni.
 - **Objets reconnaissables** (module lunaire, véhicules, machines…) : vrais modèles 3D, par `generate_mesh`, Creator Store nettoyé de tout script, ou Blender, selon la méthode choisie par l'utilisateur au banc d'essai (case 14.19). Les primitives sont réservées aux formes réellement simples (murs, dalles, plateformes) et aux modèles provisoires.
 - **Vaisseaux** : modèles 3D texturés, faits avec la méthode retenue au banc d'essai, sans changer le vol : une seule assembly, mêmes PrimaryPart, siège pilote et attachments (`Config/Flight.names`), masse et collisions équivalentes (cases 14.20 et 15.11).
-- **PNJ** : proportions Roblox R15, tenue cohérente avec le rôle, visages et couleurs variés, peu d'accessoires et de vêtements superposés ; `generate_avatar` ou articles du Creator Store nettoyés de tout script (cases 14.22, 15.12 et 15.13).
+- **PNJ : style Roblox, jamais réaliste.** Seul le décor est semi-réaliste. Proportions et visages classiques ; le rôle se reconnaît aux couleurs et à un ou deux accessoires simples ; vêtements classiques (`Shirt`, `Pants`) et accessoires légers nettoyés de tout script. Ni `generate_avatar`, ni vêtements superposés. Budget par zone : 10 Mo de textures, 120 parts (`docs/style-graphique.md`, section 8).
 - **Matériaux propres à chaque astre** : pas d'herbe partout (phase 15).
-- Terre (phase 14, construite dans l'ancienne direction, à refaire en semi-réaliste) : kit `Assets/EarthKit`, variantes de matériau `Earth_…` (MaterialService du lieu, hors packages, réservées à la Terre ; aucun matériau de base remplacé). Jusqu'aux cases 14.18 et 14.21, la zone se rebâtit par `tools/earth_terrain.luau`, `earth_buildings.luau`, puis `earth_decor.luau`, dans cet ordre.
+- Terre (phase 14, modèle des autres zones) : kit `Assets/EarthKit`, corps `Assets/NpcBodies`, variantes `Earth_…` et emplacements de terrain (du lieu, hors packages ; aucun matériau de base remplacé). Se rebâtit par `tools/earth_terrain.luau`, `earth_buildings.luau`, `earth_decor.luau`, puis `earth_textures.luau`, dans cet ordre. Textures en `TextureID` tant que `SurfaceAppearance` reste grise (`docs/style-graphique.md`, section 4).
 - Planètes : sphères aux matériaux et couleurs distincts, anneaux pour Saturne, atmosphère simulée par une sphère légèrement transparente.
 - Espace : skybox étoilée, éclairage sombre, Soleil en Neon (voir section 3).
 
