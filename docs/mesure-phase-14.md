@@ -348,29 +348,88 @@ Captures : `docs/captures/terre-semi-realiste/14.18/` (6 vues PC et `phone-*`).
 - **Images envoyées le jour même** : Roblox n’a pas encore produit leur version compressée (KTX2). `SurfaceAppearance` reste grise ; `TextureID` se rabat sur l’image d’origine, parfois après un premier échec.
 - Recommandation : **Blender** pour les quatre types d’objets ; `generate_mesh` en secours pour un objet unique. Le banc est retiré de `Workspace`.
 
-## 14.21 — Bâtiments, nature et objets (2026-12-24) — provisoire, à rejouer textures visibles
+## 14.20 à 14.23 — Vaisseau, décor, PNJ et optimisation (2026-12-24)
 
-Relevés faits alors que les SurfaceAppearance du nouveau kit s'affichaient encore grises dans Studio : avec les textures (et la transparence des feuillages), les valeurs peuvent changer. Zone : 360 parts au moment des relevés (493 en jeu avec les PNJ), 357 après la dernière retouche (trois pupitres à la place de boîtes). Processeur et carte graphique du PC, y compris en émulation. Trois passages, médiane.
+Mesures finales, textures visibles, avec le vaisseau, les PNJ de style Roblox et tout le décor remis. Trois passages, médiane, PC sur secteur (une première série, sur batterie, est écartée : la Lune y tombait à 25 images/s). Le processeur et la carte graphique sont ceux du PC, y compris en émulation : seul un vrai téléphone confirmera.
 
-### Ordinateur (1365 × 768)
+### Ordinateur, qualité 21 (1365 × 768)
 
-| Vue | 14.13, qualité 21 | 14.21, qualité 21 | Écart à 14.13 | Appels, qualité 21 : scène + ombres | Triangles, qualité 21 : scène + ombres | 14.21, qualité 10 |
+| Vue | 14.13 | Final | Écart | 99e centile (ms) | Appels : scène + ombres | Triangles : scène + ombres |
 |---|---|---|---|---|---|---|
-| Terre, tour | 38,9 | 33,8 | -13 % | 203 + 477 | 377 666 + 1 199 273 | 54,2 |
-| · arrivée | 40,7 | 36,8 | -10 % | 193 + 371 | 322 214 + 909 633 | 60,0 |
-| · plateforme | 39,4 | 38,7 | -2 % | 148 + 72 | 245 267 + 197 832 | 60,0 |
-| · village | 41,2 | 37,2 | -10 % | 130 + 0 | 209 222 + 0 | 60,0 |
-| · lac | 40,2 | 35,6 | -11 % | 104 + 0 | 179 758 + 0 | 55,7 |
-| · intérieur | 39,9 | 42,3 | +6 % | 59 + 0 | 95 921 + 0 | 60,0 |
-| · ensemble | 41,3 | 35,7 | -14 % | 219 + 23 | 387 705 + 40 388 | 57,2 |
-| Lune, tour (témoin) | 37,9 | 41,0 | +8 % | 48 + 74 | 19 858 + 39 753 | 60,0 |
+| Terre, tour | 38,9 | 33,1 | -14,9 % | 35,6 | 245 + 533 | 402 941 + 1 273 309 |
+| · arrivée | 40,7 | 35,8 | -12,0 % | 32,6 | 224 + 18 | 349 470 + 21 252 |
+| · plateforme | 39,4 | 38,2 | -3,0 % | 30,6 | 156 + 18 | 257 856 + 21 234 |
+| · village | 41,2 | 36,0 | -12,6 % | 31,5 | 144 + 0 | 215 408 + 0 |
+| · lac | 40,2 | 35,0 | -12,9 % | 32,7 | 110 + 0 | 186 342 + 0 |
+| · intérieur | 39,9 | 44,1 | +10,5 % | 26,8 | 60 + 0 | 97 151 + 0 |
+| · ensemble | 41,3 | 34,3 | **-16,9 %** | 33,2 | 285 + 6 | 428 291 + 7 078 |
+| Lune, tour (témoin, avant et après) | 37,9 | 40,2 et 41,9 | +6 à +11 % | 30,6 | 48 + 74 | 19 892 + 36 143 |
 
-### Téléphone (Galaxy A06 émulé, 705 × 338, tactile), qualité 1
+- **Vue d'ensemble à la limite de 15 %** : -16,9 % dans cette série, -13,7 % dans la suivante (8 relevés de 33,4 à 36,5, médiane 35,65). C'est une vue aérienne de comparaison, que le joueur n'a pas à pied. Essais dans la même séance : sans les 26 arbres éloignés, 35,6 à 36,1 images/s ; sans les PNJ, 34,2 ; niveau de détail « Performance » sur les arbres, 33,9 à 35,0. Bloom, rayons, atmosphère, ombres : aucun gain. Feuillage opaque : 37,6, mais les trous entre les feuilles se remplissent. Le coût vient surtout du terrain. Décor gardé.
+- La Lune, inchangée, est plus rapide que le jour de 14.13 : la vraie baisse de la Terre est donc un peu plus forte que l'écart affiché.
+- **Qualité 10**, relevée sur batterie, un passage : Terre de 50,3 (lac) à 59,1 ; Lune 54,1. Sur secteur, sans les PNJ ni le décor remis, la Terre donnait 54,2 à 60,0 et la Lune 60,0.
 
-60,0 images/s sur les sept relevés de la Terre et sur la Lune (99e centile 18,1 à 18,5 ms). Appels, ombres comprises : 26 à 164 ; triangles : 13 088 à 198 568.
+### Téléphone (Galaxy A06 émulé, 705 × 338), qualité 1
 
-### Mémoire client (Mo), PC qualité 21 et téléphone
+| Vue | Images/s | 99e centile (ms) | Appels | Triangles |
+|---|---|---|---|---|
+| Terre, tour | 60,0 | 18,4 | 207 | 196 502 |
+| · arrivée | 60,0 | 18,2 | 177 | 171 636 |
+| · plateforme | 60,0 | 18,2 | 140 | 122 198 |
+| · village | 60,0 | 18,3 | 104 | 96 612 |
+| · lac | 60,0 | 18,3 | 103 | 90 688 |
+| · intérieur | 60,0 | 18,3 | 27 | 14 314 |
+| · ensemble | 60,0 | 18,4 | 220 | 233 909 |
+| Lune, tour | 60,0 | 18,3 | 38 | 18 822 |
 
-Textures 93,0 (71,6 en 14.18), meshes 22,0, terrain 43,8, voxels 8,2 à 8,6. Le total du processus (4 551 et 4 399) n'est pas comparable à 14.18 : session Studio très longue.
+Cibles d'images/s (55), de 99e centile (33,3 ms) et de textures (150 Mo) tenues. Appels et triangles : repères dépassés, notés.
 
-Captures PC : `docs/captures/terre-semi-realiste/14.21/` (textures grises, à refaire).
+### Mémoire client (Mo)
+
+| Étiquette | 14.18 | Final, PC 21 | Final, téléphone |
+|---|---|---|---|
+| Textures | 71,6 | 132,5 | 129,4 |
+| Textures des personnages | non relevé | 30,1 | 30,1 |
+| Maillages | 6,8 | 42,7 | 42,7 |
+| Terrain | 43,8 | 32,1 (relevé depuis la Lune) | 32,1 (relevé depuis la Lune) |
+| Voxels | 8,5 | 12,2 | 12,1 |
+| Total du processus, éditeur compris | 2 654 à 2 909 | 3 913 à 4 013 | 3 817 |
+
+La séance Studio était très longue : ces étiquettes gardent des images de l'éditeur, donc les valeurs sont des maximums. À relever sur un vrai téléphone.
+
+### PNJ : réalistes, puis style Roblox
+
+| Version des 15 PNJ | Mémoire | Parts | Triangles |
+|---|---|---|---|
+| Corps réalistes, images de 1 024 px | 70,7 Mo (PC) | 30 | 16 000 à 20 000 chacun |
+| Corps réalistes, images de 512 px | 23,4 Mo (téléphone) | 30 | 16 000 à 20 000 chacun |
+| **Style Roblox (gardés)** | **6,7 Mo** (téléphone) | 109 | 20 900 en tout |
+
+- Écarts mesurés avec et sans les PNJ, dans une même séance, après les avoir tous affichés de près. Gain : 16,7 Mo par rapport à la version de 512 px. Sur PC en qualité 21, les 15 PNJ alignés à l'écran ajoutent 26,6 Mo.
+- Projection : 7 ou 8 parts par PNJ, comme le gabarit ; les 600 parts par zone et 6 500 par lieu tiennent.
+
+### Décor remis
+
+7 arbres, 4 buissons, 1 rocher, 3 caisses et 2 barrières, soit 24 parts. Total : 40 arbres, 14 buissons, 4 rochers isolés, 10 caisses, 8 barrières. Zone : 381 parts en Edit, 490 en jeu (600 au plus). `zone_check` : 0 défaut.
+
+### Vaisseau (14.20)
+
+| | Avant | Après |
+|---|---|---|
+| Masse, centre de masse, siège, attachments | 338,263 | identiques |
+| Encombrement (studs) | 14 × 5,5 × 20 | identique |
+| Vitesse de croisière, avec boost | 57,5 et 115 | identiques |
+| Triangles | non relevé | 6 011 |
+
+Vues avec le vaisseau posé (arrivée, plateforme) : dans les tableaux ci-dessus.
+
+### Optimisation (14.23)
+
+- 3 `MaterialVariant` partagées, 10 images distinctes sur les modèles, 1 024 px au plus ; 6 `PointLight` ; 3 émetteurs allumés au plus, 63 particules/s sur ordinateur et 31,5 au tactile (14.11).
+- Petits objets : `CastShadow`, `CanTouch` et `CanQuery` coupés ; restent la plaque de la fusée (ombre) et le `ShipSpot` (invisible). Collisions en `Box` ou `Hull`, sauf chênes, murs à porte et fontaine (`PreciseConvexDecomposition`).
+- Personnage envoyé contre 16 types d'objets, 107 passages : aucun blocage, aucun gros modèle traversé. Il contourne, ou grimpe sur la fontaine, les rochers et la fusée (pente maximale par défaut de Roblox).
+- **Herbe en relief au tactile : retirée.** En émulation, 60 images/s avec ou sans brins, mais ils ajoutent 11 % (lac) à 39 % (arrivée) de triangles. Le PC ne peut pas prouver qu'un téléphone les supporte : à revoir après l'essai sur un vrai appareil.
+
+### Autres zones
+
+Empreintes des 9 autres zones identiques à 14.1 ; terrain 138 138 cellules. Captures : `docs/captures/terre-semi-realiste/14.22/` (6 vues PC et `phone-*`), `docs/captures/pnj-14.22/`, `docs/captures/vaisseau-14.20/`.
