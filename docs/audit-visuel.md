@@ -2,7 +2,7 @@
 
 Recensement en lecture seule, le 2026-12-24, avant la reconstruction de la Terre en semi-réaliste. Il sert à la phase 15.
 
-**État : 10 zones sur 19.** Les 9 zones de Zelvaris attendent l'ouverture du second lieu (voir « Demandes à l'utilisateur » de ROADMAP.md).
+**État : 19 zones sur 19.** Zelvaris a été recensé en jeu, après un saut depuis le système solaire (PNJ exclus, car posés au démarrage).
 
 ## Règles de comptage
 
@@ -26,8 +26,49 @@ Recensement en lecture seule, le 2026-12-24, avant la reconstruction de la Terre
 | Saturn | 472 | 23 | 79 | 23 / 79 |
 | Uranus | 472 | 7 | 97 | 7 / 97 |
 | Venus | 476 | 5 | 89 | 5 / 89 |
+| Cristavel | 451 | 52 | 50 | 52 / 50 |
+| Frimaze | 451 | 146 | 65 | 146 / 65 |
+| Ignavelle | 485 | 172 | 36 | 172 / 36 |
+| Nacrine | 457 | 91 | 128 | 91 / 128 |
+| Ondrelle | 477 | 31 | 107 | 31 / 107 |
+| ShardBelt | 448 | 75 | 43 | 75 / 43 |
+| Sirocelle | 457 | 195 | 68 | 195 / 68 |
+| Tessele | 448 | 224 | 106 | 224 / 106 |
+| Volutaire | 461 | 7 | 110 | 7 / 110 |
 
 Le second comptage parcourt toutes les parts à plat, sans passer par les lignes ci-dessous.
+
+## Captures des objets de (d)
+
+Une vignette nommée par type d’objet (les exemplaires numérotés n’y sont qu’une fois), dans `docs/captures/audit-14.17/` : `solaire-1.jpg` à `solaire-3.jpg` (9 zones), `zelvaris-1.jpg` (Ondrelle), `zelvaris-2.jpg` et `zelvaris-3.jpg` (8 autres zones). Les objets de la Terre, remplacés en 14.21, sont sur `docs/captures/decor-14.10/six-vues-et-gros-plans.jpg` et `docs/captures/terre-apres/`.
+
+## Empreintes
+
+Système solaire (Edit, après l’audit) : les 9 zones autres que la Terre ont la même empreinte qu’en 14.1 (`docs/mesure-phase-14.md`). Zelvaris (en jeu, sans les PNJ, deux passages identiques) :
+
+| Zone | Parts | Empreinte |
+|---|---|---|
+| Cristavel | 451 | 492bf15c |
+| Frimaze | 451 | 0e37c00d |
+| Ignavelle | 485 | 1fc264c8 |
+| Nacrine | 457 | 2ba419f9 |
+| Ondrelle | 477 | 4203798f |
+| ShardBelt | 448 | 89dea385 |
+| Sirocelle | 457 | 4844babd |
+| Tessele | 448 | eea36175 |
+| Volutaire | 461 | 6b97f536 |
+
+## Mémoire client (Mo)
+
+| Étiquette | Solaire, PC qualité 21 (avant 14.18) | Solaire, téléphone émulé (avant 14.18) | Zelvaris, fenêtre PC en qualité 1 |
+|---|---|---|---|
+| Textures | 74,9 | 78,3 | 122,9 |
+| Maillages (GraphicsMeshParts) | 3,3 | – | 50,1 |
+| Terrain (GraphicsTerrain) | 31,2 | 31,2 | 0 |
+| Parts (GraphicsParts) | 7,3 | – | 9,7 |
+| Parts physiques | 36 | – | 36,3 |
+
+À lire avec prudence : le relevé de Zelvaris suit un saut, dans le même programme Studio. Ses textures et ses maillages comptent donc encore une partie de ceux du système solaire (le lieu n’a aucun `MeshPart`). Il n’a pas été fait en émulation téléphone, seulement en qualité 1. Le total du processus n’est pas noté : il comprend l’éditeur Studio. La référence de 15.15 sera à relever dans le vrai client.
 
 ## Recensés à part
 
@@ -784,3 +825,592 @@ Le second comptage parcourt toutes les parts à plat, sans passer par les lignes
 | `Surfaces.Venus.Sites.Turbine-151_221` | 5 | Metal 5 | éolienne de station |
 | `Surfaces.Venus.Sites.Turbine277_172` | 5 | Metal 5 | éolienne de station |
 | `Surfaces.Venus.Sites.WeatherBox` | 2 | Neon 1, Metal 1 | abri météo |
+
+## Cristavel
+
+451 parts : 52 en (a), 50 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Cristavel.District.Lapidary` | 1 sur 28 | Glass 9, Marble 6, WoodPlanks 2, Slate 1, Neon 4, SmoothPlastic 1, Metal 5 | bâtiment « Lapidary » |
+| `Surfaces.Cristavel.Edge.GiantCrystal…` | 14 | Glass 14 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Cristavel.Edge.Wall…` | 34 | Slate 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Cristavel.Ground` | 1 | Slate 1 | sol de la zone |
+| `Surfaces.Cristavel.Sites.MotherCrystal` | 1 sur 5 | Glass 3, Slate 1, Neon 1 | cristal mère |
+| `Surfaces.Cristavel.Sites.SingingGarden` | 1 sur 8 | Slate 1, Glass 7 | jardin de cristaux chantants |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Cristavel.District.Housing` | 2 sur 10 | Glass 1, Marble 2, Neon 4, SmoothPlastic 2, Metal 1 | bâtiment « Housing » |
+| `Surfaces.Cristavel.District.Lab` | 2 sur 26 | Glass 2, Marble 7, Neon 10, SmoothPlastic 2, Metal 5 | bâtiment « Lab » |
+| `Surfaces.Cristavel.District.Lapidary` | 1 sur 28 | Glass 9, Marble 6, WoodPlanks 2, Slate 1, Neon 4, SmoothPlastic 1, Metal 5 | bâtiment « Lapidary » |
+| `Surfaces.Cristavel.District.LensTower` | 1 sur 10 | Glass 4, Marble 2, Neon 1, SmoothPlastic 1, Metal 2 | bâtiment « LensTower » |
+| `Surfaces.Cristavel.District.Market` | 2 sur 9 | Glass 1, Marble 1, WoodPlanks 1, Neon 2, SmoothPlastic 2, Metal 2 | bâtiment « Market » |
+| `Surfaces.Cristavel.District.MirrorStore` | 1 sur 5 | SmoothPlastic 1, Glass 1, Marble 1, Metal 2 | bâtiment « MirrorStore » |
+| `Surfaces.Cristavel.District.PrismHouseEast` | 1 sur 9 | Glass 4, Marble 1, Neon 2, SmoothPlastic 1, Metal 1 | bâtiment « PrismHouseEast » |
+| `Surfaces.Cristavel.District.PrismHouseSouth` | 1 sur 9 | Glass 4, Marble 1, Neon 2, SmoothPlastic 1, Metal 1 | bâtiment « PrismHouseSouth » |
+| `Surfaces.Cristavel.District.PrismHouseWest` | 1 sur 9 | Glass 4, Marble 1, Neon 2, SmoothPlastic 1, Metal 1 | bâtiment « PrismHouseWest » |
+| `Surfaces.Cristavel.District.ReflectionSchool` | 1 sur 8 | Glass 2, Neon 2, Marble 2, SmoothPlastic 1, Metal 1 | bâtiment « ReflectionSchool » |
+| `Surfaces.Cristavel.District.ResonanceHall` | 2 sur 8 | Marble 1, Glass 4, SmoothPlastic 2, Metal 1 | bâtiment « ResonanceHall » |
+| `Surfaces.Cristavel.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Cristavel.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Cristavel.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Cristavel.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Cristavel.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Cristavel.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Cristavel.Sites.Cluster1` | 3 | Neon 1, Glass 2 | grappe de cristaux |
+| `Surfaces.Cristavel.Sites.Cluster2` | 3 | Neon 1, Glass 2 | grappe de cristaux |
+| `Surfaces.Cristavel.Sites.Cluster3` | 3 | Neon 1, Glass 2 | grappe de cristaux |
+| `Surfaces.Cristavel.Sites.Cluster4` | 3 | Neon 1, Glass 2 | grappe de cristaux |
+| `Surfaces.Cristavel.Sites.Cluster5` | 3 | Neon 1, Glass 2 | grappe de cristaux |
+| `Surfaces.Cristavel.Sites.Cluster6` | 3 | Neon 1, Glass 2 | grappe de cristaux |
+| `Surfaces.Cristavel.Sites.DawnMirror` | 6 | Neon 1, Metal 5 | miroir de l’aube |
+| `Surfaces.Cristavel.Sites.GreatPrism` | 9 | Glass 4, Marble 1, Neon 4 | grand prisme |
+| `Surfaces.Cristavel.Sites.LightCollector` | 7 | Glass 2, Neon 2, Metal 3 | collecteur de lumière |
+| `Surfaces.Cristavel.Sites.MotherCrystal` | 5 | Glass 3, Slate 1, Neon 1 | cristal mère |
+| `Surfaces.Cristavel.Sites.OpticRelay` | 6 | Neon 2, Marble 1, Metal 3 | relais optique |
+| `Surfaces.Cristavel.Sites.SingingGarden` | 8 | Slate 1, Glass 7 | jardin de cristaux chantants |
+| `Surfaces.Cristavel.Sites.StarDial` | 8 | Neon 5, Marble 2, Metal 1 | cadran stellaire |
+| `Surfaces.Cristavel.Sites.TuningFork` | 9 | Neon 3, Marble 1, Metal 5 | diapason géant |
+
+## Frimaze
+
+451 parts : 146 en (a), 65 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Frimaze.District.ChaletEast` | 1 sur 8 | Slate 1, WoodPlanks 2, Neon 1, Metal 4 | bâtiment « ChaletEast » |
+| `Surfaces.Frimaze.District.ChaletSouth` | 1 sur 8 | Slate 1, WoodPlanks 2, Neon 1, Metal 4 | bâtiment « ChaletSouth » |
+| `Surfaces.Frimaze.District.ChaletWest` | 1 sur 8 | Slate 1, WoodPlanks 2, Neon 1, Metal 4 | bâtiment « ChaletWest » |
+| `Surfaces.Frimaze.District.DrillShed` | 4 sur 8 | Neon 1, WoodPlanks 2, Ice 3, Snow 1, Metal 1 | bâtiment « DrillShed » |
+| `Surfaces.Frimaze.District.FoodCache` | 2 sur 8 | Wood 4, Metal 1, Snow 2, WoodPlanks 1 | bâtiment « FoodCache » |
+| `Surfaces.Frimaze.District.WarmGreenhouse` | 2 sur 16 | Grass 2, Glass 4, Neon 1, WoodPlanks 3, Concrete 3, Metal 3 | bâtiment « WarmGreenhouse » |
+| `Surfaces.Frimaze.District.WeatherDome` | 1 sur 8 | Metal 5, WoodPlanks 1, Neon 1, Snow 1 | bâtiment « WeatherDome » |
+| `Surfaces.Frimaze.Drifts.Drift…` | 12 | Snow 12 | congères |
+| `Surfaces.Frimaze.Edge.Peak…` | 10 | Glacier 10 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Frimaze.Edge.Wall…` | 34 | Glacier 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Frimaze.Ground` | 1 | Snow 1 | sol de la zone |
+| `Surfaces.Frimaze.Paths.Rut…` | 44 | Ice 44 | chemins et bornes |
+| `Surfaces.Frimaze.Props.IceSpike…` | 20 | Ice 20 | cuves |
+| `Surfaces.Frimaze.Sites.BeaconGenerator` | 1 sur 6 | SmoothPlastic 1, Neon 1, Slate 1, Metal 3 | générateur de balise |
+| `Surfaces.Frimaze.Sites.BlueCrevasse` | 4 sur 12 | Wood 4, Neon 1, WoodPlanks 1, Glacier 4, Fabric 2 | crevasse bleue et sa passerelle |
+| `Surfaces.Frimaze.Sites.Cairn` | 4 sur 6 | Wood 1, Slate 4, Fabric 1 | cairn |
+| `Surfaces.Frimaze.Sites.FrozenSled` | 1 sur 6 | Neon 1, WoodPlanks 1, Ice 1, Fabric 1, Metal 2 | traîneau pris dans la glace |
+| `Surfaces.Frimaze.Sites.Heater` | 1 sur 5 | Neon 1, Slate 1, Metal 3 | chaufferette |
+| `Surfaces.Frimaze.Sites.SignalMast` | 1 sur 6 | Neon 1, Slate 1, Metal 4 | mât de signalisation |
+| `Surfaces.Frimaze.Sites.WarmCore` | 1 sur 5 | Ice 1, Glass 1, Neon 2, Metal 1 | carotte de glace chauffée |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Frimaze.District.Canteen` | 15 sur 32 | Neon 8, Metal 7, SmoothPlastic 15, WoodPlanks 2 | bâtiment « Canteen » |
+| `Surfaces.Frimaze.District.Hangar` | 3 sur 10 | Neon 2, Metal 3, SmoothPlastic 3, WoodPlanks 2 | bâtiment « Hangar » |
+| `Surfaces.Frimaze.District.Housing` | 2 sur 8 | Neon 4, WoodPlanks 1, SmoothPlastic 2, Metal 1 | bâtiment « Housing » |
+| `Surfaces.Frimaze.District.Lab` | 8 sur 28 | Glass 2, Neon 10, WoodPlanks 1, SmoothPlastic 8, Metal 7 | bâtiment « Lab » |
+| `Surfaces.Frimaze.District.Lighthouse` | 1 sur 19 | Neon 3, WoodPlanks 2, Concrete 8, SmoothPlastic 1, Metal 5 | bâtiment « Lighthouse » |
+| `Surfaces.Frimaze.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Frimaze.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Frimaze.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Frimaze.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Frimaze.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Frimaze.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+| `Surfaces.Frimaze.Sites.BeaconGenerator` | 1 sur 6 | SmoothPlastic 1, Neon 1, Slate 1, Metal 3 | générateur de balise |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Frimaze.Sites.BeaconGenerator` | 6 | SmoothPlastic 1, Neon 1, Slate 1, Metal 3 | générateur de balise |
+| `Surfaces.Frimaze.Sites.Bivouac` | 8 | Neon 1, Fabric 6, Metal 1 | bivouac (tentes) |
+| `Surfaces.Frimaze.Sites.BlueCrevasse` | 12 | Wood 4, Neon 1, WoodPlanks 1, Glacier 4, Fabric 2 | crevasse bleue et sa passerelle |
+| `Surfaces.Frimaze.Sites.Cairn` | 6 | Wood 1, Slate 4, Fabric 1 | cairn |
+| `Surfaces.Frimaze.Sites.CoreDrill` | 7 | Metal 7 | carotteuse |
+| `Surfaces.Frimaze.Sites.FrozenSled` | 6 | Neon 1, WoodPlanks 1, Ice 1, Fabric 1, Metal 2 | traîneau pris dans la glace |
+| `Surfaces.Frimaze.Sites.FuelDrums` | 5 | WoodPlanks 1, Metal 4 | fûts de carburant |
+| `Surfaces.Frimaze.Sites.Heater` | 5 | Neon 1, Slate 1, Metal 3 | chaufferette |
+| `Surfaces.Frimaze.Sites.PadLamp1` | 2 | Neon 1, Metal 1 | lampe de plateforme |
+| `Surfaces.Frimaze.Sites.PadLamp2` | 2 | Neon 1, Metal 1 | lampe de plateforme |
+| `Surfaces.Frimaze.Sites.PadLamp3` | 2 | Neon 1, Metal 1 | lampe de plateforme |
+| `Surfaces.Frimaze.Sites.PadLamp4` | 2 | Neon 1, Metal 1 | lampe de plateforme |
+| `Surfaces.Frimaze.Sites.SignalMast` | 6 | Neon 1, Slate 1, Metal 4 | mât de signalisation |
+| `Surfaces.Frimaze.Sites.WarmCore` | 5 | Ice 1, Glass 1, Neon 2, Metal 1 | carotte de glace chauffée |
+
+## Ignavelle
+
+485 parts : 172 en (a), 36 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Ignavelle.District.EmberCanteen` | 9 sur 25 | DiamondPlate 1, Basalt 3, WoodPlanks 4, CorrodedMetal 2, Neon 5, Slate 6, Metal 4 | bâtiment « EmberCanteen » |
+| `Surfaces.Ignavelle.District.FlowWatch` | 3 sur 9 | Basalt 1, CorrodedMetal 2, Neon 2, Slate 2, Metal 2 | bâtiment « FlowWatch » |
+| `Surfaces.Ignavelle.District.GreatForge` | 11 sur 30 | WoodPlanks 1, DiamondPlate 2, Basalt 5, CorrodedMetal 2, Brick 1, Neon 6, Slate 6, Metal 7 | bâtiment « GreatForge » |
+| `Surfaces.Ignavelle.District.Hangar` | 2 sur 9 | DiamondPlate 1, Basalt 1, CorrodedMetal 2, Slate 1, Metal 4 | bâtiment « Hangar » |
+| `Surfaces.Ignavelle.District.HeatPlant` | 1 sur 9 | DiamondPlate 1, Neon 2, CorrodedMetal 2, Slate 1, Metal 3 | bâtiment « HeatPlant » |
+| `Surfaces.Ignavelle.District.HouseNorth` | 4 sur 9 | Basalt 1, CorrodedMetal 2, Neon 2, Slate 3, Metal 1 | bâtiment « HouseNorth » |
+| `Surfaces.Ignavelle.District.HouseSouth` | 4 sur 9 | Basalt 1, CorrodedMetal 2, Neon 2, Slate 3, Metal 1 | bâtiment « HouseSouth » |
+| `Surfaces.Ignavelle.District.HouseWest` | 4 sur 9 | Basalt 1, CorrodedMetal 2, Neon 2, Slate 3, Metal 1 | bâtiment « HouseWest » |
+| `Surfaces.Ignavelle.District.Housing` | 2 sur 10 | DiamondPlate 1, Basalt 1, CorrodedMetal 1, Neon 4, Slate 1, Metal 2 | bâtiment « Housing » |
+| `Surfaces.Ignavelle.District.IngotStore` | 2 sur 8 | DiamondPlate 2, Neon 1, CorrodedMetal 1, Slate 2, Metal 2 | bâtiment « IngotStore » |
+| `Surfaces.Ignavelle.District.KilnEast` | 3 sur 8 | Brick 1, Basalt 1, Neon 2, Slate 2, Metal 2 | bâtiment « KilnEast » |
+| `Surfaces.Ignavelle.District.KilnSouth` | 3 sur 8 | Brick 1, Basalt 1, Neon 2, Slate 2, Metal 2 | bâtiment « KilnSouth » |
+| `Surfaces.Ignavelle.District.Lab` | 7 sur 28 | SmoothPlastic 1, DiamondPlate 1, Basalt 3, CorrodedMetal 1, Neon 11, Glass 2, Slate 4, Metal 5 | bâtiment « Lab » |
+| `Surfaces.Ignavelle.Edge.LavaFall…` | 9 | Neon 9 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Ignavelle.Edge.Peak…` | 10 | Basalt 10 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Ignavelle.Edge.Wall…` | 34 | Basalt 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Ignavelle.Ground` | 1 | Basalt 1 | sol de la zone |
+| `Surfaces.Ignavelle.LavaRivers.Bank…` | 19 | Slate 19 | rivières de lave |
+| `Surfaces.Ignavelle.Paths.EmberPost…` | 13 | Slate 13 | chemins et bornes |
+| `Surfaces.Ignavelle.Props.BasaltColumn…` | 18 | Basalt 18 | cuves |
+| `Surfaces.Ignavelle.Sites.BasaltOrgans` | 8 sur 9 | Basalt 8, Neon 1 | orgues basaltiques |
+| `Surfaces.Ignavelle.Sites.CalderaView` | 1 sur 8 | Neon 2, Slate 1, Metal 5 | belvédère de la caldeira |
+| `Surfaces.Ignavelle.Sites.FirstCrucible` | 1 sur 6 | Metal 3, Neon 1, Slate 1, CorrodedMetal 1 | premier creuset |
+| `Surfaces.Ignavelle.Sites.LavaPump` | 1 sur 6 | Neon 1, Metal 3, Slate 1, CorrodedMetal 1 | pompe à lave |
+| `Surfaces.Ignavelle.Sites.SeismicPost` | 1 sur 6 | Neon 2, Slate 1, Metal 3 | poste sismique |
+| `Surfaces.Ignavelle.Sites.ThermalTurbine` | 1 sur 9 | Neon 2, Slate 1, Metal 6 | turbine thermique |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Ignavelle.District.Lab` | 1 sur 28 | SmoothPlastic 1, DiamondPlate 1, Basalt 3, CorrodedMetal 1, Neon 11, Glass 2, Slate 4, Metal 5 | bâtiment « Lab » |
+| `Surfaces.Ignavelle.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ignavelle.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ignavelle.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ignavelle.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ignavelle.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Ignavelle.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Ignavelle.Sites.BasaltOrgans` | 9 | Basalt 8, Neon 1 | orgues basaltiques |
+| `Surfaces.Ignavelle.Sites.CalderaView` | 8 | Neon 2, Slate 1, Metal 5 | belvédère de la caldeira |
+| `Surfaces.Ignavelle.Sites.CoolingValve` | 7 | Neon 1, Metal 6 | vanne de refroidissement |
+| `Surfaces.Ignavelle.Sites.FirstCrucible` | 6 | Metal 3, Neon 1, Slate 1, CorrodedMetal 1 | premier creuset |
+| `Surfaces.Ignavelle.Sites.LavaPump` | 6 | Neon 1, Metal 3, Slate 1, CorrodedMetal 1 | pompe à lave |
+| `Surfaces.Ignavelle.Sites.ObsidianArch` | 6 | Neon 1, Glass 5 | arche d’obsidienne |
+| `Surfaces.Ignavelle.Sites.SeismicPost` | 6 | Neon 2, Slate 1, Metal 3 | poste sismique |
+| `Surfaces.Ignavelle.Sites.ThermalTurbine` | 9 | Neon 2, Slate 1, Metal 6 | turbine thermique |
+
+## Nacrine
+
+457 parts : 91 en (a), 128 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Nacrine.Edge.Peak…` | 8 | Slate 8 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Nacrine.Edge.Wall…` | 34 | Slate 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Nacrine.Ground` | 1 | Slate 1 | sol de la zone |
+| `Surfaces.Nacrine.Props.CraterRim…` | 48 | Slate 48 | cuves |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Nacrine.District.Hangar` | 3 sur 10 | DiamondPlate 1, Neon 2, Concrete 1, Glass 1, SmoothPlastic 3, Metal 2 | bâtiment « Hangar » |
+| `Surfaces.Nacrine.District.Housing` | 4 sur 10 | Concrete 1, Neon 4, SmoothPlastic 4, Metal 1 | bâtiment « Housing » |
+| `Surfaces.Nacrine.District.Lab` | 8 sur 26 | Glass 2, Neon 10, Concrete 1, SmoothPlastic 8, Metal 5 | bâtiment « Lab » |
+| `Surfaces.Nacrine.District.MoonSpire` | 2 sur 7 | Neon 1, SmoothPlastic 2, Metal 4 | bâtiment « MoonSpire » |
+| `Surfaces.Nacrine.District.NacreWorkshop` | 8 sur 19 | Glass 3, Marble 2, Neon 2, SmoothPlastic 8, Metal 4 | bâtiment « NacreWorkshop » |
+| `Surfaces.Nacrine.District.PearlCanteen` | 14 sur 22 | Neon 1, Marble 4, SmoothPlastic 14, Metal 3 | bâtiment « PearlCanteen » |
+| `Surfaces.Nacrine.District.PearlMarket` | 6 sur 9 | Neon 1, Glass 1, Fabric 1, SmoothPlastic 6 | bâtiment « PearlMarket » |
+| `Surfaces.Nacrine.District.PearlSilo` | 5 sur 7 | SmoothPlastic 5, Metal 2 | bâtiment « PearlSilo » |
+| `Surfaces.Nacrine.District.ShellHouseAqua` | 7 sur 9 | SmoothPlastic 7, Neon 2 | bâtiment « ShellHouseAqua » |
+| `Surfaces.Nacrine.District.ShellHouseLilac` | 7 sur 9 | SmoothPlastic 7, Neon 2 | bâtiment « ShellHouseLilac » |
+| `Surfaces.Nacrine.District.ShellHouseRose` | 7 sur 9 | SmoothPlastic 7, Neon 2 | bâtiment « ShellHouseRose » |
+| `Surfaces.Nacrine.District.ShellObservatory` | 11 sur 17 | Neon 2, Marble 1, SmoothPlastic 11, Metal 3 | bâtiment « ShellObservatory » |
+| `Surfaces.Nacrine.District.TwinDomes` | 4 sur 8 | SmoothPlastic 4, Neon 3, Metal 1 | bâtiment « TwinDomes » |
+| `Surfaces.Nacrine.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Nacrine.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Nacrine.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Nacrine.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Nacrine.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Nacrine.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+| `Surfaces.Nacrine.Sites.GiantClam` | 7 sur 9 | SmoothPlastic 7, Neon 2 | palourde géante |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Nacrine.Sites.GiantClam` | 9 | SmoothPlastic 7, Neon 2 | palourde géante |
+| `Surfaces.Nacrine.Sites.MoonCrystals` | 6 | Neon 6 | cristaux de lune |
+| `Surfaces.Nacrine.Sites.MoonMirrors` | 11 | Glass 3, Neon 1, Metal 7 | miroirs lunaires |
+| `Surfaces.Nacrine.Sites.NacreVat` | 5 | Neon 2, Metal 3 | cuve de nacre |
+| `Surfaces.Nacrine.Sites.PearlBeds` | 20 | Glass 15, Marble 3, Metal 2 | bassins à perles |
+| `Surfaces.Nacrine.Sites.Seismograph` | 6 | Neon 2, DiamondPlate 1, Marble 1, Metal 2 | sismographe |
+| `Surfaces.Nacrine.Sites.SleepingProbe` | 7 | Foil 1, Neon 1, Metal 5 | sonde endormie |
+| `Surfaces.Nacrine.Sites.SpirePanel` | 2 | Neon 1, Metal 1 | pupitre de la flèche |
+
+## Ondrelle
+
+477 parts : 31 en (a), 107 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Ondrelle.District.FishHall` | 1 sur 9 | Neon 1, WoodPlanks 2, Fabric 1, Ice 1, SmoothPlastic 1, Metal 3 | bâtiment « FishHall » |
+| `Surfaces.Ondrelle.Edge.Islet…` | 8 | Rock 8 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Ondrelle.Props.Reed…` | 4 | Grass 4 | cuves |
+| `Surfaces.Ondrelle.Seabed` | 1 | Slate 1 | fond marin |
+| `Surfaces.Ondrelle.Sites.LeviathanSkeleton` | 17 sur 18 | Slate 17, Neon 1 | squelette de léviathan |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Ondrelle.District.Boathouse` | 5 sur 21 | Wood 1, Neon 1, WoodPlanks 8, Fabric 2, SmoothPlastic 5, Metal 4 | bâtiment « Boathouse » |
+| `Surfaces.Ondrelle.District.Canteen` | 15 sur 32 | Neon 8, WoodPlanks 1, Concrete 1, Fabric 2, SmoothPlastic 15, Metal 5 | bâtiment « Canteen » |
+| `Surfaces.Ondrelle.District.DesalPlant` | 4 sur 8 | Neon 1, SmoothPlastic 4, Metal 3 | bâtiment « DesalPlant » |
+| `Surfaces.Ondrelle.District.FishHall` | 1 sur 9 | Neon 1, WoodPlanks 2, Fabric 1, Ice 1, SmoothPlastic 1, Metal 3 | bâtiment « FishHall » |
+| `Surfaces.Ondrelle.District.Hangar` | 3 sur 10 | DiamondPlate 1, Neon 2, Concrete 1, SmoothPlastic 3, Metal 3 | bâtiment « Hangar » |
+| `Surfaces.Ondrelle.District.HarbourOffice` | 3 sur 9 | Neon 2, Glass 1, SmoothPlastic 3, Metal 3 | bâtiment « HarbourOffice » |
+| `Surfaces.Ondrelle.District.Housing` | 3 sur 10 | Concrete 1, Neon 4, SmoothPlastic 3, Metal 2 | bâtiment « Housing » |
+| `Surfaces.Ondrelle.District.HullHouseCoral` | 1 sur 9 | Wood 1, Neon 2, WoodPlanks 4, SmoothPlastic 1, Metal 1 | bâtiment « HullHouseCoral » |
+| `Surfaces.Ondrelle.District.HullHouseSand` | 1 sur 9 | Wood 1, Neon 2, WoodPlanks 4, SmoothPlastic 1, Metal 1 | bâtiment « HullHouseSand » |
+| `Surfaces.Ondrelle.District.HullHouseTeal` | 1 sur 9 | Wood 1, Neon 2, WoodPlanks 4, SmoothPlastic 1, Metal 1 | bâtiment « HullHouseTeal » |
+| `Surfaces.Ondrelle.District.Lab` | 9 sur 28 | Glass 2, Neon 10, Concrete 1, SmoothPlastic 9, Metal 6 | bâtiment « Lab » |
+| `Surfaces.Ondrelle.District.Market` | 6 sur 9 | Neon 1, SmoothPlastic 6, WoodPlanks 2 | bâtiment « Market » |
+| `Surfaces.Ondrelle.District.TideHouse` | 8 sur 21 | Glass 1, Neon 4, WoodPlanks 3, SmoothPlastic 8, Metal 5 | bâtiment « TideHouse » |
+| `Surfaces.Ondrelle.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ondrelle.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ondrelle.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ondrelle.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Ondrelle.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Ondrelle.PlayerSpawn` | 1 | SmoothPlastic 1 | dalle d’apparition |
+| `Surfaces.Ondrelle.Props.Lighthouse…` | 1 | SmoothPlastic 1 | cuves |
+| `Surfaces.Ondrelle.Props.LighthouseBand…` | 1 | SmoothPlastic 1 | cuves |
+| `Surfaces.Ondrelle.Seascape.Buoy1` | 1 sur 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Seascape.Buoy2` | 1 sur 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Seascape.Buoy3` | 1 sur 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Seascape.Buoy4` | 1 sur 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+| `Surfaces.Ondrelle.Sites.LighthousePanel` | 1 sur 3 | SmoothPlastic 1, Neon 1, Metal 1 | pupitre du phare |
+| `Surfaces.Ondrelle.Sites.TideGauge` | 4 sur 5 | SmoothPlastic 4, Metal 1 | marégraphe |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Ondrelle.Seascape.Buoy1` | 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Seascape.Buoy2` | 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Seascape.Buoy3` | 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Seascape.Buoy4` | 2 | SmoothPlastic 1, Neon 1 | bouée |
+| `Surfaces.Ondrelle.Sites.BeachedSkiff` | 7 | Wood 2, Fabric 1, WoodPlanks 4 | barque échouée |
+| `Surfaces.Ondrelle.Sites.BilgePump` | 5 | DiamondPlate 1, Neon 1, Metal 3 | pompe de cale |
+| `Surfaces.Ondrelle.Sites.DesalValve` | 4 | Neon 1, Metal 3 | vanne de dessalement |
+| `Surfaces.Ondrelle.Sites.DivingBell` | 12 | Wood 1, DiamondPlate 1, Neon 2, Glass 1, Metal 7 | cloche de plongée et sa potence |
+| `Surfaces.Ondrelle.Sites.LeviathanSkeleton` | 18 | Slate 17, Neon 1 | squelette de léviathan |
+| `Surfaces.Ondrelle.Sites.LighthousePanel` | 3 | SmoothPlastic 1, Neon 1, Metal 1 | pupitre du phare |
+| `Surfaces.Ondrelle.Sites.PlanktonPool` | 10 | Wood 1, Glass 1, Neon 7, WoodPlanks 1 | bassin à plancton |
+| `Surfaces.Ondrelle.Sites.Spyglass` | 4 | Metal 2, Neon 1, WoodPlanks 1 | longue-vue |
+| `Surfaces.Ondrelle.Sites.TideGauge` | 5 | SmoothPlastic 4, Metal 1 | marégraphe |
+
+## ShardBelt
+
+448 parts : 75 en (a), 43 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.ShardBelt.Edge.Peak…` | 6 | Rock 6 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.ShardBelt.Edge.Shard…` | 16 | Rock 16 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.ShardBelt.Edge.Wall…` | 34 | Rock 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.ShardBelt.Ground` | 1 | Rock 1 | sol de la zone |
+| `Surfaces.ShardBelt.Props.Boulder…` | 16 | Rock 16 | cuves |
+| `Surfaces.ShardBelt.Sites.Geode` | 1 sur 6 | Neon 5, Rock 1 | géode |
+| `Surfaces.ShardBelt.Sites.IceCondenser` | 1 sur 6 | Ice 1, Neon 1, Metal 4 | condenseur de glace |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.ShardBelt.District.Canteen` | 8 sur 33 | DiamondPlate 1, Neon 8, WoodPlanks 1, CorrodedMetal 1, SmoothPlastic 8, Metal 14 | bâtiment « Canteen » |
+| `Surfaces.ShardBelt.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.ShardBelt.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.ShardBelt.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.ShardBelt.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.ShardBelt.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.ShardBelt.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.ShardBelt.OreRail.Cart1` | 3 | Metal 1, Neon 1, CorrodedMetal 1 | wagonnet de minerai |
+| `Surfaces.ShardBelt.OreRail.Cart2` | 3 | Metal 1, Neon 1, CorrodedMetal 1 | wagonnet de minerai |
+| `Surfaces.ShardBelt.Sites.AnchorWinch` | 7 | Neon 1, CorrodedMetal 1, Fabric 1, Metal 4 | treuil d’ancrage |
+| `Surfaces.ShardBelt.Sites.DebrisLookout` | 9 | DiamondPlate 1, Neon 1, Metal 7 | poste d’observation des débris |
+| `Surfaces.ShardBelt.Sites.FirstModule` | 7 | Metal 4, Neon 1, CorrodedMetal 2 | premier module |
+| `Surfaces.ShardBelt.Sites.Geode` | 6 | Neon 5, Rock 1 | géode |
+| `Surfaces.ShardBelt.Sites.IceCondenser` | 6 | Ice 1, Neon 1, Metal 4 | condenseur de glace |
+| `Surfaces.ShardBelt.Sites.MassDriver` | 20 | Neon 5, Metal 15 | catapulte électromagnétique |
+| `Surfaces.ShardBelt.Sites.OxygenScrubber` | 8 | Glass 2, Neon 1, Metal 5 | épurateur d’oxygène |
+| `Surfaces.ShardBelt.Sites.RadioRelay` | 7 | Neon 2, Metal 5 | relais radio |
+
+## Sirocelle
+
+457 parts : 195 en (a), 68 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Sirocelle.District.Caravanserai` | 11 sur 20 | Wood 2, Neon 1, Cobblestone 1, Slate 3, WoodPlanks 1, Fabric 4, Sandstone 8 | bâtiment « Caravanserai » |
+| `Surfaces.Sirocelle.District.Cistern` | 4 sur 7 | WoodPlanks 1, Neon 1, SmoothPlastic 1, Sandstone 4 | bâtiment « Cistern » |
+| `Surfaces.Sirocelle.District.DuneShelterEast` | 4 sur 8 | Metal 1, Neon 2, SmoothPlastic 1, Sandstone 4 | bâtiment « DuneShelterEast » |
+| `Surfaces.Sirocelle.District.DuneShelterSouth` | 4 sur 8 | Metal 1, Neon 2, SmoothPlastic 1, Sandstone 4 | bâtiment « DuneShelterSouth » |
+| `Surfaces.Sirocelle.District.Housing` | 1 sur 10 | Neon 4, Concrete 1, Sandstone 1, SmoothPlastic 3, Metal 1 | bâtiment « Housing » |
+| `Surfaces.Sirocelle.District.SailShed` | 1 sur 7 | Wood 3, WoodPlanks 2, Fabric 1, Sandstone 1 | bâtiment « SailShed » |
+| `Surfaces.Sirocelle.District.StormObservatory` | 7 sur 20 | Wood 1, Glass 1, Neon 5, WoodPlanks 1, SmoothPlastic 2, Sandstone 6, Cobblestone 1, Sand 1, Metal 2 | bâtiment « StormObservatory » |
+| `Surfaces.Sirocelle.District.StormTower` | 2 sur 9 | Neon 2, WoodPlanks 3, Fabric 2, Sandstone 2 | bâtiment « StormTower » |
+| `Surfaces.Sirocelle.District.WindHouseNorth` | 4 sur 10 | Wood 3, Neon 1, WoodPlanks 1, Fabric 1, Sandstone 4 | bâtiment « WindHouseNorth » |
+| `Surfaces.Sirocelle.District.WindHouseSouth` | 4 sur 10 | Wood 3, Neon 1, WoodPlanks 1, Fabric 1, Sandstone 4 | bâtiment « WindHouseSouth » |
+| `Surfaces.Sirocelle.District.WindHouseWest` | 4 sur 10 | Wood 3, Neon 1, WoodPlanks 1, Fabric 1, Sandstone 4 | bâtiment « WindHouseWest » |
+| `Surfaces.Sirocelle.Edge.Peak…` | 10 | Sandstone 10 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Sirocelle.Edge.Wall…` | 34 | Sandstone 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Sirocelle.Ground` | 1 | Sand 1 | sol de la zone |
+| `Surfaces.Sirocelle.Paths.PathSlab…` | 37 | Sandstone 37 | chemins et bornes |
+| `Surfaces.Sirocelle.Props.ArchLeft…` | 1 | Sandstone 1 | cuves |
+| `Surfaces.Sirocelle.Props.ArchRight…` | 1 | Sandstone 1 | cuves |
+| `Surfaces.Sirocelle.Props.ArchTop…` | 1 | Sandstone 1 | cuves |
+| `Surfaces.Sirocelle.Props.Cactus…` | 12 | Grass 12 | cuves |
+| `Surfaces.Sirocelle.Props.CactusArm…` | 18 | Grass 18 | cuves |
+| `Surfaces.Sirocelle.Props.Dune…` | 16 | Sand 16 | cuves |
+| `Surfaces.Sirocelle.Sites.BuriedCaravan` | 1 sur 9 | Wood 3, Neon 1, CorrodedMetal 1, WoodPlanks 1, Fabric 2, Sand 1 | caravane ensevelie |
+| `Surfaces.Sirocelle.Sites.DuneWeatherMast` | 1 sur 6 | Neon 1, SmoothPlastic 1, Slate 1, Metal 3 | mât météo des dunes |
+| `Surfaces.Sirocelle.Sites.Oasis` | 1 sur 17 | Wood 3, Glass 1, Slate 1, Fabric 12 | oasis (bassin, palmiers) |
+| `Surfaces.Sirocelle.Sites.StormStele` | 2 sur 5 | Slate 2, Neon 3 | stèle de la tempête |
+| `Surfaces.Sirocelle.Sites.WindHarp` | 1 sur 11 | Slate 1, Neon 5, Metal 5 | harpe éolienne |
+| `Surfaces.Sirocelle.Windbreaks.Break1` | 2 | Sandstone 2 | brise-vent |
+| `Surfaces.Sirocelle.Windbreaks.Break2` | 2 | Sandstone 2 | brise-vent |
+| `Surfaces.Sirocelle.Windbreaks.Break3` | 2 | Sandstone 2 | brise-vent |
+| `Surfaces.Sirocelle.Windbreaks.Break4` | 2 | Sandstone 2 | brise-vent |
+| `Surfaces.Sirocelle.Windbreaks.Break5` | 2 | Sandstone 2 | brise-vent |
+| `Surfaces.Sirocelle.Windbreaks.Break6` | 2 | Sandstone 2 | brise-vent |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Sirocelle.District.Canteen` | 15 sur 32 | Neon 8, WoodPlanks 1, Concrete 1, Fabric 2, SmoothPlastic 15, Metal 5 | bâtiment « Canteen » |
+| `Surfaces.Sirocelle.District.Cistern` | 1 sur 7 | WoodPlanks 1, Neon 1, SmoothPlastic 1, Sandstone 4 | bâtiment « Cistern » |
+| `Surfaces.Sirocelle.District.DuneShelterEast` | 1 sur 8 | Metal 1, Neon 2, SmoothPlastic 1, Sandstone 4 | bâtiment « DuneShelterEast » |
+| `Surfaces.Sirocelle.District.DuneShelterSouth` | 1 sur 8 | Metal 1, Neon 2, SmoothPlastic 1, Sandstone 4 | bâtiment « DuneShelterSouth » |
+| `Surfaces.Sirocelle.District.Housing` | 3 sur 10 | Neon 4, Concrete 1, Sandstone 1, SmoothPlastic 3, Metal 1 | bâtiment « Housing » |
+| `Surfaces.Sirocelle.District.Market` | 3 sur 9 | Neon 2, WoodPlanks 2, Fabric 1, SmoothPlastic 3, Metal 1 | bâtiment « Market » |
+| `Surfaces.Sirocelle.District.StormObservatory` | 2 sur 20 | Wood 1, Glass 1, Neon 5, WoodPlanks 1, SmoothPlastic 2, Sandstone 6, Cobblestone 1, Sand 1, Metal 2 | bâtiment « StormObservatory » |
+| `Surfaces.Sirocelle.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Sirocelle.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Sirocelle.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Sirocelle.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Sirocelle.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Sirocelle.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+| `Surfaces.Sirocelle.Sites.DuneWeatherMast` | 1 sur 6 | Neon 1, SmoothPlastic 1, Slate 1, Metal 3 | mât météo des dunes |
+| `Surfaces.Sirocelle.Sites.SandTurbines` | 6 sur 17 | Neon 1, SmoothPlastic 6, Metal 10 | éoliennes de sable |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Sirocelle.Sites.BuriedCaravan` | 9 | Wood 3, Neon 1, CorrodedMetal 1, WoodPlanks 1, Fabric 2, Sand 1 | caravane ensevelie |
+| `Surfaces.Sirocelle.Sites.CisternValve` | 4 | Neon 1, Metal 3 | vanne de citerne |
+| `Surfaces.Sirocelle.Sites.DuneWeatherMast` | 6 | Neon 1, SmoothPlastic 1, Slate 1, Metal 3 | mât météo des dunes |
+| `Surfaces.Sirocelle.Sites.Oasis` | 17 | Wood 3, Glass 1, Slate 1, Fabric 12 | oasis (bassin, palmiers) |
+| `Surfaces.Sirocelle.Sites.SandTurbines` | 17 | Neon 1, SmoothPlastic 6, Metal 10 | éoliennes de sable |
+| `Surfaces.Sirocelle.Sites.StormBeacon` | 4 | Neon 2, Metal 2 | balise de tempête |
+| `Surfaces.Sirocelle.Sites.StormStele` | 5 | Slate 2, Neon 3 | stèle de la tempête |
+| `Surfaces.Sirocelle.Sites.WindHarp` | 11 | Slate 1, Neon 5, Metal 5 | harpe éolienne |
+
+## Tessele
+
+448 parts : 224 en (a), 106 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Tessele.District.ArchiveHall` | 15 sur 21 | Neon 1, WoodPlanks 3, SmoothPlastic 2, Slate 6, Limestone 9 | bâtiment « ArchiveHall » |
+| `Surfaces.Tessele.District.Canteen` | 5 sur 32 | Neon 8, WoodPlanks 1, SmoothPlastic 15, Slate 3, Limestone 2, Metal 3 | bâtiment « Canteen » |
+| `Surfaces.Tessele.District.Cistern` | 4 sur 6 | Limestone 2, Slate 2, Metal 2 | bâtiment « Cistern » |
+| `Surfaces.Tessele.District.Dispensary` | 9 sur 16 | Neon 1, Fabric 4, SmoothPlastic 2, Limestone 7, Slate 2 | bâtiment « Dispensary » |
+| `Surfaces.Tessele.District.Housing` | 3 sur 10 | Limestone 1, Neon 4, Slate 2, SmoothPlastic 3 | bâtiment « Housing » |
+| `Surfaces.Tessele.District.Lab` | 4 sur 28 | Glass 2, Neon 10, SmoothPlastic 8, Slate 2, Limestone 2, Metal 4 | bâtiment « Lab » |
+| `Surfaces.Tessele.District.MosaicWorkshop` | 3 sur 8 | SmoothPlastic 4, Limestone 1, Slate 2, WoodPlanks 1 | bâtiment « MosaicWorkshop » |
+| `Surfaces.Tessele.District.PortDepot` | 2 sur 8 | Neon 1, Limestone 2, Metal 5 | bâtiment « PortDepot » |
+| `Surfaces.Tessele.District.PortTower` | 4 sur 8 | Glass 1, Neon 1, WoodPlanks 1, Limestone 2, Slate 2, Metal 1 | bâtiment « PortTower » |
+| `Surfaces.Tessele.District.StoneCutter` | 3 sur 9 | Wood 4, Limestone 3, Fabric 1, Metal 1 | bâtiment « StoneCutter » |
+| `Surfaces.Tessele.District.SurveyTower` | 4 sur 10 | Wood 4, Neon 1, Slate 3, Limestone 1, Metal 1 | bâtiment « SurveyTower » |
+| `Surfaces.Tessele.District.TileHouseEast` | 4 sur 8 | Neon 1, WoodPlanks 1, SmoothPlastic 1, Limestone 2, Slate 2, Metal 1 | bâtiment « TileHouseEast » |
+| `Surfaces.Tessele.District.TileHouseNorth` | 4 sur 8 | Neon 1, WoodPlanks 1, SmoothPlastic 1, Limestone 2, Slate 2, Metal 1 | bâtiment « TileHouseNorth » |
+| `Surfaces.Tessele.District.VolutaireObservatory` | 5 sur 8 | WoodPlanks 1, Limestone 3, Slate 2, Metal 2 | bâtiment « VolutaireObservatory » |
+| `Surfaces.Tessele.Edge.Peak…` | 8 | Limestone 8 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Tessele.Edge.Wall…` | 34 | Limestone 34 | relief du bord (falaises, crêtes, montagnes) |
+| `Surfaces.Tessele.Ground` | 1 | Slate 1 | sol de la zone |
+| `Surfaces.Tessele.Paths.PathSlab…` | 24 | Limestone 24 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Rosette…` | 9 | Slate 9 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker1` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker10` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker11` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker12` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker13` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker14` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker15` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker16` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker17` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker18` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker2` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker3` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker4` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker5` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker6` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker7` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker8` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker9` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Props.Slab…` | 9 | Limestone 9 | cuves |
+| `Surfaces.Tessele.Props.Tile…` | 44 | Limestone 44 | cuves |
+| `Surfaces.Tessele.Sites.GreatRift` | 3 sur 11 | Wood 2, Neon 5, Limestone 3, WoodPlanks 1 | grande faille et sa passerelle |
+| `Surfaces.Tessele.Sites.GroovedSlab` | 2 sur 8 | SmoothPlastic 1, Neon 5, Limestone 2 | dalle rainurée |
+| `Surfaces.Tessele.Sites.RegisterReader` | 2 sur 5 | Neon 1, Metal 1, Limestone 2, WoodPlanks 1 | lecteur du registre |
+| `Surfaces.Tessele.Sites.WaterPump` | 1 sur 5 | SmoothPlastic 1, Limestone 1, Metal 3 | pompe à eau |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Tessele.District.ArchiveHall` | 2 sur 21 | Neon 1, WoodPlanks 3, SmoothPlastic 2, Slate 6, Limestone 9 | bâtiment « ArchiveHall » |
+| `Surfaces.Tessele.District.Canteen` | 15 sur 32 | Neon 8, WoodPlanks 1, SmoothPlastic 15, Slate 3, Limestone 2, Metal 3 | bâtiment « Canteen » |
+| `Surfaces.Tessele.District.Dispensary` | 2 sur 16 | Neon 1, Fabric 4, SmoothPlastic 2, Limestone 7, Slate 2 | bâtiment « Dispensary » |
+| `Surfaces.Tessele.District.Housing` | 3 sur 10 | Limestone 1, Neon 4, Slate 2, SmoothPlastic 3 | bâtiment « Housing » |
+| `Surfaces.Tessele.District.Lab` | 8 sur 28 | Glass 2, Neon 10, SmoothPlastic 8, Slate 2, Limestone 2, Metal 4 | bâtiment « Lab » |
+| `Surfaces.Tessele.District.MosaicWorkshop` | 4 sur 8 | SmoothPlastic 4, Limestone 1, Slate 2, WoodPlanks 1 | bâtiment « MosaicWorkshop » |
+| `Surfaces.Tessele.District.TileHouseEast` | 1 sur 8 | Neon 1, WoodPlanks 1, SmoothPlastic 1, Limestone 2, Slate 2, Metal 1 | bâtiment « TileHouseEast » |
+| `Surfaces.Tessele.District.TileHouseNorth` | 1 sur 8 | Neon 1, WoodPlanks 1, SmoothPlastic 1, Limestone 2, Slate 2, Metal 1 | bâtiment « TileHouseNorth » |
+| `Surfaces.Tessele.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Tessele.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Tessele.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Tessele.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Tessele.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Tessele.Paths.RosetteHeart…` | 9 | SmoothPlastic 9 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker1` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker10` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker11` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker12` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker13` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker14` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker15` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker16` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker17` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker18` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker2` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker3` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker4` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker5` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker6` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker7` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker8` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Paths.Marker9` | 1 sur 2 | Limestone 1, SmoothPlastic 1 | chemins et bornes |
+| `Surfaces.Tessele.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+| `Surfaces.Tessele.Sites.GroovedSlab` | 1 sur 8 | SmoothPlastic 1, Neon 5, Limestone 2 | dalle rainurée |
+| `Surfaces.Tessele.Sites.MosaicMap` | 6 sur 7 | SmoothPlastic 6, Metal 1 | carte en mosaïque |
+| `Surfaces.Tessele.Sites.WaterPump` | 1 sur 5 | SmoothPlastic 1, Limestone 1, Metal 3 | pompe à eau |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Tessele.Sites.FissureSensor` | 5 | Neon 1, Metal 4 | capteur de fissure |
+| `Surfaces.Tessele.Sites.GreatRift` | 11 | Wood 2, Neon 5, Limestone 3, WoodPlanks 1 | grande faille et sa passerelle |
+| `Surfaces.Tessele.Sites.GroovedSlab` | 8 | SmoothPlastic 1, Neon 5, Limestone 2 | dalle rainurée |
+| `Surfaces.Tessele.Sites.MosaicMap` | 7 | SmoothPlastic 6, Metal 1 | carte en mosaïque |
+| `Surfaces.Tessele.Sites.PortCargo` | 3 | WoodPlanks 3 | fret du port |
+| `Surfaces.Tessele.Sites.RegisterReader` | 5 | Neon 1, Metal 1, Limestone 2, WoodPlanks 1 | lecteur du registre |
+| `Surfaces.Tessele.Sites.StandingSlab` | 6 | Neon 6 | dalle dressée |
+| `Surfaces.Tessele.Sites.Theodolite` | 5 | Wood 3, Metal 2 | théodolite |
+| `Surfaces.Tessele.Sites.WaterPump` | 5 | SmoothPlastic 1, Limestone 1, Metal 3 | pompe à eau |
+
+## Volutaire
+
+461 parts : 7 en (a), 110 en (b).
+
+**(a) Sols et reliefs hors terrain**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Volutaire.District.FrostStore` | 2 sur 6 | Glass 1, Ice 2, Metal 3 | bâtiment « FrostStore » |
+| `Surfaces.Volutaire.District.MistGreenhouse` | 2 sur 19 | Grass 2, Glass 4, Neon 1, Fabric 2, Metal 10 | bâtiment « MistGreenhouse » |
+| `Surfaces.Volutaire.Sites.MoonOrrery` | 1 sur 6 | Limestone 1, Glass 1, SmoothPlastic 1, Metal 3 | planétaire des lunes |
+| `Surfaces.Volutaire.Sites.RingShard` | 2 sur 4 | Ice 2, Neon 1, Metal 1 | éclat d’anneau |
+
+**(b) Surfaces visibles en SmoothPlastic**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Volutaire.District.Canteen` | 15 sur 32 | Glass 1, Neon 8, WoodPlanks 1, SmoothPlastic 15, Metal 7 | bâtiment « Canteen » |
+| `Surfaces.Volutaire.District.Hangar` | 3 sur 10 | Neon 2, DiamondPlate 1, SmoothPlastic 3, Metal 4 | bâtiment « Hangar » |
+| `Surfaces.Volutaire.District.Housing` | 3 sur 10 | Neon 4, Glass 1, SmoothPlastic 3, Metal 2 | bâtiment « Housing » |
+| `Surfaces.Volutaire.District.Lab` | 8 sur 28 | Neon 10, Glass 3, SmoothPlastic 8, Metal 7 | bâtiment « Lab » |
+| `Surfaces.Volutaire.District.RingPodEast` | 1 sur 9 | Glass 1, Neon 2, DiamondPlate 1, SmoothPlastic 1, Metal 4 | bâtiment « RingPodEast » |
+| `Surfaces.Volutaire.District.RingPodNorth` | 1 sur 9 | Glass 1, Neon 2, DiamondPlate 1, SmoothPlastic 1, Metal 4 | bâtiment « RingPodNorth » |
+| `Surfaces.Volutaire.District.RingPodSouth` | 1 sur 9 | Glass 1, Neon 2, DiamondPlate 1, SmoothPlastic 1, Metal 4 | bâtiment « RingPodSouth » |
+| `Surfaces.Volutaire.LandingPad.EdgeE…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Volutaire.LandingPad.EdgeN…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Volutaire.LandingPad.EdgeS…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Volutaire.LandingPad.EdgeW…` | 1 | SmoothPlastic 1 | plateforme d’atterrissage |
+| `Surfaces.Volutaire.LandingPad.SlotMark…` | 30 | SmoothPlastic 30 | plateforme d’atterrissage |
+| `Surfaces.Volutaire.PlanetBackdrop.Planet…` | 1 | SmoothPlastic 1 | planète en toile de fond |
+| `Surfaces.Volutaire.PlanetBackdrop.Rings…` | 1 | SmoothPlastic 1 | planète en toile de fond |
+| `Surfaces.Volutaire.Sign.Board…` | 1 | SmoothPlastic 1 | panneau |
+| `Surfaces.Volutaire.Sites.DeckWindow` | 3 sur 9 | Glass 1, SmoothPlastic 3, Metal 5 | hublot de pont |
+| `Surfaces.Volutaire.Sites.MoonOrrery` | 1 sur 6 | Limestone 1, Glass 1, SmoothPlastic 1, Metal 3 | planétaire des lunes |
+| `Surfaces.Volutaire.Sites.OrbitGyro` | 1 sur 16 | Neon 1, SmoothPlastic 1, Metal 14 | gyroscope orbital |
+
+**(c) Modèles low-poly à facettes** : aucun `MeshPart` dans cette zone.
+
+**(d) Objets reconnaissables faits de primitives**
+
+| Instance | Parts | Matériaux | Ce que c’est |
+|---|---|---|---|
+| `Surfaces.Volutaire.Props.SolarPanel…` | 4 | Glass 4 | panneau solaire |
+| `Surfaces.Volutaire.Sites.CloudLens` | 5 | Neon 1, Metal 4 | lentille à nuages |
+| `Surfaces.Volutaire.Sites.DeckWindow` | 9 | Glass 1, SmoothPlastic 3, Metal 5 | hublot de pont |
+| `Surfaces.Volutaire.Sites.MistPump` | 6 | Neon 1, Metal 5 | pompe à brume |
+| `Surfaces.Volutaire.Sites.MoonOrrery` | 6 | Limestone 1, Glass 1, SmoothPlastic 1, Metal 3 | planétaire des lunes |
+| `Surfaces.Volutaire.Sites.OrbitGyro` | 16 | Neon 1, SmoothPlastic 1, Metal 14 | gyroscope orbital |
+| `Surfaces.Volutaire.Sites.RiggingWinch` | 6 | Fabric 1, Metal 5 | treuil de gréement |
+| `Surfaces.Volutaire.Sites.RingEar` | 5 | Neon 1, Metal 4 | antenne d’écoute des anneaux |
+| `Surfaces.Volutaire.Sites.RingShard` | 4 | Ice 2, Neon 1, Metal 1 | éclat d’anneau |
