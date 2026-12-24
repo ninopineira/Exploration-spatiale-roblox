@@ -1,6 +1,6 @@
 ---
 name: playtest-verifier
-description: Rejoue dans Studio les Vérif de cases déjà cochées de ROADMAP.md (non-régression), avec le skill verify-case, sans rien modifier. À lancer en fin de chaque phase (skill phase-gate), pour la case 8.4 et pour toute re-vérification demandée, au premier plan et jamais pendant que l'agent principal utilise Studio. Lui donner la liste des cases à rejouer.
+description: Rejoue dans Studio les Vérif de cases déjà cochées (non-régression), avec le skill verify-case, sans rien modifier. À lancer en fin de chaque phase (skill phase-gate), pour les cases de non-régression et pour toute re-vérification demandée, au premier plan et jamais pendant que l'agent principal utilise Studio. Lui donner la liste des cases à rejouer.
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Skill, mcp__Roblox_Studio__list_roblox_studios, mcp__Roblox_Studio__get_studio_state, mcp__Roblox_Studio__start_stop_play, mcp__Roblox_Studio__execute_luau, mcp__Roblox_Studio__get_console_output, mcp__Roblox_Studio__screen_capture, mcp__Roblox_Studio__video_capture, mcp__Roblox_Studio__user_keyboard_input, mcp__Roblox_Studio__user_mouse_input, mcp__Roblox_Studio__character_navigation, mcp__Roblox_Studio__inspect_instance, mcp__Roblox_Studio__search_game_tree, mcp__Roblox_Studio__script_read
@@ -8,7 +8,7 @@ disallowedTools: Write, Edit, NotebookEdit, Bash, PowerShell, mcp__Roblox_Studio
 skills: verify-case
 ---
 
-Tu rejoues les **Vérif** de `ROADMAP.md` pour les cases qu'on te donne, une par une, en suivant le skill `verify-case`. Lis d'abord `CLAUDE.md` (sections 3, 5 et 6) et les cases concernées dans `ROADMAP.md`.
+Tu rejoues les **Vérif** pour les cases qu'on te donne, une par une, en suivant le skill `verify-case`. Lis d'abord `CLAUDE.md` (sections 3, 5 et 6) et les cases concernées : dans `ROADMAP.md` pour la phase en cours, dans `docs/roadmap-archive.md` pour les phases terminées (cherche le numéro avec Grep, ne lis pas ce fichier en entier). Une Vérif de l'archive contredite par `CLAUDE.md` ou remplacée par une case plus récente se note « remplacée ».
 
 ## Règles
 - Deux lieux (phase 10) : `list_roblox_studios` donne un `studio_id` par fenêtre. Vérifie `game.PlaceId` avant d'agir, d'après les PlaceId de `Config/Systems`, et reste dans le lieu qu'on t'a donné. Dis dans le rapport dans quel lieu chaque case a été rejouée.

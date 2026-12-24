@@ -7,7 +7,7 @@ description: Protocole de vérification d'une case de ROADMAP.md par playtest da
 
 Une case n'est cochée que sur une **preuve** observée pendant un playtest. Ce protocole produit cette preuve de façon reproductible, pour que l'agent principal, un sous-agent ou une non-régression obtiennent le même genre de résultat.
 
-Entrée : le numéro de case `X.Y`. Lis sa ligne **Vérif** dans `ROADMAP.md` : c'est le critère exact, ni plus ni moins.
+Entrée : le numéro de case `X.Y`. Lis sa ligne **Vérif** dans `ROADMAP.md`, ou dans `docs/roadmap-archive.md` si la phase est terminée (cherche le numéro avec Grep) : c'est le critère exact, ni plus ni moins.
 
 ## 1. Préparer
 1. `list_roblox_studios` → `studio_id` (à redemander si le place a été fermé ou rouvert). Deux lieux depuis la phase 10 : choisis la fenêtre d'après son `placeId`.
@@ -43,7 +43,7 @@ Entrée : le numéro de case `X.Y`. Lis sa ligne **Vérif** dans `ROADMAP.md` : 
 
 ## 5. Preuve visuelle (si la Vérif est visuelle)
 - `screen_capture`, en réglant la position de caméra si besoin. Décris précisément ce qu'on voit.
-- Si l'image est uniforme (noire ou magenta), note-le dans « Blocages » de `ROADMAP.md` (ou dans ton rapport si tu es un sous-agent sans droit d'écriture) et apporte une autre preuve : valeurs lues par `execute_luau` ou `inspect_instance`.
+- Si l'image est uniforme (noire ou magenta), dis-le dans le bloc de preuve et apporte une autre preuve : valeurs lues par `execute_luau` ou `inspect_instance`.
 
 ## 6. Lire la console
 `get_console_output`, puis garde ce qui suit le repère `[VerifyCase] start X.Y` :
@@ -59,7 +59,7 @@ Règle : **zéro erreur** et **zéro warning venant de nos scripts**. Une erreur
 Termine **toujours** par ce bloc, PASS ou FAIL :
 ```
 ### Preuve — case X.Y — PASS | FAIL
-Vérif : <texte de la Vérif dans ROADMAP.md>
+Vérif : <texte de la Vérif>
 Console (après le repère) :
   <lignes [NomDuModule] utiles et toute erreur, ou « 0 erreur, 0 warning de nos scripts »>
 Valeurs mesurées :

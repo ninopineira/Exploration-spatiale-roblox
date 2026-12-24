@@ -1,6 +1,6 @@
 # CLAUDE.md — Jeu Roblox d'exploration spatiale
 
-Ce fichier décrit le projet, son architecture et les règles de travail. Lis-le en entier au début de chaque session, puis ouvre `ROADMAP.md` pour savoir quoi faire ensuite.
+Ce fichier décrit le projet, son architecture et les règles de travail. Lis-le en entier au début de chaque session, puis ouvre `ROADMAP.md` pour savoir quoi faire ensuite. L'historique est à part : `docs/journal.md` (cases validées) et `docs/roadmap-archive.md` (cases terminées, avec leur Vérif). Ne lis jamais ces deux fichiers en entier : cherche-y un numéro de case ou un module avec Grep. Les numéros de case 0.1 à 14.25 cités ici y renvoient.
 
 ## 1. Le jeu en une phrase
 
@@ -20,7 +20,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 ### Monde : un lieu par système, à échelle réduite
 - **Chaque système stellaire est un lieu (place) distinct de la même expérience** (phase 10). Le système solaire est le lieu de départ. À l'intérieur d'un système, tout tient dans un seul lieu : espace et surfaces, sans TeleportService.
 - **Chaque lieu sait quel système il héberge** par `Config/Systems` (PlaceId → système). Un PlaceId inconnu vaut le système solaire, avec un warning. Le code ne lit les astres que par `Shared/Systems`, qui ne renvoie que ceux du système courant. Les ids d'astres et de quêtes sont uniques entre systèmes.
-- **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. Une nouvelle version se publie quand l'utilisateur le demande : par Claude (section 5, « Republier un package »), ou à la main par l'utilisateur (« Publish to Package »). Avant tout test dans le second lieu, on compare les empreintes du code des deux lieux (`tools/code_hash.luau`).
+- **Code partagé par packages.** Quatre racines sont des packages Roblox à mise à jour automatique : `Shared`, `Server`, `Client` et `Assets` (section 4). On ne les modifie que dans le lieu solaire : une modification dans le second lieu y couperait la mise à jour automatique. Le monde (`Space`, `Surfaces`), l'éclairage et les réglages du place sont propres à chaque lieu. Claude publie lui-même une nouvelle version dès que le second lieu en a besoin (section 5, « Republier un package »). Avant tout test dans le second lieu, on compare les empreintes du code des deux lieux (`tools/code_hash.luau`).
 - **Saut hyperspatial** : `TeleportService:TeleportAsync`, appelé par le serveur seul (JumpService), depuis le point de saut du système, avec un vaisseau à hyperpropulseur. Le saut est gratuit et ne consomme pas de carburant. Un écran de chargement personnalisé couvre le trajet ; à l'arrivée, Roblox l'oublie avant que les contrôleurs démarrent, d'où `ReplicatedFirst/ArrivalScreen`, hors packages et identique dans chaque lieu, qui le garde pour `JumpController`. L'arrivée se fait à la station principale du système. Aucune donnée de jeu ne passe par les TeleportData : tout passe par le profil.
 - **Profil et saut** : le profil est bloqué, sauvegardé, puis libéré avant le saut, et rechargé à l'arrivée. Pas de saut si la sauvegarde échoue ; si le saut échoue, le serveur reprend le verrou. Le verrou de session s'appuie sur un identifiant créé au démarrage du serveur, pas sur `game.JobId`, qui est vide dans les tests Studio.
 - **Ajouter un système** ne demande que des données (`Config/Systems`, `Planets`, `Quests`, `Npcs`) et un lieu construit, aucune nouvelle logique.
@@ -42,9 +42,9 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 ### Surfaces vivantes (phase 9)
 - **Bords** : chaque zone est fermée par un relief naturel (falaises, montagnes, cratères) ou, sur une station, par des garde-corps. Jamais un mur invisible comme seule barrière.
 - **Filet de sécurité** : le serveur ramène à la station de la zone tout personnage ou vaisseau passé sous elle, sans pénalité. Pour un vaisseau, seulement s'il est rattaché à cette zone (Attribute `Zone`) : le filet ne doit jamais poser un vaisseau sur une planète hors de portée.
-- **Bases** (phase 12) : au moins 12 bâtiments par zone au sol et 8 par station, dont 3 visitables, bâtis à partir du kit `Assets/Buildings` et de `tools/zone_build.luau` : un astroport, un quartier de vie, un quartier technique et au moins 2 lieux à découvrir, reliés par des chemins et répartis dans les 4 quarts de la zone. `tools/zone_check.luau` contrôle une zone. Les emplacements de stationnement, les abords des donneurs de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
+- **Bases** (phase 12) : au moins 12 bâtiments par zone au sol et 8 par station, dont 3 visitables, bâtis avec un kit texturé semi-réaliste, sur le modèle de la Terre (`Assets/EarthKit`, `tools/earth_buildings.luau`) : un astroport, un quartier de vie, un quartier technique et au moins 2 lieux à découvrir, reliés par des chemins et répartis dans les 4 quarts de la zone. `tools/zone_check.luau` contrôle une zone. Les emplacements de stationnement, les abords des donneurs de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
 - **PNJ** : tous décrits dans `Config/Npcs`, donneurs de quêtes compris (`role`, `quests = true`) ; aucun n'est posé en Edit. Chaque quête cite son donneur (`npc`), et le serveur contrôle la distance à ce PNJ. Un donneur sans quête à proposer dit une réplique. Ils sont ancrés, avec une animation d'attente au plus. Leur apparence est optionnelle (`appearance` : nom d'un corps de `Assets/NpcBodies`, à la place du gabarit coloré par `look`) ; seule la Terre s'en sert. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
-- **Budget** : 600 parts au plus par zone, 6 500 par lieu hors vaisseaux (confirmé par l’essai de charge de 12.1), 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
+- **Budget** : 600 parts au plus par zone, 6 500 par lieu hors vaisseaux (confirmé par l’essai de charge de 12.1), 55 images/s au moins en moyenne en émulation téléphone (qualité 1). Sur PC, où la carte graphique limite en qualité 21 : baisse de 15 % au plus par rapport à la mesure d'avant. Mesure avant et après chaque phase.
 - **Budget téléphone** (13.13, qualité graphique 1, `tools/perf_bench.luau`) : 80 appels de dessin et 40 000 triangles au plus à l'écran, 150 Mo de textures, 120 particules/s par vaisseau. Au tactile, `EffectsController` applique `Effects.light` (particules et traînées réduites) ; l'ordinateur garde le rendu complet. Pour une zone en style semi-réaliste, les cibles d'images/s et de mémoire client de `docs/style-graphique.md` décident ; appels de dessin et triangles y sont des repères, dont tout dépassement est mesuré et noté.
 
 ### Réglages du place (posés en 0.4, identiques dans chaque lieu, revérifiés à chaque non-régression)
@@ -148,7 +148,7 @@ ReplicatedStorage/
 
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
-    Buildings/       -- kit de bâtiments des quartiers
+    Buildings/       -- ancien kit des quartiers, encore utilisé par les zones non refaites ; pas pour du neuf
     EarthKit/        -- kit semi-réaliste de la Terre : pièces de bâtiment (EK_), nature (RN_), objets (RP_)
     NpcBodies/       -- corps des PNJ (style Roblox classique R6, 7 ou 8 parts), cités par `appearance` ; faits avec `tools/npc_classic.luau`
     Npc              -- gabarit des PNJ
@@ -236,11 +236,12 @@ Workspace/
 - Doc officielle Roblox : `http_get`. Utilise-le, ou l'agent `roblox-docs`, avant d'employer une API dont tu n'es pas sûr.
 - Assets : `generate_mesh`, `generate_procedural_model`, `generate_material`, `search_asset`, `insert_asset`.
 - `save_place` enregistre une nouvelle version avec une note. Ne publie jamais.
-- **Republier un package**, à la demande de l'utilisateur : en Edit dans le lieu solaire, compare d'abord la version en ligne (`InsertService:LoadAsset`) au dossier local, pour ne publier que les changements voulus ; clone le dossier sans son `PackageLink`, puis `AssetService:CreatePlatformContentAsync(clone, Enum.AssetType.Model, { UpdateTarget = "rbxassetid://<id>" })`. Le second lieu, s'il est ouvert, se met à jour en quelques secondes : compare les empreintes, puis `save_place` dans les deux lieux.
-- N'utilise pas `close_place`, `open_place` ni `upload_image`.
-- **Deux lieux (phase 10)** : l'utilisateur ouvre chaque lieu dans sa propre fenêtre de Studio. `list_roblox_studios` donne un `studio_id` par fenêtre : vérifie le `placeId` avant chaque édition. `save_place` se fait dans chaque lieu modifié.
+- **Republier un package** (fait par Claude, accord permanent de l'utilisateur) : en Edit dans le lieu solaire, compare d'abord la version en ligne (`InsertService:LoadAsset`) au dossier local, pour ne publier que les changements voulus ; clone le dossier sans son `PackageLink`, puis `AssetService:CreatePlatformContentAsync(clone, Enum.AssetType.Model, { UpdateTarget = "rbxassetid://<id>" })`. Le second lieu, s'il est ouvert, se met à jour en quelques secondes : compare les empreintes, puis `save_place` dans les deux lieux. Le `PackageLink` du lieu solaire garde son ancien numéro et reste marqué « modifié » : c'est normal, ne récupère pas la version en ligne par-dessus.
+- **Importer un modèle** (fait par Claude, accès donné par l'utilisateur) : envoi du FBX à l'API Assets par `open_cloud_invoke`, suivi de l'opération jusqu'à l'ID d'asset, puis `insert_asset`. Le modèle est nettoyé de tout script et `PackageLink`, puis rangé dans `ServerStorage/Assets`. Contrôle les tailles, l'orientation et l'état de modération.
+- `open_place` et `upload_image` sont permis pour les besoins d'une case ; `close_place` reste interdit.
+- **Deux lieux (phase 10)** : chaque lieu a sa propre fenêtre de Studio. S'il manque le second, ouvre-le avec `open_place`, sans toucher à la fenêtre du premier ; en cas d'échec, demande-le à l'utilisateur. Deux fenêtres ouvertes peuvent saturer la mémoire du PC : enregistre avant. `list_roblox_studios` donne un `studio_id` par fenêtre : vérifie le `placeId` avant chaque édition. `save_place` se fait dans chaque lieu modifié.
 - **Test d'un saut** : `TeleportAsync` fonctionne en mode Test, sans publier ; le lieu d'arrivée s'ouvre comme un nouveau serveur de test, dans la même fenêtre et avec le même `studio_id` : le MCP la voit en mode Edit pendant 30 à 60 s, puis de nouveau en Play. Le lieu d'arrivée est chargé dans sa version **enregistrée** : `save_place` avant le test, sinon les modifications n'y sont pas. Dans ces tests, `JobId` et `PrivateServerId` sont vides.
-- Si `screen_capture` renvoie une image uniforme (noire ou magenta), note-le dans « Blocages » et apporte une autre preuve (valeurs lues par `execute_luau`, `inspect_instance`).
+- Si `screen_capture` renvoie une image uniforme (noire ou magenta), dis-le dans la preuve et apporte une autre preuve (valeurs lues par `execute_luau`, `inspect_instance`).
 - Résultat du test de 0.4 sur le contexte d'`execute_luau` (2026-12-18) : **le cache `require` n'est pas partagé**. Un `require` fait dans `execute_luau` (Server) renvoie une autre copie du module que celle du jeu (`DevCommands.initialized` vaut `false` alors que `Main` l'a initialisé). Pour lire ou modifier l'état du jeu, passe toujours par `ServerStorage/DevBridge:Invoke(...)`, ou par les Attributes et les instances. Les modules de pures données (`Config/`) peuvent être lus par `require` sans risque.
 - `Workspace.FallenPartsDestroyHeight` : la plus petite valeur acceptée est -50 000.
 
@@ -248,11 +249,11 @@ Workspace/
 **Un seul agent à la fois pilote Studio** (édition, `execute_luau` en Edit, playtest). Deux playtests ou deux éditions en parallèle se marchent dessus. La règle vaut pour l'ensemble des fenêtres Studio ouvertes. Les agents en lecture seule (`luau-reviewer`, `roblox-docs`) et `blender-modeler` peuvent tourner en parallèle.
 
 ### MCP Blender
-Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur, ou par Claude avec le plugin Roblox de Blender si l'utilisateur l'autorise pour ce modèle précis (un accord ne vaut que pour un modèle). En attendant, continue avec un modèle provisoire en Parts.
+Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait ensuite par l'agent principal (voir « Importer un modèle »). S'il échoue, continue avec un modèle provisoire en Parts et ajoute l'import aux « Demandes à l'utilisateur ».
 
 ### Visuel
 - **Méthode de création : Blender** (choix de l'utilisateur, 2026-12-24), pour la végétation, les rochers isolés, les objets reconnaissables et les vaisseaux de toutes les zones. `generate_mesh` et le Creator Store ne servent plus qu'en secours, pour un objet unique que Blender ne permet pas, en le signalant à l'utilisateur.
-- **Direction artistique : décor semi-réaliste, personnages de style Roblox.** La référence est la berge du lac de la Terre : herbe en relief, terre, eau. Recette dans `docs/style-graphique.md`. N'utilise pas le skill `lowpoly-style` dans ce projet.
+- **Direction artistique : décor semi-réaliste, personnages de style Roblox.** La référence est la berge du lac de la Terre : herbe en relief, terre, eau. Recette dans `docs/style-graphique.md`. N'utilise pas de skill low-poly dans ce projet.
 - **Sol et relief** : terrain Roblox texturé pour tout le sol naturel, les collines, les montagnes, les falaises, les affleurements et les rochers intégrés au relief ou de plus de 10 studs environ (roche, ardoise), peint selon la pente et l'altitude, avec l'herbe en relief sur les zones herbeuses. Aucun relief en maillage à facettes.
 - **Arbres, buissons, rochers isolés de moins de 10 studs environ** : vrais modèles texturés (écorce, feuillage, roche), sans facettes.
 - **Bâtiments et objets** : matériaux texturés (`Concrete`, `Metal`, `DiamondPlate`, `Slate`, `Asphalt`, `Wood`, `Glass`…) et `MaterialVariant` partagées. Aucune surface visible en `SmoothPlastic` ni en `Plastic` uni.
@@ -275,8 +276,8 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
    - teste réellement la fonctionnalité, en simulant les entrées si besoin, et prends un `screen_capture` quand c'est visuel ;
    - arrête le playtest.
 5. **Ne coche une case que si sa vérification est réussie**, et montre la preuve dans la conversation : extrait de console, résultat d'`execute_luau`, description de la capture.
-6. **Clôture d'une case** : `save_place` avec la note « Case X.Y validée », une ligne dans le Journal de ROADMAP.md (ce qui a été fait, fichiers touchés), puis commit git de `ROADMAP.md` et `CLAUDE.md`.
-7. **Fin de phase** : l'agent `luau-reviewer` relit le code de la phase et tu corriges tout point bloquant ; l'agent `playtest-verifier` rejoue les Vérif de toutes les cases déjà cochées ; si quelque chose est cassé, répare-le avant d'avancer ; `save_place` avec la note « Phase N validée ».
+6. **Clôture d'une case** : `save_place` avec la note « Case X.Y validée », une ligne à la fin de `docs/journal.md` (ce qui a été fait, fichiers touchés), puis commit git de tous les fichiers du dépôt touchés par la case.
+7. **Fin de phase** : l'agent `luau-reviewer` relit le code de la phase et tu corriges tout point bloquant ; l'agent `playtest-verifier` rejoue les Vérif de toutes les cases déjà cochées ; si quelque chose est cassé, répare-le avant d'avancer ; `save_place` avec la note « Phase N validée » ; les cases de la phase passent dans `docs/roadmap-archive.md`.
 8. **Si tu es bloqué** après 3 tentatives sur la même case, écris le problème dans « Blocages » et passe à la case suivante si elle est indépendante. Une remarque de revue à traiter plus tard va sous la case concernée de ROADMAP.md, jamais dans Blocages.
 9. **Choix de game design non couverts ici** : prends l'option la plus simple et la plus facile à défaire, note-la dans « Questions ouvertes », et continue.
 10. **Pas d'arrêt pour faire un point.** Ne termine pas un tour par un résumé qui annonce l'étape suivante, ni par une proposition d'attendre ou une liste de décisions qui ne bloquent rien. Mets tes notes d'état dans le même message que ton prochain appel d'outil et continue. Tu ne t'arrêtes que si plus rien ne peut avancer sans l'utilisateur.
@@ -287,9 +288,7 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 - Garder Studio ouvert sur le place, avec « Enable Studio as MCP server » activé.
 - Avoir sauvegardé le place une fois à la main (`save_place` ne fonctionne qu'ensuite).
 - Pour tester le DataStore : publier le place une fois, puis activer « Enable Studio Access to API Services » (Game Settings > Security).
-- Importer les modèles Blender listés dans « Demandes à l'utilisateur », ou autoriser Claude à envoyer un modèle précis vers Roblox.
-- Ouvrir le second lieu dans une seconde fenêtre de Studio quand une case le demande.
-- Demander à Claude de republier les packages modifiés, ou les publier à la main.
+- Faire les essais que le MCP ne permet pas : vrai téléphone, vraie manette, souris en vol, écoute des sons.
 - Valider ou modifier les choix notés dans « Questions ouvertes ».
 - Publier le jeu.
 
@@ -298,19 +297,19 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 Agents (`.claude/agents/`), appelés selon le tag `exec:` des cases :
 - `luau-implementer` (sonnet) : implémente une case `exec: luau-implementer` et fait sa Vérif. Toujours au premier plan ; tu ne touches pas Studio pendant ce temps.
 - `luau-reviewer` (sonnet, lecture seule) : revue du code. Après toute case qui touche `Services/`, les Remotes ou le DataStore, et en fin de phase. Peut tourner en parallèle.
-- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, cases 8.4 et 11.7, toute re-vérification. Jamais pendant que tu utilises Studio.
+- `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, cases de non-régression, toute re-vérification. Jamais pendant que tu utilises Studio.
 - `game-data-author` (sonnet) : écrit et équilibre `Config/` (cases `exec: game-data-author` ou « données : game-data-author »). Pilote Studio : premier plan.
 - `roblox-docs` (haiku, lecture seule) : une question précise sur l'API Roblox. Peut tourner en parallèle.
-- `blender-modeler` (sonnet) : modèle semi-réaliste texturé, exporté en FBX dans `assets/blender/`, puis ligne dans « Demandes à l'utilisateur ». Ne touche pas Studio : peut tourner en arrière-plan.
+- `blender-modeler` (sonnet) : modèle semi-réaliste texturé, exporté en FBX dans `assets/blender/` ; l'agent principal l'importe. Ne touche pas Studio : peut tourner en arrière-plan.
 
 Skills (`.claude/skills/`) :
 - `verify-case` : vérification d'une case par playtest, avec bloc de preuve PASS/FAIL (section 6, points 4 et 5). Après chaque modification, avant de cocher.
-- `close-case` : coche, Journal, `save_place` « Case X.Y validée », commit des `.md` (point 6). Juste après une preuve PASS.
-- `phase-gate` : revue, non-régression, `save_place` « Phase N validée », état de ROADMAP.md (point 7). Après la dernière case d'une phase.
+- `close-case` : coche, ligne dans `docs/journal.md`, `save_place` « Case X.Y validée », commit (point 6). Juste après une preuve PASS.
+- `phase-gate` : revue, non-régression, `save_place` « Phase N validée », archivage de la phase, état de ROADMAP.md (point 7). Après la dernière case d'une phase.
 
 Skills installés au niveau utilisateur (`~/.claude/skills/`, hors du dépôt, communs à tous les projets). Ils sont génériques : en cas de désaccord, ce fichier prime (`StreamingEnabled = false`, pas de Server Authority, jamais de publication du jeu, même par l'API Open Cloud).
 - Roblox (TabooHarmony/roblox-brain) : `roblox-input`, `roblox-ui`, `roblox-building`, `roblox-animation-vfx`, `roblox-performance`, `roblox-cloud`. À charger avant de travailler sur le sujet correspondant.
 - Roblox (EL4CTEO/roblox-skills) : `roblox-world-building`, pour construire le monde par code (terrain, matériaux, éclairage, effets).
 - Blender (arjun988/blender-skills) : `realistic-style`, `vegetation-artist`, `lookdev`, `blender-environment-artist`, `blender-set-dressing`, `blender-materials`, `blender-uv-workflow`, `blender-texture-workflow`, `blender-asset-optimization`, `blender-export-pipeline`. Utilisés par l'agent `blender-modeler`, qui précise quand charger chacun.
-- Quêtes : `quest-mission-design` et `quest-narrative-coherence` (fcsouza/agent-skills), `game-narrative` (mattstruble/skills). À charger avant de concevoir une quête, un fil rouge ou des répliques. `Config/Quests`, `Config/Npcs` et `Config/PointsOfInterest` restent la seule source : pas de second registre dans `docs/`, pas de code repris de leur exemple TypeScript, et un conflit de cohérence se règle selon la section 6, point 9.
+- Quêtes : `quest-mission-design` et `quest-narrative-coherence` (fcsouza/agent-skills), `game-narrative` (mattstruble/skills). À charger avant de concevoir une quête, un fil rouge ou des répliques, par l'agent principal comme par `game-data-author`. `Config/Quests`, `Config/Npcs` et `Config/PointsOfInterest` restent la seule source : pas de second registre dans `docs/`, pas de code repris de leur exemple TypeScript, et un conflit de cohérence se règle selon la section 6, point 9.
 - Retiré : `blender-lowpoly-style`, archivé dans `~/.claude/skills-archive/` (non chargé), pour un autre jeu.
