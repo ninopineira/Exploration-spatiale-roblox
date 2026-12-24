@@ -397,6 +397,8 @@ Cibles d'images/s (55) et de 99e centile (33,3 ms) tenues. Textures : 129,4 Mo d
 
 La séance Studio était très longue : ces étiquettes gardent des images de l'éditeur, et varient de 129 à 195 Mo pour les textures. À relever dans un Studio relancé, puis sur un vrai téléphone.
 
+**Essai pour isoler le jeu (téléphone émulé, qualité 1)** : 158,5 Mo dans l'éditeur avant même le test ; 193,0 Mo après les 6 vues et les 15 PNJ ; 113,0 Mo une fois les images des modèles, du ciel, des vêtements et du terrain retirées, sans changement 20 s plus tard. Au moins 80 Mo viennent donc de ces images. Les 113 Mo restants mêlent l'éditeur, l'interface et peut-être des images du jeu gardées en cache : la cible de 150 Mo n'est ni prouvée ni démentie.
+
 ### PNJ : réalistes, puis style Roblox
 
 | Version des 15 PNJ | Mémoire | Parts | Triangles |
