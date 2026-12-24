@@ -250,8 +250,9 @@ Workspace/
 Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles exportés dans `assets/blender/`. L'import dans Roblox est fait à la main par l'utilisateur, ou par Claude avec le plugin Roblox de Blender si l'utilisateur l'autorise pour ce modèle précis (un accord ne vaut que pour un modèle). En attendant, continue avec un modèle provisoire en Parts.
 
 ### Visuel
-- Par défaut, construis en Parts, Unions et MeshParts générés (`generate_mesh` / `generate_procedural_model`), dans un style low-poly cohérent.
-- Terre (phase 14) : kit `Assets/EarthKit`, variantes de matériau `Earth_…` (MaterialService du lieu, hors packages, réservées à la Terre ; aucun matériau de base remplacé). La zone se rebâtit par `tools/earth_terrain.luau`, `earth_buildings.luau`, puis `earth_decor.luau`, dans cet ordre.
+- **Direction artistique : semi-réaliste.** Terrain texturé, modèles texturés, matériaux réalistes (`SurfaceAppearance`, variantes de matériau), dans les budgets de la section 3.
+- Par défaut, construis en MeshParts texturés (Blender, `generate_mesh` / `generate_procedural_model`) ; les Parts et Unions servent aux volumes simples et aux modèles provisoires.
+- Terre (phase 14, construite dans l'ancienne direction, à refaire en semi-réaliste) : kit `Assets/EarthKit`, variantes de matériau `Earth_…` (MaterialService du lieu, hors packages, réservées à la Terre ; aucun matériau de base remplacé). La zone se rebâtit par `tools/earth_terrain.luau`, `earth_buildings.luau`, puis `earth_decor.luau`, dans cet ordre.
 - Planètes : sphères aux matériaux et couleurs distincts, anneaux pour Saturne, atmosphère simulée par une sphère légèrement transparente.
 - Espace : skybox étoilée, éclairage sombre, Soleil en Neon (voir section 3).
 
@@ -292,7 +293,7 @@ Agents (`.claude/agents/`), appelés selon le tag `exec:` des cases :
 - `playtest-verifier` (sonnet) : rejoue des Vérif sans rien modifier. Fin de phase, cases 8.4 et 11.7, toute re-vérification. Jamais pendant que tu utilises Studio.
 - `game-data-author` (sonnet) : écrit et équilibre `Config/` (cases `exec: game-data-author` ou « données : game-data-author »). Pilote Studio : premier plan.
 - `roblox-docs` (haiku, lecture seule) : une question précise sur l'API Roblox. Peut tourner en parallèle.
-- `blender-modeler` (sonnet) : modèle low-poly exporté en FBX dans `assets/blender/`, puis ligne dans « Demandes à l'utilisateur ». Ne touche pas Studio : peut tourner en arrière-plan.
+- `blender-modeler` (sonnet) : modèle semi-réaliste texturé, exporté en FBX dans `assets/blender/`, puis ligne dans « Demandes à l'utilisateur ». Ne touche pas Studio : peut tourner en arrière-plan.
 
 Skills (`.claude/skills/`) :
 - `verify-case` : vérification d'une case par playtest, avec bloc de preuve PASS/FAIL (section 6, points 4 et 5). Après chaque modification, avant de cocher.
@@ -301,4 +302,7 @@ Skills (`.claude/skills/`) :
 
 Skills installés au niveau utilisateur (`~/.claude/skills/`, hors du dépôt, communs à tous les projets). Ils sont génériques : en cas de désaccord, ce fichier prime (`StreamingEnabled = false`, pas de Server Authority, jamais de publication du jeu, même par l'API Open Cloud).
 - Roblox (TabooHarmony/roblox-brain) : `roblox-input`, `roblox-ui`, `roblox-building`, `roblox-animation-vfx`, `roblox-performance`, `roblox-cloud`. À charger avant de travailler sur le sujet correspondant.
-- Blender (arjun988/blender-skills) : `blender-lowpoly-style`, `blender-environment-artist`, `blender-set-dressing`, `blender-materials`, `blender-uv-workflow`, `blender-texture-workflow`, `blender-asset-optimization`, `blender-export-pipeline`. Utilisés par l'agent `blender-modeler`, qui précise quand charger chacun.
+- Roblox (EL4CTEO/roblox-skills) : `roblox-world-building`, pour construire le monde par code (terrain, matériaux, éclairage, effets).
+- Blender (arjun988/blender-skills) : `realistic-style`, `vegetation-artist`, `lookdev`, `blender-environment-artist`, `blender-set-dressing`, `blender-materials`, `blender-uv-workflow`, `blender-texture-workflow`, `blender-asset-optimization`, `blender-export-pipeline`. Utilisés par l'agent `blender-modeler`, qui précise quand charger chacun.
+- Quêtes : `quest-mission-design` et `quest-narrative-coherence` (fcsouza/agent-skills), `game-narrative` (mattstruble/skills). À charger avant de concevoir une quête, un fil rouge ou des répliques. `Config/Quests`, `Config/Npcs` et `Config/PointsOfInterest` restent la seule source : pas de second registre dans `docs/`, pas de code repris de leur exemple TypeScript, et un conflit de cohérence se règle selon la section 6, point 9.
+- Retiré : `blender-lowpoly-style`, archivé dans `~/.claude/skills-archive/` (non chargé), pour un autre jeu.

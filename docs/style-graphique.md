@@ -1,5 +1,7 @@
 # Style graphique : low-poly de jour (modèle : la Terre)
 
+> **Direction abandonnée (2026-12-24).** Le jeu passe à une direction semi-réaliste : terrain texturé, modèles texturés, matériaux réalistes (`CLAUDE.md`, section 5). Ce document décrit l'ancien style low-poly, encore en place sur la Terre : ne l'applique à aucune nouvelle zone. La recette complète sera réécrite pendant la phase de la Terre.
+
 Ce document suffit pour refaire une zone dans le style de la Terre (phase 14). Les valeurs sont celles du jeu. Sources : `Config/Lighting`, `ServerStorage/Assets/EarthKit`, `MaterialService`, `assets/blender/palette.json`, `tools/earth_terrain.luau`, `tools/earth_buildings.luau`, `tools/earth_decor.luau`.
 
 **L'idée en une phrase** : des volumes simples à facettes, des aplats de couleur vifs, une lumière de jour franche, et peu de modèles différents copiés beaucoup de fois.
