@@ -23,7 +23,7 @@ Rapport de `playtest-verifier` dans le lieu solaire, et compléments de l'agent 
 | Parts | Terre 490 (600 au plus), lieu 6 007 (6 500 au plus) |
 | Terrain, Terre puis Lune puis Terre | 157 296 cellules dont 708 d'eau (bords partiels compris), 0 depuis la Lune, même empreinte f86513f0 au retour |
 | Console | aucune erreur de nos scripts ; seuls les messages « ContentId » de Roblox |
-| **Mémoire des textures, téléphone émulé** | **non démontrée** : 129 Mo puis 194,9 Mo dans la même séance de Studio, pour 150 permis |
+| **Mémoire des textures, téléphone émulé** | 145,5 Mo dans un Studio relancé, pour 150 permis (la longue séance précédente affichait 129 à 194,9 Mo) |
 
 ## Compléments de l'agent principal
 

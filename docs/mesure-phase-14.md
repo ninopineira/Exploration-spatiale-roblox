@@ -382,7 +382,7 @@ Mesures finales, textures visibles, avec le vaisseau, les PNJ de style Roblox et
 | · ensemble | 60,0 | 18,4 | 220 | 233 909 |
 | Lune, tour | 60,0 | 18,3 | 38 | 18 822 |
 
-Cibles d'images/s (55) et de 99e centile (33,3 ms) tenues. Textures : 129,4 Mo dans cette série, mais 194,9 Mo plus tard dans la même séance (non-régression) ; la cible de 150 Mo n'est **pas démontrée**. Appels et triangles : repères dépassés, notés.
+Cibles d'images/s (55) et de 99e centile (33,3 ms) tenues. Textures : 129,4 Mo dans cette série, mais 194,9 Mo plus tard dans la même séance (non-régression) ; la mesure qui compte est celle du Studio relancé, plus bas : **145,5 Mo, cible tenue**. Appels et triangles : repères dépassés, notés.
 
 ### Mémoire client (Mo)
 
@@ -398,6 +398,8 @@ Cibles d'images/s (55) et de 99e centile (33,3 ms) tenues. Textures : 129,4 Mo d
 La séance Studio était très longue : ces étiquettes gardent des images de l'éditeur, et varient de 129 à 195 Mo pour les textures. À relever dans un Studio relancé, puis sur un vrai téléphone.
 
 **Essai pour isoler le jeu (téléphone émulé, qualité 1)** : 158,5 Mo dans l'éditeur avant même le test ; 193,0 Mo après les 6 vues et les 15 PNJ ; 113,0 Mo une fois les images des modèles, du ciel, des vêtements et du terrain retirées, sans changement 20 s plus tard. Au moins 80 Mo viennent donc de ces images. Les 113 Mo restants mêlent l'éditeur, l'interface et peut-être des images du jeu gardées en cache : la cible de 150 Mo n'est ni prouvée ni démentie.
+
+**Mesure finale, Studio relancé (téléphone émulé, tactile, qualité 1)** : 80,4 Mo dans l'éditeur avant le test, 140,8 à l'arrivée, **145,5 Mo** après les 6 vues et les 15 PNJ, et toujours 145,5 après 20 s de plus. Cible de 150 Mo tenue, avec 4,5 Mo de marge, part de l'éditeur comprise. Les textures des personnages (avatar du joueur et PNJ) sont comptées à part : 36,1 Mo. Maillages 3,9, terrain 44,4, voxels 8,6 ; 60,0 images/s, 99e centile 18,4 ms.
 
 ### PNJ : réalistes, puis style Roblox
 
