@@ -912,7 +912,7 @@ Vide. **Attend la validation du rendu de la Terre par l'utilisateur** (Demande d
 - [ ] **Valider le rendu de la Terre en jeu, sur PC et sur téléphone** (phase 14). La phase 15 attend cette réponse.
   1. Dire à Claude de republier les 4 packages (`Shared`, `Server`, `Client`, `Assets`), ou le faire à la main dans le lieu solaire (« Publish to Package », puis recocher `AutoUpdate`). Ouvrir aussi le second lieu : il garde l'ancien code d'ici là, et Claude y refera ses contrôles après.
   2. Creator Dashboard : vérifier que l'expérience est **privée**. Dans Studio, publier les **deux** lieux (File > Publish to Roblox).
-  3. Sur PC, dans l'application Roblox et non dans Studio : `https://www.roblox.com/games/125713626224529`. Regarder l'arrivée, la plateforme et ses numéros, le village, le lac, l'intérieur de la cantine, du laboratoire, de l'observatoire et de la serre, les 15 PNJ. Décoller, se poser sur la Lune, revenir : le lac doit être entier et le ciel de nouveau bleu.
+  3. Sur PC, dans l'application Roblox et non dans Studio : `https://www.roblox.com/games/125713626224529`. Regarder l'arrivée, la plateforme et ses numéros, le village, le lac, la pelouse (de petits triangles d'herbe doivent se voir ; si elle est d'un vert uni, le dire), l'intérieur de la cantine, du laboratoire, de l'observatoire et de la serre, les 15 PNJ. Décoller, se poser sur la Lune, revenir : le lac doit être entier et le ciel de nouveau bleu.
   4. Relever les images/s (Maj + F5) à l'arrivée, au village et au lac, avec la qualité graphique réglée dans le menu Roblox.
   5. Sur le téléphone, mêmes lieux. Regarder surtout la fluidité au village et au lac, et la lisibilité des enseignes. Noter le modèle et les images/s. Cible : 30 au moins.
   6. Répondre à Claude : le style convient-il pour les autres planètes ? Trop vif, trop simple, trop vide ? Comparer avec `docs/comparaison-terre.md`.
@@ -924,6 +924,7 @@ Vide. **Attend la validation du rendu de la Terre par l'utilisateur** (Demande d
 - **Marquages de la plateforme (14.10)** : les numéros 01 à 15 se lisent depuis l'apparition du joueur ; ils sont à l'envers depuis le village.
 - **Ambiance (14.11)** : seuls les 3 émetteurs les plus proches de la caméra sont allumés, pour tenir le budget du téléphone. Une fumée lointaine n'apparaît donc qu'en approchant.
 - **Nuages (14.13)** : ceux de la texture du ciel seulement, fixes. Les nuages animés de Roblox coûtaient environ 10 % d'images/s.
+- **Pelouse de la Terre (14.10)** : la console répète « ContentId: rbxassetid://93762421219382 failed ». C'est le paquet de textures que Roblox fabrique lui-même pour `Earth_Lawn`. La pelouse s'affiche bien dans Studio, pas encore vérifié dans l'application Roblox. Une seconde image envoyée le 2026-12-24 a donné le même message et un sol uni : l'ancienne est gardée.
 - **PNJ (14.12)** : seuls ceux de la Terre ont une apparence propre ; il reste 3 parts libres dans la zone.
 - **Vaisseau posé (12.2, prévu)** : « seule action : décoller » porte sur le vol. Descendre (F), atelier, plein, réparation, carte et journal restent possibles à bord.
 - **Donneurs (12.5)** : les textes des 19 donneurs d'origine (rôle et 2 répliques) ont été écrits pour cette case ; à relire si un ton ne convient pas.

@@ -38,7 +38,7 @@ local UNDER_PART_HEIGHT = GROUND_Y - 0.02 -- sous les Parts du sol : ni rainure 
 local WATER_Y = GROUND_Y - 1
 local BED_Y = GROUND_Y - 6.5 -- fond le plus bas ; le terrain descend à GROUND_Y - 16, soit 9 studs de fond sous l'eau
 -- Eau : union de cercles (x, z, rayon). La forme évite l'océanographe, le passeur, le hangar à bateaux et le bout du chemin.
-local LAKE = { { -178, 150, 34 }, { -158, 162, 18 }, { -196, 130, 17 } }
+local LAKE = { { -178, 150, 34 }, { -158, 162, 18 }, { -196, 130, 17 } } -- recopié dans earth_decor.luau (contrôle des empiètements, relatif au ShipSpot)
 -- Buttes d'herbe sur les berges (x, z, rayon, hauteur)
 local MOUNDS = { { -215, 182, 8, 1.8 }, { -212, 111, 6, 1.5 }, { -150, 113, 8, 1.6 }, { -219, 140, 5, 1.2 } }
 

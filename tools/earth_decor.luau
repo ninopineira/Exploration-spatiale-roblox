@@ -496,7 +496,7 @@ local function validate(): { string }
 		local half = slab.CFrame.LookVector * slab.Size.Z / 2
 		table.insert(paths, { slab.Position + half - spot, slab.Position - half - spot, slab.Size.X / 2 })
 	end
-	local lake = { { -138, 150, 34 }, { -118, 162, 18 }, { -156, 130, 17 } }
+	local lake = { { -138, 150, 34 }, { -118, 162, 18 }, { -156, 130, 17 } } -- LAKE de earth_terrain.luau, relatif au ShipSpot
 	local center = Flight.zoneCenter
 
 	for _, item in placed do
