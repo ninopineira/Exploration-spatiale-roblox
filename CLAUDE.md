@@ -152,6 +152,7 @@ ServerStorage/
     EarthKit/        -- kit semi-réaliste de la Terre : pièces de bâtiment (EK_), nature (RN_), objets (RP_)
     NpcBodies/       -- corps des PNJ (style Roblox classique R6, 7 ou 8 parts), cités par `appearance` ; faits avec `tools/npc_classic.luau`
     Npc              -- gabarit des PNJ
+  ShipPbr            -- hors packages : SurfaceAppearance du Pionnier, gardées pour `tools/earth_textures.luau`
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
 ServerScriptService/

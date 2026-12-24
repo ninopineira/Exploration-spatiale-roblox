@@ -382,7 +382,7 @@ Mesures finales, textures visibles, avec le vaisseau, les PNJ de style Roblox et
 | · ensemble | 60,0 | 18,4 | 220 | 233 909 |
 | Lune, tour | 60,0 | 18,3 | 38 | 18 822 |
 
-Cibles d'images/s (55), de 99e centile (33,3 ms) et de textures (150 Mo) tenues. Appels et triangles : repères dépassés, notés.
+Cibles d'images/s (55) et de 99e centile (33,3 ms) tenues. Textures : 129,4 Mo dans cette série, mais 194,9 Mo plus tard dans la même séance (non-régression) ; la cible de 150 Mo n'est **pas démontrée**. Appels et triangles : repères dépassés, notés.
 
 ### Mémoire client (Mo)
 
@@ -395,7 +395,7 @@ Cibles d'images/s (55), de 99e centile (33,3 ms) et de textures (150 Mo) tenues.
 | Voxels | 8,5 | 12,2 | 12,1 |
 | Total du processus, éditeur compris | 2 654 à 2 909 | 3 913 à 4 013 | 3 817 |
 
-La séance Studio était très longue : ces étiquettes gardent des images de l'éditeur, donc les valeurs sont des maximums. À relever sur un vrai téléphone.
+La séance Studio était très longue : ces étiquettes gardent des images de l'éditeur, et varient de 129 à 195 Mo pour les textures. À relever dans un Studio relancé, puis sur un vrai téléphone.
 
 ### PNJ : réalistes, puis style Roblox
 

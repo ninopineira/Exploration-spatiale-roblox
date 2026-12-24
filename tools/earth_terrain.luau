@@ -6,7 +6,8 @@
 -- Écrit sur le dossier de la zone les Attributes TerrainMin / TerrainMax (studs), lus par CameraController pour retirer le
 -- terrain quand une autre zone est affichée.
 -- Plaine à Y = 20 000 exactement sous et autour de tout ce qui est posé (contrôle : tools/zone_check.luau, où le terrain
--- compte comme sol). Occupation d'une cellule : la surface d'une colonne est au centre de sa dernière cellule + 4 x occupation
+-- compte comme sol). Le sol dépend de ce qui est posé (aplats, sous-bois) : zone vide au départ, le relancer après earth_decor.
+-- Occupation d'une cellule : la surface d'une colonne est au centre de sa dernière cellule + 4 x occupation
 -- (mesuré pour Grass et Ground : 0,5 sur la cellule du haut donne 19 999,98).
 
 local zone = workspace.Surfaces.Earth

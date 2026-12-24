@@ -30,6 +30,8 @@ if not shipPbr then
 	end
 	shipPbr.Parent = storage
 end
+-- ServerStorage.ShipPbr garde les SurfaceAppearance du vaisseau, retirées du modèle : ne pas le supprimer.
+assert(#shipPbr:GetChildren() > 0, "ShipPbr est vide : réimporter assets/blender/ship_pioneer.fbx")
 
 local looks = {} -- MeshId -> SurfaceAppearance d'origine
 for _, look in kit:GetDescendants() do

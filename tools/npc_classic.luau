@@ -1,5 +1,6 @@
 -- PNJ de style Roblox (case 14.22) : corps R6 classique, Shirt et Pants dessinés par rôle, un ou deux accessoires du catalogue Roblox.
 -- À coller dans execute_luau (Edit). Crée les corps dans ServerStorage.Assets.<FOLDER>. ONLY : ids à refaire (vide : tous).
+-- Chaque passage envoie de nouvelles images : remplir ONLY pour retoucher un seul PNJ.
 local FOLDER, ONLY = "NpcBodies", {}
 local AssetService, Players = game:GetService("AssetService"), game:GetService("Players")
 local W, H = 585, 559
