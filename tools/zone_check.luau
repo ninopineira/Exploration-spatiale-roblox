@@ -70,7 +70,8 @@ end
 
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Include
-ray.FilterDescendantsInstances = { zone }
+ray.FilterDescendantsInstances = { zone, workspace.Terrain } -- le terrain compte comme sol (case 14.18)
+ray.IgnoreWater = true
 local function ground(position) -- hauteur du sol sous `position`, ou nil
 	local hit = workspace:Raycast(position, Vector3.new(0, -12, 0), ray)
 	return hit and hit.Position.Y

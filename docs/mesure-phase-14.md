@@ -271,3 +271,59 @@ La Lune a un écart entre passages supérieur à 5 % dans ses deux séries (7,1 
 Parts de la Terre, PNJ compris : 585 → 597 (600 au plus). Mémoire : textures 84 → 101 Mo (150 au plus), parts 7 → 7,3, meshes 3 → 3,3, particules 15 → 15,4, terrain 0 → 31,2, interface 32 à 35 → 40, parts physiques 28 → 36.
 
 Piège de mesure : le banc laisse le personnage sur la dernière zone mesurée. En qualité 1, une photo prise ensuite ailleurs est vide, car Roblox ne dessine pas ce qui est loin du personnage. Le ramener avant de photographier.
+
+## 14.18 — Terrain (2026-12-24)
+
+Sol et relief en terrain Roblox (`tools/earth_terrain.luau`) : 138 138 cellules, 24 parois invisibles, 400 parts dans la zone (533 en jeu avec les PNJ). L'herbe à brins est limitée à des touffes : partout, elle coûtait trop d'images/s. Le processeur et la carte graphique sont ceux du PC, y compris en émulation.
+
+### Ordinateur, qualité 21 (1365 × 768)
+
+| Vue | 14.13 | Avant, même séance | Après (3 passages, médiane) | Écart à 14.13 | Appels : scène + ombres | Triangles : scène + ombres |
+|---|---|---|---|---|---|---|
+| Terre, tour | 38,9 | 45,1 | 35,8 | -8 % | 172 + 449 | 318 553 + 1 074 549 |
+| · arrivée | 40,7 | 43,9 | 33,7 | -17 % | 162 + 18 | 276 386 + 21 252 |
+| · plateforme | 39,4 | 45,6 | 41,0 | +4 % | 128 + 18 | 224 171 + 21 234 |
+| · village | 41,2 | 45,7 | 39,0 | -5 % | 118 + 0 | 186 318 + 0 |
+| · lac | 40,2 | 41,6 | 36,2 | -10 % | 99 + 0 | 167 472 + 0 |
+| · intérieur | 39,9 | 42,5 | 42,9 | +8 % | 51 + 0 | 92 231 + 0 |
+| · ensemble | 41,3 | 43,2 | 37,3 | -10 % | 177 + 6 | 299 319 + 7 078 |
+| Lune, tour (témoin) | 37,9 | 35,6 | 40,3 | +6 % | 48 + 74 | 19 894 + 39 753 |
+
+- La vue « arrivée » est à la limite : 38,4 i/s (-6 %) à la série précédente (crête de falaise d'avant la dernière passe, mêmes triangles de scène), 33,7 à la dernière, puis 5 relevés de 28,8 à 36,9 (médiane 34,2, -16 %). La mesure est très dispersée.
+- Comparé à la mesure « avant » de la même séance, le tour perd 21 %.
+
+### Ordinateur, qualité 10
+
+Terre, tour 60,0 ; vues de 59,2 à 60,4 ; Lune 59,9 (avant : 59,8 à 60,1). Terre, tour : 173 + 115 appels, 231 113 + 276 728 triangles.
+
+### Téléphone (Galaxy A06 émulé, 705 × 338, tactile), qualité 1 (avant → après)
+
+| Vue | Images/s | 99e centile (ms) | Appels | Triangles |
+|---|---|---|---|---|
+| Terre, tour | 60,0 → 60,0 | 18,8 | 74 → 127 | 35 192 → 103 008 |
+| · arrivée | 60,0 → 60,0 | 18,1 | → 110 | → 92 076 |
+| · plateforme | 60,0 → 60,0 | 18,5 | → 105 | → 79 966 |
+| · village | 60,0 → 60,0 | 18,4 | → 76 | → 64 410 |
+| · lac | 60,0 → 60,0 | 18,5 | → 89 | → 69 358 |
+| · intérieur | 60,0 → 60,0 | 18,3 | → 20 | → 8 378 |
+| · ensemble | 60,0 → 60,0 | 18,1 | → 131 | → 123 346 |
+| Lune, tour | 60,0 → 60,0 | 18,1 | 38 → 38 | 18 810 → 18 858 |
+
+Vues « avant » de la même séance : 16 à 64 appels, 2 290 à 33 480 triangles. Appels (80) et triangles (40 000) sont dépassés : ce sont des repères pour une zone semi-réaliste.
+
+### Mémoire client (Mo)
+
+| Étiquette | PC 21, avant → après | Téléphone, avant → après |
+|---|---|---|
+| Textures | 74,9 → 71,6 | 78,3 → 71,6 |
+| Terrain (GraphicsTerrain) | 31,2 → 43,8 | 31,2 → 43,8 |
+| Voxels (TerrainVoxels) | 0,1 → 8,5 | → 8,5 |
+| Total | 2 663 → 2 909 | 2 622 → 2 654 |
+
+Sur la Lune, terrain de la Terre retiré : GraphicsTerrain 32,1, TerrainVoxels 11,5. Parts 7,5, meshes 6,8, particules 15,4, parts physiques 30,6.
+
+### Retrait et remise du terrain
+
+Étalés sur plusieurs images (`Flight.terrainSlice`, `terrainBudget`) : 0,9 à 1 s chacun, image la plus longue 31 ms (47 ms après 19 inversions rapides, 51 ms avec un atterrissage en fondu). Cellules identiques avant et après. Mesuré avant la dernière passe sur la crête.
+
+Captures : `docs/captures/terre-semi-realiste/14.18/` (6 vues PC et `phone-*`).
