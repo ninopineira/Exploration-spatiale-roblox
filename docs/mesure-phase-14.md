@@ -217,3 +217,57 @@ Qualité 1, au plus : PC 73 appels et 34 406 triangles ; A06 74 et 34 934.
 | intérieur | 41,8 | 36,0 | -13,9 % |
 | ensemble | 40,9 | 38,4 | -6,1 % |
 | Lune (même séance) | 38,3 | 37,4 | -2,3 % |
+
+## 14.11 — Ambiance
+
+- 11 émetteurs dans `Config/Effects.ambience` (fontaine, fumées et vapeurs, pollen, brume du lac), sans part. Débit total 63/s sur ordinateur, 31,5/s au tactile ; 3 émetteurs allumés au plus (les plus proches). 0 sur la Lune, Mars et dans l'espace.
+- Intérieurs (4, qualités 1 et 21) : 0,000 % de pixels brûlés ou noirs.
+- Images/s, émetteur coupé → actif : fontaine 36,3 → 35,3 ; cantine 37,2 → 37,0 ; serre 36,8 → 37,0 ; cuve 36,4 → 37,0 ; arbres est 35,1 → 36,6 ; bosquet sud-est 39,4 → 39,1 ; bosquet sud 38,8 → 39,5 ; lac 31,0 → 31,5.
+
+## 14.12 — PNJ
+
+15 apparences distinctes (`Config/NpcLooks`), 28 parts en plus : 597 parts en jeu. PNJ des 9 autres zones identiques. Un id inconnu donne un avertissement et le PNJ est placé.
+
+## 14.13 — Après (2026-12-24)
+
+**Allègement** : l'objet `Clouds` du profil de la Terre est retiré. Il coûtait environ 10 % d'images/s et le ciel a déjà des nuages dans sa texture. Même séance, avec → sans : tour 35,9 → 38,5 ; intérieur 36,0 → 40,3.
+
+Le processeur et la carte graphique sont ceux du PC, y compris en émulation : ces images/s ne prédisent pas celles d'un vrai téléphone.
+
+### Ordinateur, qualité 21 (avant → après)
+
+| Vue | Images/s | Écart | 99e centile (ms) | Appels : scène + ombres | Triangles : scène + ombres |
+|---|---|---|---|---|---|
+| Terre, tour | 37,9 → 38,9 | +2,6 % | 30,8 → 29,4 | 70 + 87 → 85 + 104 | 24 696 + 40 467 → 42 090 + 70 609 |
+| · arrivée | 38,9 → 40,7 | +4,6 % | 28,8 → 28,5 | 64 + 18 → 72 + 18 | 22 102 + 21 252 → 26 800 + 21 252 |
+| · plateforme | 39,5 → 39,4 | -0,3 % | 28,2 → 28,1 | 34 + 18 → 52 + 18 | 17 734 + 21 234 → 22 802 + 21 234 |
+| · village | 38,7 → 41,2 | +6,5 % | 29,3 → 27,5 | 45 + 0 → 54 + 0 | 4 448 + 0 → 8 646 + 0 |
+| · lac | 39,7 → 40,2 | +1,3 % | 28,5 → 28,5 | 29 + 0 → 52 + 0 | 4 792 + 0 → 31 534 + 0 |
+| · intérieur | 41,8 → 39,9 | -4,5 % | 26,5 → 28,3 | 30 + 0 → 34 + 0 | 1 192 + 0 → 2 570 + 0 |
+| · ensemble | 40,9 → 41,3 | +1,0 % | 27,5 → 26,9 | 59 + 6 → 67 + 7 | 36 856 + 7 078 → 41 538 + 7 098 |
+| Lune, tour | 38,3 → 37,9 | -1,0 % | 29,5 → 30,1 | 48 + 74 → 48 + 74 | 19 942 + 39 753 → 19 942 + 39 753 |
+| Mars, tour | 38,0 → 36,6 | -3,7 % | 29,7 → 30,8 | 53 + 75 → 53 + 76 | 16 638 + 37 007 → 16 578 + 37 007 |
+
+La Lune a un écart entre passages supérieur à 5 % dans ses deux séries (7,1 % puis 23,1 %, un passage isolé chacune) ; les deux médianes concordent (37,5 et 37,9).
+
+### Ordinateur, qualité 10
+
+60 images/s partout (Terre et ses 6 vues, Lune, Mars), comme avant. Terre, tour : 105 + 49 appels, 37 008 + 12 071 triangles.
+
+### Téléphone (Galaxy A06 émulé), qualité 1 (avant → après)
+
+| Vue | Images/s | 99e centile (ms) | Appels (80 au plus) | Triangles (40 000 au plus) |
+|---|---|---|---|---|
+| Terre, tour | 60,0 → 60,0 | 18,4 → 18,3 | 52 → 73 | 25 762 → 35 230 |
+| · arrivée | 60,0 → 60,0 | 18,0 → 18,5 | 43 → 52 | 21 560 → 25 268 |
+| · plateforme | 60,0 → 60,0 | 18,4 → 18,5 | 35 → 60 | 18 176 → 26 056 |
+| · village | 60,0 → 60,0 | 18,4 → 18,5 | 26 → 34 | 4 266 → 8 736 |
+| · lac | 60,0 → 60,0 | 18,5 → 18,2 | 29 → 50 | 5 810 → 13 434 |
+| · intérieur | 60,0 → 60,0 | 18,3 → 18,5 | 10 → 16 | 556 → 2 286 |
+| · ensemble | 60,0 → 60,0 | 18,1 → 18,2 | 50 → 64 | 24 280 → 33 476 |
+| Lune, tour | 60,0 → 60,0 | 18,3 → 18,2 | 38 → 38 | 18 882 → 18 882 |
+| Mars, tour | 60,0 → 60,0 | 18,6 → 18,5 | 36 → 36 | 16 328 → 16 316 |
+
+Parts de la Terre, PNJ compris : 585 → 597 (600 au plus). Mémoire : textures 84 → 101 Mo (150 au plus), parts 7 → 7,3, meshes 3 → 3,3, particules 15 → 15,4, terrain 0 → 31,2, interface 32 à 35 → 40, parts physiques 28 → 36.
+
+Piège de mesure : le banc laisse le personnage sur la dernière zone mesurée. En qualité 1, une photo prise ensuite ailleurs est vide, car Roblox ne dessine pas ce qui est loin du personnage. Le ramener avant de photographier.

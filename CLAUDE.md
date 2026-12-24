@@ -43,7 +43,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - **Bords** : chaque zone est fermée par un relief naturel (falaises, montagnes, cratères) ou, sur une station, par des garde-corps. Jamais un mur invisible comme seule barrière.
 - **Filet de sécurité** : le serveur ramène à la station de la zone tout personnage ou vaisseau passé sous elle, sans pénalité. Pour un vaisseau, seulement s'il est rattaché à cette zone (Attribute `Zone`) : le filet ne doit jamais poser un vaisseau sur une planète hors de portée.
 - **Bases** (phase 12) : au moins 12 bâtiments par zone au sol et 8 par station, dont 3 visitables, bâtis à partir du kit `Assets/Buildings` et de `tools/zone_build.luau` : un astroport, un quartier de vie, un quartier technique et au moins 2 lieux à découvrir, reliés par des chemins et répartis dans les 4 quarts de la zone. `tools/zone_check.luau` contrôle une zone. Les emplacements de stationnement, les abords des donneurs de quêtes et les points de ramassage (`Flight.quests.collectPoints`) restent libres.
-- **PNJ** : tous décrits dans `Config/Npcs`, donneurs de quêtes compris (`role`, `quests = true`) ; aucun n'est posé en Edit. Chaque quête cite son donneur (`npc`), et le serveur contrôle la distance à ce PNJ. Un donneur sans quête à proposer dit une réplique. Ils sont ancrés, avec une animation d'attente au plus. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
+- **PNJ** : tous décrits dans `Config/Npcs`, donneurs de quêtes compris (`role`, `quests = true`) ; aucun n'est posé en Edit. Chaque quête cite son donneur (`npc`), et le serveur contrôle la distance à ce PNJ. Un donneur sans quête à proposer dit une réplique. Ils sont ancrés, avec une animation d'attente au plus. Leur apparence est optionnelle (`appearance`, pièces de `Config/NpcLooks`) ; seule la Terre s'en sert. Leurs répliques sont courtes : des faits exacts dans le système solaire, de la fiction dans un système inventé.
 - **Budget** : 600 parts au plus par zone, 6 500 par lieu hors vaisseaux (confirmé par l’essai de charge de 12.1), 55 images/s au moins en moyenne. Mesure avant et après chaque phase.
 - **Budget téléphone** (13.13, qualité graphique 1, `tools/perf_bench.luau`) : 80 appels de dessin et 40 000 triangles au plus à l'écran, 150 Mo de textures, 120 particules/s par vaisseau. Au tactile, `EffectsController` applique `Effects.light` (particules et traînées réduites) ; l'ordinateur garde le rendu complet.
 
@@ -53,7 +53,7 @@ Le joueur pilote un vaisseau à travers une version réduite du vrai système so
 - `Workspace.Gravity` reste standard pour les surfaces. Dans l'espace, c'est le `LinearVelocity` du vaisseau qui compense la gravité.
 - `StarterPlayer.EnableMouseLockOption = false`, car Shift sert au boost.
 - `StarterGui.ScreenOrientation = LandscapeSensor` : le jeu reste en paysage sur téléphone et tablette.
-- Éclairage : `Config/Lighting` donne un profil par système pour l'espace et un par zone de surface, appliqués côté client par `LightingController` quand la zone affichée change (un profil d'espace garde des ombres très sombres, un profil de zone les éclaircit : l'ombre vaut 25 à 40 % de la partie éclairée). Un profil peut aussi avoir `extra` (autres propriétés) et `objects` (ciel, nuages, atmosphère, effets) : `LightingController` les crée à l'affichage de la zone, à la place de l'objet du lieu de même classe, et remet l'original en la quittant. Seule la Terre s'en sert (ciel de jour). Partout ailleurs, les valeurs de l'espace sont aussi posées en Edit dans chaque lieu, avec sa skybox : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
+- Éclairage : `Config/Lighting` donne un profil par système pour l'espace et un par zone de surface, appliqués côté client par `LightingController` quand la zone affichée change (un profil d'espace garde des ombres très sombres, un profil de zone les éclaircit : l'ombre vaut 25 à 40 % de la partie éclairée). Un profil peut aussi avoir `extra` (autres propriétés) et `objects` (ciel, atmosphère, effets ; pas de `Clouds`, qui coûte 10 % d'images/s) : `LightingController` les crée à l'affichage de la zone, à la place de l'objet du lieu de même classe, et remet l'original en la quittant. Seule la Terre s'en sert (ciel de jour). Partout ailleurs, les valeurs de l'espace sont aussi posées en Edit dans chaque lieu, avec sa skybox : pas d'objet `Atmosphere`, `FogEnd` très grand, `Sky.CelestialBodiesShown = false` pour éviter un second soleil. Une `PointLight` ne porte qu'à 60 studs : le Soleil est donc une sphère Neon, et la lumière vient de `Lighting`. Sa direction est fixe (ClockTime 14,5), non alignée sur le vrai Soleil : la face éclairée d'une planète ne regarde pas toujours le Soleil, et c'est accepté (l'aligner ferait passer Roblox en lumière lunaire sous l'horizon).
 - Astres lointains : en qualité graphique Automatic, Roblox raccourcit la distance d'affichage et ne dessine plus les astres lointains. Des imposteurs côté client les gardent visibles (case 6.4).
 
 ### Astres prévus
@@ -121,7 +121,8 @@ ReplicatedStorage/
       Planets        -- système, nom, position, rayon, requiredRange, description
       Ships          -- catalogue des vaisseaux : gabarit, stats de base, prix, déblocage, hyperpropulseur
       Economy        -- réglages communs : crédits de départ, prix du plein, du remorquage, d'une pièce, de la reconstruction
-      Npcs           -- PNJ, donneurs de quêtes compris : zone, nom, rôle, position, répliques
+      Npcs           -- PNJ, donneurs de quêtes compris : zone, nom, rôle, position, répliques, apparence
+      NpcLooks       -- pièces d'apparence des PNJ : coiffures, couvre-chefs, tenues, accessoires
       PointsOfInterest -- lieux des quêtes à pied : zone, nom, position
       Upgrades       -- niveaux, coûts et effets de chaque amélioration
       Quests         -- définitions des quêtes (données uniquement)
@@ -133,7 +134,7 @@ ReplicatedStorage/
       Monetization   -- developer products et game passes : ID, prix indicatif en Robux, effet (phase 7)
       Tutorial       -- étapes et textes du tutoriel
       Sounds         -- assets, volumes et réglages des sons
-      Effects        -- réglages des effets visuels et des imposteurs du ciel
+      Effects        -- réglages des effets visuels, de l'ambiance par zone et des imposteurs du ciel
       Strings        -- textes affichés au joueur, par écran
     Systems          -- système du lieu courant et ses astres ; seul lecteur de Config/Planets
     JumpPoint        -- point de saut du système courant : où il mène, portée, présentation sur la carte et le repère
@@ -195,7 +196,7 @@ StarterPlayer/StarterPlayerScripts/
       MapController      -- carte du système, touche M (construit MapUI)
       TutorialController -- panneau du tutoriel et repères (PNJ, vaisseau), construit TutorialUI
       SoundController    -- sons du vol, des pannes et de l'interface (AudioPlayer, côté client)
-      EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux
+      EffectsController  -- traînées, boost, étincelles de panne, pour tous les vaisseaux ; ambiance (vapeur, poussière) de la zone affichée
       SkyController      -- imposteurs des astres lointains
       NpcController      -- PNJ inscrits auprès de QuestController ; répliques (construit NpcUI)
       JumpController     -- écran de saut (construit JumpUI) ; l'invite du point de saut est dans le HUD (UIController)
