@@ -1,12 +1,13 @@
--- Décor et marquages de la zone Terre (case 14.10), à coller EN ENTIER dans execute_luau (datamodel Edit), playtest arrêté.
--- Relançable : il efface puis repose le dossier Surfaces/Earth/Decor et le SurfaceGui « Markings » de la plateforme ; au premier
--- passage il retire l'ancien décor en Parts (dossier Nature, troncs, feuillages et caisses de Props, lampadaires des chemins,
--- bancs et massifs de Sites, traits des emplacements). Demande les maillages de ServerStorage.Assets.EarthKit (cases 14.3 à
--- 14.5) et le relief de tools/earth_terrain.luau.
--- Toutes les positions sont en studs (x, z) par rapport au ShipSpot ; le pied de chaque pièce est posé sur le sol trouvé par
--- un rayon. Le script renvoie les comptes par modèle et la liste des pièces qui empiètent sur une place à laisser libre
--- (emplacements, PNJ, points d'intérêt, ramassages, chemins, bâtiments, apparition, lac, relief).
--- Teinte : MeshPart.Color n'a aucun effet sur les maillages à TextureID (vérifié), la variété vient de l'échelle et du lacet.
+-- Décor, objets et marquages de la zone Terre, en semi-réaliste (case 14.21), à coller EN ENTIER dans execute_luau (datamodel
+-- Edit), playtest arrêté. Relançable : il efface puis repose le dossier Surfaces/Earth/Decor, les objets de Sites et de Props
+-- (modèles à la place des primitives, mêmes noms de modèles) et le SurfaceGui « Markings » de la plateforme. Demande les
+-- maillages de ServerStorage.Assets.EarthKit (chaque gabarit porte sa texture, sa collision et un Material texturé, jamais
+-- Plastic) et le terrain de tools/earth_terrain.luau.
+-- Toutes les positions sont en studs (x, z) par rapport au ShipSpot ; le pied de chaque pièce est posé sur le terrain trouvé
+-- par un rayon. Le script renvoie les comptes par modèle, les surfaces visibles en SmoothPlastic ou Plastic (0 attendu) et
+-- les pièces qui empiètent sur une place à laisser libre (emplacements, PNJ, points d'intérêt, ramassages, bâtiments,
+-- apparition, lac, montagnes). Les chemins sont peints dans le terrain : positions inchangées depuis la case 14.10.
+-- Sens des maillages RP_ à lacet 0 : la face « avant » (écran, parabole, assise, proue, porte de nacelle) regarde -Z.
 -- Contrôler ensuite avec tools/zone_check.luau.
 
 local zone = workspace.Surfaces.Earth
@@ -20,60 +21,66 @@ local rgb = Color3.fromRGB
 
 local spot = zone.LandingPad.ShipSpot.Position
 
--- Palette (assets/blender/palette.json)
+-- Teintes sobres ; les vives ne restent que sur la signalisation.
 local C = {
-	off_white = rgb(236, 234, 226),
-	light_gray = rgb(200, 205, 210),
-	night_blue = rgb(34, 48, 86),
-	blue = rgb(54, 112, 196),
-	turquoise = rgb(38, 184, 180),
-	hazard_yellow = rgb(255, 206, 24),
-	coral = rgb(246, 122, 102),
-	wood_mid = rgb(166, 118, 72),
-	wood_dark = rgb(112, 76, 50),
-	stone_light = rgb(190, 186, 176),
-	stone_mid = rgb(148, 144, 138),
+	off_white = rgb(226, 222, 212),
+	concrete = rgb(184, 182, 176),
+	cobble = rgb(176, 166, 150),
+	metal = rgb(150, 156, 164),
+	metal_dark = rgb(78, 82, 90),
+	panel = rgb(34, 42, 58),
+	spawn = rgb(140, 138, 132),
+	tarmac = rgb(100, 100, 100),
+	ring = rgb(168, 190, 204),
+	hazard_yellow = rgb(232, 188, 40),
+	red = rgb(172, 60, 48),
+	water = rgb(86, 136, 150),
 }
 
 -- Données de placement ------------------------------------------------------------------------------------------------------
 
--- Arbres : { x, z, modèle, échelle }. En bosquets ; les lointains sont plus grands pour habiller le gazon sous les montagnes.
+-- Arbres : { x, z, essence, échelle }. En bosquets ; les lointains habillent le gazon sous les montagnes.
 local TREES = {
 	-- village
-	{ 150, 148, "Round", 1 }, { 197, 138, "Birch", 1 }, { 251, 40, "Round", 0.9 }, { 253, 71, "Birch", 1.1 },
-	{ 201, -20, "Round", 0.9 }, { 150, -17, "Birch", 0.85 },
+	{ 150, 148, "Oak", 0.7 }, { 197, 138, "Birch", 1 }, { 253, 71, "Birch", 1.05 },
+	{ 201, -20, "Oak", 0.7 }, { 150, -17, "Birch", 0.85 },
 	-- prairie du sud
-	{ 96, 188, "Round", 1.2 }, { 109, 200, "Birch", 1 }, { 83, 202, "Pine", 1 },
-	{ 190, 200, "Round", 1.3 }, { 205, 188, "Round", 0.95 }, { 178, 213, "Birch", 1.1 },
-	{ 262, 116, "Pine", 1.2 }, { 272, 96, "Round", 1.1 }, { 96, 260, "Birch", 1.2 },
-	{ 58, 262, "Pine", 1.3 }, { 40, 275, "Pine", 1 }, { -14, 234, "Round", 1.2 },
+	{ 96, 188, "Oak", 0.85 }, { 109, 200, "Birch", 1 }, { 83, 202, "Pine", 0.85 },
+	{ 190, 200, "Oak", 0.9 }, { 205, 188, "Oak", 0.65 }, { 178, 213, "Birch", 1.1 },
+	{ 272, 96, "Oak", 0.75 }, { 58, 262, "Pine", 1.1 }, { -14, 234, "Oak", 0.85 },
 	-- lisières : sud-est, est, nord-est, nord, nord-ouest, ouest (derrière le hangar), sud-ouest
-	{ 242, 172, "Pine", 1.3 }, { 228, 188, "Pine", 1.05 },
-	{ 294, -30, "Round", 1.2 }, { 288, -52, "Pine", 1.05 },
-	{ 232, -168, "Pine", 1.3 }, { 218, -186, "Pine", 1 }, { 248, -150, "Round", 1 },
-	{ 100, -240, "Pine", 1.2 }, { 115, -232, "Pine", 0.9 }, { -32, -256, "Round", 1.25 }, { -24, -268, "Pine", 1.1 },
-	{ -190, -190, "Pine", 1.3 }, { -174, -212, "Pine", 1.1 }, { -210, -170, "Round", 1 },
-	{ -232, -62, "Pine", 1.2 }, { -244, -88, "Round", 1.05 },
-	{ -196, 198, "Birch", 1.1 }, { -174, 222, "Round", 1.2 }, { -122, 240, "Pine", 1.2 }, { -102, 254, "Round", 1 },
+	{ 242, 172, "Pine", 1.1 }, { 228, 188, "Pine", 0.9 },
+	{ 294, -30, "Oak", 0.85 }, { 288, -52, "Pine", 0.9 },
+	{ 232, -168, "Pine", 1.1 }, { 248, -150, "Oak", 0.7 },
+	{ 100, -240, "Pine", 1 }, { -32, -256, "Oak", 0.9 },
+	{ -190, -190, "Pine", 1.1 }, { -174, -212, "Pine", 0.9 },
+	{ -232, -62, "Pine", 1 }, { -244, -88, "Oak", 0.7 },
+	{ -196, 198, "Birch", 1.1 }, { -174, 222, "Oak", 0.85 }, { -122, 240, "Pine", 1 }, { -102, 254, "Oak", 0.7 },
 	-- rive du lac
-	{ -194, 106, "Birch", 1 }, { -196, 178, "Birch", 0.85 },
+	{ -194, 106, "Birch", 1 }, { -196, 178, "Birch", 0.85 }, { 262, 116, "Pine", 1 },
+	-- Remis avec la mémoire rendue par les PNJ classiques (14.22).
+	{ 251, 40, "Oak", 0.7 }, { 96, 260, "Birch", 1.2 }, { 40, 275, "Pine", 0.9 }, { 218, -186, "Pine", 0.9 },
+	{ 115, -232, "Pine", 0.8 }, { -24, -268, "Pine", 0.95 }, { -210, -170, "Oak", 0.75 },
+}
+-- Pièces d'un arbre : centre par rapport au pied, à lacet 0 (mesuré à l'import).
+local TREE_PARTS = {
+	Oak = { { "RN_OakTrunk", V(-0.12, 5.97, 0.09) }, { "RN_OakLeaves", V(0, 10.77, 0) } },
+	Pine = { { "RN_PineTrunk", V(0.31, 12.4, -0.39) }, { "RN_PineNeedles", V(0, 13.57, 0) } },
+	Birch = { { "RN_BirchTrunk", V(-0.19, 8.28, -0.27) }, { "RN_BirchLeaves", V(0, 12.32, 0) } },
 }
 
--- Buissons : { x, z, "Flower" | "Round", échelle }. Les massifs fleuris restent au village et près du lac.
+-- Buissons : { x, z, "Bush" | "BushFlower", échelle }.
 local BUSHES = {
-	{ 163, 28, "Flower", 1.1 }, { 168.5, 29, "Flower", 0.9 }, { 177, 95, "Flower", 1.1 }, { 182.5, 95, "Flower", 0.9 },
-	{ 147, 98, "Flower", 1 }, { -106, 119, "Flower", 1.1 },
-	{ 91, 195, "Round", 1.2 }, { 198, 207, "Round", 1.3 }, { -205, 188, "Round", 1.1 }, { -226, -48, "Round", 1.2 },
-	{ 224, -160, "Round", 1.1 }, { -181, -201, "Round", 1.2 },
+	{ 163, 28, "BushFlower", 1.1 }, { 177, 95, "BushFlower", 1.1 }, { 147, 98, "BushFlower", 1 }, { -106, 119, "BushFlower", 1.1 },
+	{ 91, 195, "Bush", 1.2 }, { 198, 207, "Bush", 1.3 }, { -205, 188, "Bush", 1.1 }, { 224, -160, "Bush", 1.1 },
+	{ 168.5, 29, "BushFlower", 0.9 }, { 182.5, 95, "BushFlower", 0.9 }, { -226, -48, "Bush", 1.2 }, { -181, -201, "Bush", 1.2 },
 }
 
--- Rochers ajoutés à ceux du relief : { x, z, "Small" | "Medium" | "Large", échelle, lacet }.
-local ROCKS = {
-	{ -150, -198, "Medium", 1.1, 40 }, { 140, -214, "Small", 1.3, 110 }, { 214, -142, "Medium", 0.9, 200 },
-	{ -196, -112, "Large", 0.85, 70 },
-}
+-- Rochers isolés (10 studs au plus ; les plus gros sont en terrain) : { x, z, "Small" | "Medium", échelle, lacet }.
+local ROCKS = { { -150, -198, "Medium", 1.1, 40 }, { 140, -214, "Small", 1.3, 110 }, { 214, -142, "Medium", 0.9, 200 },
+	{ -196, -112, "Medium", 1.3, 70 } }
 
--- Lampadaires : trois autour de la place, six le long des chemins (lacet 0, ils sont symétriques).
+-- Lampadaires : trois autour de la place, six le long des chemins.
 local LAMPS = {
 	{ 176, 84 }, { 184, 42 }, { 160, 41 },
 	{ 40, 136 }, { -64, 142 }, { 22, -97 }, { -51, 52 }, { 88, 52 }, { 117, -78 },
@@ -88,13 +95,13 @@ local BENCHES = {
 -- Caisses : { x, z, lacet, échelle, étage } (étage 1 = posée sur la pile).
 local CRATES = {
 	{ -80, -48, 8, 1.1, 0 }, { -80, -43.4, -6, 1.1, 0 }, { -80, -45.8, 24, 0.9, 1 },
-	{ -60, 82, 0, 1.2, 0 }, { -55, 82.4, 12, 1, 0 }, { -58.4, 82.2, -18, 0.9, 1 },
+	{ -60, 82, 0, 1.2, 0 }, { -58.4, 82.2, -18, 0.9, 1 }, { -55, 82.4, 12, 1, 0 },
 	{ 47, -192, 14, 1.1, 0 }, { 52, -192.6, -10, 0.85, 0 },
 }
 
 local ANTENNAS = { { 45, -207, 20, 1.2 }, { 186, -152, -60, 1 }, { -47, -222, 45, 0.9 } }
 
--- Panneaux : { x, z, lacet (face écrite vers +Z tourné de ce lacet), texte }.
+-- Panneaux : { x, z, lacet de la face écrite (0 = vers +Z), texte }.
 local SIGNS = {
 	{ 3, 130, 0, "← LAC" },
 	{ 96, 9, -90, "VILLAGE →" },
@@ -105,10 +112,13 @@ local SIGNS = {
 -- Barrières de l'astroport : { x, z, lacet }, par paires le long de la plateforme.
 local BARRIERS = {
 	{ -23.5, -46, 90 }, { -23.5, -37.4, 90 }, { -23.5, 39, 90 }, { -23.5, 47.6, 90 },
-	{ 43, -84, 0 }, { 51.6, -84, 0 }, { 84, 57, 90 }, { 84, 65.6, 90 },
+	{ 84, 57, 90 }, { 84, 65.6, 90 }, { 43, -84, 0 }, { 51.6, -84, 0 },
 }
 
--- Ancien décor ---------------------------------------------------------------------------------------------------------------
+-- Pose -----------------------------------------------------------------------------------------------------------------------
+
+local decor
+local placed = {} -- { group, x, z, radius, reach, lift, label }
 
 local function destroyNamed(parent: Instance?, names: { [string]: boolean })
 	for _, child in if parent then parent:GetChildren() else {} do
@@ -117,20 +127,6 @@ local function destroyNamed(parent: Instance?, names: { [string]: boolean })
 		end
 	end
 end
-
-local function removeOldDecor()
-	destroyNamed(zone, { Nature = true, Decor = true })
-	destroyNamed(zone.Props, { Trunk = true, Leaves = true, Crate = true })
-	destroyNamed(zone.Paths, { LampPost = true, LampGlobe = true })
-	destroyNamed(zone.Sites, { Bench1 = true, Bench2 = true, Bench3 = true, Bench4 = true, FlowerBed1 = true, FlowerBed3 = true })
-	destroyNamed(zone.Sites.WelcomeTerminal, { PlanterBush = true })
-	destroyNamed(zone.LandingPad, { SlotMark = true, EdgeN = true, EdgeS = true, EdgeE = true, EdgeW = true })
-end
-
--- Pose -----------------------------------------------------------------------------------------------------------------------
-
-local decor
-local placed = {} -- { kind, x, z, radius, label }
 
 local function folder(name: string): Instance
 	local found = decor:FindFirstChild(name)
@@ -145,31 +141,33 @@ end
 local function groundY(x: number, z: number): number
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	local list: { Instance } = { workspace.Terrain }
-	for _, child in zone:GetChildren() do
-		if child.Name == "Ground" then
-			table.insert(list, child)
-		end
-	end
-	params.FilterDescendantsInstances = list
+	params.FilterDescendantsInstances = { workspace.Terrain }
 	params.IgnoreWater = true
 	local hit = workspace:Raycast(V(spot.X + x, spot.Y + 40, spot.Z + z), V(0, -80, 0), params)
 	assert(hit, ("pas de sol en %d, %d"):format(x, z))
 	return hit.Position.Y
 end
 
--- Clone du kit, pied à `lift` studs au-dessus du sol. opts : yaw, scale, shadow, lift, sink.
-local function put(group: string, mesh: string, x: number, z: number, opts): MeshPart
-	local scale = opts.scale or 1
+-- Clone d'une pièce du kit, centre donné.
+local function clone(mesh: string, cframe: CFrame, parent: Instance, opts): MeshPart
 	local item = kit[mesh]:Clone()
-	item.Size *= scale
+	item.Name = opts.name or mesh
+	item.Size = opts.size or item.Size * (opts.scale or 1)
 	item.Anchored, item.CanTouch = true, false
 	item.CastShadow = opts.shadow == true
-	local y = groundY(x, z) + item.Size.Y / 2 + (opts.lift or 0) - (opts.sink or 0.05)
-	item.CFrame = CFrame.new(spot.X + x, y, spot.Z + z) * CFrame.Angles(0, math.rad(opts.yaw or 0), 0)
-	item.Parent = folder(group)
-	table.insert(placed, { group = group, x = x, z = z, radius = math.max(item.Size.X, item.Size.Z) / 2,
-		lift = opts.lift, label = ("%s (%g, %g)"):format(mesh, x, z) })
+	item.CFrame = cframe
+	item.Parent = parent
+	return item
+end
+
+-- Pièce posée au pied `lift` studs au-dessus du sol. opts : yaw, scale, size, shadow, lift, sink, name.
+local function put(group: string, mesh: string, x: number, z: number, opts): MeshPart
+	local size = opts.size or kit[mesh].Size * (opts.scale or 1)
+	local y = groundY(x, z) + size.Y / 2 + (opts.lift or 0) - (opts.sink or 0.05)
+	local item = clone(mesh, CFrame.new(spot.X + x, y, spot.Z + z) * CFrame.Angles(0, math.rad(opts.yaw or 0), 0), folder(group), opts)
+	local radius = math.max(item.Size.X, item.Size.Z) / 2
+	table.insert(placed, { group = group, x = x, z = z, radius = radius, reach = radius, lift = opts.lift,
+		label = ("%s (%g, %g)"):format(mesh, x, z) })
 	return item
 end
 
@@ -179,43 +177,47 @@ end
 
 local function buildPlants()
 	for index, tree in TREES do
-		put("Trees", "EN_Tree" .. tree[3], tree[1], tree[2], { scale = tree[4], yaw = spin(index), shadow = true, sink = 0.2 })
+		local x, z, kind, scale = table.unpack(tree)
+		local foot = CFrame.new(spot.X + x, groundY(x, z) - 0.25, spot.Z + z) * CFrame.Angles(0, math.rad(spin(index)), 0)
+		local trunk, canopy
+		for piece, entry in TREE_PARTS[kind] do
+			local item = clone(entry[1], foot * CFrame.new(entry[2] * scale), folder("Trees"), { scale = scale, shadow = true })
+			if piece == 1 then
+				trunk = item
+			else
+				canopy = item
+			end
+		end
+		-- Le tronc seul gêne le passage ; le feuillage, sans collision, ne doit pas entrer dans un bâtiment.
+		local radius = if kind == "Oak" then 2.2 * scale else math.max(trunk.Size.X, trunk.Size.Z) / 2
+		table.insert(placed, { group = "Trees", x = x, z = z, radius = radius, reach = canopy.Size.X * 0.4,
+			label = ("%s (%g, %g)"):format(kind, x, z) })
 	end
 	for index, bush in BUSHES do
-		put("Bushes", "EN_Bush" .. bush[3], bush[1], bush[2], { scale = bush[4], yaw = spin(index), sink = 0.2 })
+		put("Bushes", "RN_" .. bush[3], bush[1], bush[2], { scale = bush[4], yaw = spin(index), sink = 0.25 })
 	end
 	for _, rock in ROCKS do
-		put("Rocks", "EN_Rock" .. rock[3], rock[1], rock[2], { scale = rock[4], yaw = rock[5], shadow = rock[3] == "Large", sink = 0.3 })
+		put("Rocks", "RN_Rock" .. rock[3], rock[1], rock[2], { scale = rock[4], yaw = rock[5], sink = 0.3 })
 	end
-	-- Massif du terminal d'accueil : le buisson fleuri prend la place de l'ancienne boule, sur sa jardinière.
-	local planter = zone.Sites.WelcomeTerminal.Planter
-	local bush = kit.EN_BushFlower:Clone()
-	bush.Name = "PlanterBush"
-	bush.Size = V(3.2, 2.2, 2.8)
-	bush.CFrame = CFrame.new(planter.Position + V(0, planter.Size.Y / 2 + 0.9, 0))
-	bush.Anchored, bush.CanTouch, bush.CastShadow = true, false, false
-	bush.Parent = folder("Bushes")
 end
 
 local function buildLamps()
 	for _, lamp in LAMPS do
-		local post = put("Lamps", "EP_Lamppost", lamp[1], lamp[2], {})
-		local light = kit.EP_LamppostLight:Clone()
-		light.CFrame = post.CFrame * CFrame.new(0, 3.9, 0)
-		light.Anchored, light.CanTouch, light.CastShadow = true, false, false
-		light.Parent = post.Parent
+		local post = put("Lamps", "RP_Lamppost", lamp[1], lamp[2], {})
+		local light = clone("RP_LamppostLight", post.CFrame * CFrame.new(0, 4.22, 0), post.Parent, {})
+		light.Material = Enum.Material.Neon
 	end
 end
 
 local function signText(board: BasePart, text: string)
 	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Back -- face travaillée du panneau (+Z)
+	gui.Face = Enum.NormalId.Front -- face travaillée du panneau (-Z)
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 30
 	gui.LightInfluence = 0.4
 	gui.MaxDistance = 90 -- au-delà, le texte ne coûte plus d'appel de dessin
 	local label = Instance.new("TextLabel")
-	label.BackgroundColor3 = C.night_blue
+	label.BackgroundColor3 = C.panel
 	label.BorderSizePixel = 0
 	label.Position, label.Size = UDim2.fromScale(0.07, 0.05), UDim2.fromScale(0.86, 0.33)
 	label.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
@@ -228,20 +230,146 @@ end
 
 local function buildProps()
 	for _, bench in BENCHES do
-		local yaw = math.deg(math.atan2(bench[3] - bench[1], bench[4] - bench[2])) -- assise tournée vers +Z
-		put("Benches", "EP_Bench", bench[1], bench[2], { yaw = yaw })
+		local yaw = math.deg(math.atan2(bench[3] - bench[1], bench[4] - bench[2])) + 180 -- assise tournée vers -Z
+		put("Benches", "RP_Bench", bench[1], bench[2], { yaw = yaw })
 	end
 	for _, crate in CRATES do
-		put("Crates", "EP_Crate", crate[1], crate[2], { yaw = crate[3], scale = crate[4], lift = if crate[5] == 1 then 4.4 else nil })
+		put("Crates", "RP_Crate", crate[1], crate[2], { yaw = crate[3], scale = crate[4], lift = if crate[5] == 1 then 4.4 else nil })
 	end
 	for _, antenna in ANTENNAS do
-		put("Antennas", "EP_Antenna", antenna[1], antenna[2], { yaw = antenna[3], scale = antenna[4] })
+		put("Antennas", "RP_Antenna", antenna[1], antenna[2], { yaw = antenna[3], scale = antenna[4] })
 	end
 	for _, sign in SIGNS do
-		signText(put("Signs", "EP_Sign", sign[1], sign[2], { yaw = sign[3] }), sign[4])
+		signText(put("Signs", "RP_Sign", sign[1], sign[2], { yaw = sign[3] + 180 }), sign[4])
 	end
 	for _, barrier in BARRIERS do
-		put("Barriers", "EP_Barrier", barrier[1], barrier[2], { yaw = barrier[3] })
+		put("Barriers", "RP_Barrier", barrier[1], barrier[2], { yaw = barrier[3] })
+	end
+end
+
+-- Objets des lieux (Sites et Props) : modèles à la place des primitives, mêmes noms de modèles -------------------------------
+
+local function at(x: number, y: number, z: number, yaw: number?): CFrame -- y par rapport au ShipSpot
+	return CFrame.new(spot + V(x, y, z)) * CFrame.Angles(0, math.rad(yaw or 0), 0)
+end
+
+local function surface(part: BasePart?, material: Enum.Material, color: Color3, variant: string?)
+	if part then
+		part.Material, part.Color, part.MaterialVariant = material, color, variant or ""
+	end
+end
+
+local Metal, Concrete = Enum.Material.Metal, Enum.Material.Concrete
+
+-- Pupitre d'un point d'intérêt ou d'une installation de quête, pied posé sur la plaine (l'écran regarde -Z à lacet 0).
+local function desk(model: Instance, name: string, screen: string, x: number, z: number, yaw: number, scale: number)
+	destroyNamed(model, { [name] = true, [screen] = true })
+	local size = kit.RP_Terminal.Size * scale
+	clone("RP_Terminal", at(x, -1 + size.Y / 2, z, yaw), model, { name = name, size = size })
+end
+
+local function exhibitRocket(model: Instance)
+	destroyNamed(model, { NoseA = true, NoseB = true, NoseC = true, BandLow = true, BandHigh = true, Fin0 = true, Fin1 = true,
+		Fin2 = true, Fin3 = true, Body = true, Porthole = true, Nozzle = true, Tip = true, Rocket = true })
+	local plinth = model.Plinth
+	surface(plinth, Concrete, C.concrete, "Earth_Concrete")
+	surface(model.Plaque, Metal, C.panel)
+	surface(model.PlaquePost, Metal, C.metal_dark)
+	local top = plinth.Position.Y + plinth.Size.X / 2 - spot.Y
+	clone("RP_Rocket", at(-30, top + 20, -188), model, { name = "Rocket", shadow = true })
+end
+
+local function fountain(model: Instance)
+	destroyNamed(model, { Basin = true, Bowl = true, Column = true, Jet = true, Fountain = true })
+	local size = V(18, 9, 18)
+	clone("RP_Fountain", at(170, -1 + size.Y / 2, 62), model, { name = "Fountain", size = size, shadow = true })
+	local water = model.Water
+	water.Size = V(0.2, 15.4, 15.4)
+	water.CFrame = at(170, 0.35, 62) * CFrame.Angles(0, 0, math.rad(90))
+	water.Transparency = 0.3
+	surface(water, Enum.Material.Glass, C.water)
+	surface(model.Plaza, Enum.Material.Cobblestone, C.cobble)
+	model.Plaza.Position = at(170, -0.79, 62).Position -- dessus au ras du terrain, sans le toucher
+	desk(model, "Pump", "PumpScreen", 170, 49, 0, 0.6)
+end
+
+local function turbine(model: Instance, x: number, z: number, yaw: number)
+	destroyNamed(model, { Mast = true, Nacelle = true, Blade0 = true, Blade1 = true, Blade2 = true, Hub = true,
+		TurbineMast = true, TurbineRotor = true })
+	local foot = at(x, -1, z, yaw)
+	clone("RP_TurbineMast", foot * CFrame.new(0, 20, 0), model, { name = "TurbineMast", shadow = true })
+	clone("RP_TurbineRotor", foot * CFrame.new(0, 39.15, -3.5), model, { name = "TurbineRotor", shadow = true })
+	if model:FindFirstChild("Cabinet") then
+		desk(model, "Cabinet", "CabinetScreen", 162, -195, 180, 0.7)
+	end
+end
+
+local function weatherMast(model: Instance)
+	destroyNamed(model, { Mast = true, Vane = true, CupLeft = true, CupRight = true, Arm = true, Station = true })
+	clone("RP_WeatherMast", at(204, 10, -130, 90), model, { name = "Station", shadow = true })
+	-- Boîtier du point d'intérêt, devant le mât.
+	desk(model, "Box", "BoxScreen", 201, -130, 90, 0.6)
+end
+
+local function terminal(model: Instance)
+	destroyNamed(model, { Screen = true, Stand = true, Planter = true, PlanterBush = true, Terminal = true })
+	clone("RP_Terminal", at(-47, 2, -17, -139), model, { name = "Terminal" })
+end
+
+local function garden(model: Instance)
+	destroyNamed(model, { Crops1 = true, Crops2 = true, Crops3 = true, Soil1 = true, Soil2 = true, Soil3 = true })
+	for n, x in { -16, -10, -4 } do
+		clone("RP_PlanterBed", at(x, -0.3, 201, 90), model, { name = "Soil" .. n })
+	end
+	surface(model.Pipe, Enum.Material.CorrodedMetal, C.metal)
+	surface(model.Riser, Enum.Material.CorrodedMetal, C.metal)
+	surface(model.Wheel, Metal, C.red)
+end
+
+local function lake(model: Instance)
+	destroyNamed(model, { Reed1 = true, Reed2 = true, Reed4 = true, BoatHull = true, PontoonDeck = true, LilyPad1 = true })
+	clone("RP_Rowboat", at(-141, -1.5, 137, 114), model, { name = "BoatHull", size = V(4.4, 1.6, 10) })
+	clone("RP_Pontoon", at(-111, -0.5, 150, 90), model, { name = "PontoonDeck", size = V(7, 1, 32) })
+	-- Pieux à cheval sur les bords du tablier (la lanterne suit le premier).
+	for name, z in { PontoonPost1 = 146.6, PontoonPost2 = 153.4, PontoonPost3 = 146.6, PontoonPost4 = 153.4, PontoonLantern = 146.6 } do
+		local part = model[name]
+		part.Position = V(part.Position.X, part.Position.Y, spot.Z + z)
+	end
+	for name, place in { Reed1 = { -169.5, 154 }, Reed2 = { -168.5, 160 }, Reed4 = { -126, 180 } } do
+		local y = groundY(place[1], place[2]) - spot.Y + kit.RN_Reeds.Size.Y / 2 - 0.3
+		clone("RN_Reeds", at(place[1], y, place[2]), model, { name = name })
+	end
+end
+
+local function fuelPump(model: Instance)
+	destroyNamed(model, { Hose = true, PumpScreen = true, Pump = true })
+	local pad = model.Pad
+	surface(pad, Concrete, C.concrete)
+	local top = pad.Position.Y + pad.Size.Y / 2 - spot.Y
+	clone("RP_FuelPump", at(-18, top + 2.5, 110, -90), model, { name = "Pump" })
+end
+
+local function fuelTanks(props: Instance)
+	destroyNamed(props, { FuelTank = true, TankBand = true })
+	for _, x in { -62, -48, -34 } do
+		clone("RP_FuelTank", at(x, 8, 112), props, { name = "FuelTank", size = V(12, 18, 12), shadow = true })
+	end
+end
+
+local function buildSites()
+	local sites = zone.Sites
+	exhibitRocket(sites.ExhibitRocket)
+	fountain(sites.VillageFountain)
+	turbine(sites.WindTurbine, 168, -196, 180)
+	turbine(sites.WindTurbineFar, 205, -165, 0)
+	weatherMast(sites.WeatherMast)
+	terminal(sites.WelcomeTerminal)
+	garden(sites.Garden)
+	lake(sites.Lake)
+	fuelPump(sites.FuelPump)
+	fuelTanks(zone.Props)
+	for _, part in zone.Sign:GetChildren() do
+		surface(part, Metal, if part.Name == "Board" then C.panel else C.metal_dark)
 	end
 end
 
@@ -255,6 +383,7 @@ local CROSSWALKS = { -- débouchés des chemins : côté de la dalle, position l
 local function markings()
 	local deck = zone.LandingPad.Deck
 	destroyNamed(deck, { Markings = true })
+	surface(deck, Enum.Material.Asphalt, C.tarmac, "Earth_Tarmac")
 	local center = deck.Position - spot
 	local minX, maxX = center.X - deck.Size.X / 2, center.X + deck.Size.X / 2
 	local minZ, maxZ = center.Z - deck.Size.Z / 2, center.Z + deck.Size.Z / 2
@@ -343,14 +472,14 @@ local function markings()
 				frame(math.min(cx, cx - sx * 0.9), math.min(cz, cz - sz * 5), math.max(cx, cx - sx * 0.9), math.max(cz, cz - sz * 5), C.off_white)
 			end
 		end
-		local ring = frame(x - 6, z - 6, x + 6, z + 6, C.turquoise)
+		local ring = frame(x - 6, z - 6, x + 6, z + 6, C.ring)
 		ring.BackgroundTransparency = 1
 		ring.ZIndex = 2
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(1, 0)
 		corner.Parent = ring
 		local stroke = Instance.new("UIStroke")
-		stroke.Color, stroke.Thickness = C.turquoise, 0.7 * PIXELS
+		stroke.Color, stroke.Thickness = C.ring, 0.7 * PIXELS
 		stroke.Parent = ring
 		local number = Instance.new("TextLabel")
 		number.BackgroundTransparency = 1
@@ -368,50 +497,17 @@ local function markings()
 	gui.Parent = deck
 end
 
--- Objets de rôle : couleurs de la palette, sans part de plus ----------------------------------------------------------------
+-- Point d'apparition : béton, anneaux au sol -------------------------------------------------------------------------------
 
-local function paint(model: Instance, names: string, color: Color3, material: Enum.Material?)
-	for _, part in model:GetChildren() do
-		if part:IsA("BasePart") and string.find(" " .. names .. " ", " " .. part.Name .. " ", 1, true) then
-			part.Color = color
-			if material then
-				part.Material = material
-			end
-		end
-	end
-end
-
--- Matières regroupées : chaque matière ou relief de plus coûte un appel de dessin en qualité 1 (budget : 78 sur le tour).
-local FLAT = { [Enum.Material.Metal] = true, [Enum.Material.Grass] = true, [Enum.Material.Ground] = true,
-	[Enum.Material.DiamondPlate] = true }
-local function embellish()
-	local sites = zone.Sites
-	paint(sites.VillageFountain, "Basin Bowl Column", C.stone_light, Enum.Material.SmoothPlastic)
-	paint(sites.VillageFountain, "Water", C.turquoise)
-	paint(sites.VillageFountain, "Pump", C.blue, Enum.Material.SmoothPlastic)
-	paint(sites.ExhibitRocket, "Fin0 Fin1 Fin2 Fin3 Tip BandLow", C.coral, Enum.Material.SmoothPlastic)
-	paint(sites.ExhibitRocket, "BandHigh", C.turquoise, Enum.Material.SmoothPlastic)
-	paint(sites.WelcomeTerminal, "Planter", C.wood_mid, Enum.Material.SmoothPlastic)
-	paint(zone.Props, "TankBand", C.turquoise)
-	for _, item in zone:GetDescendants() do -- les couleurs sont gardées ; les variantes Earth_* ne sont pas touchées
-		if item:IsA("Part") and item.MaterialVariant == "" and FLAT[item.Material] then
-			item.Material = Enum.Material.SmoothPlastic
-		end
-	end
-
-	-- Transparences chères en qualité 1 (jet de la fontaine en Neon : +2 appels ; cuve du laboratoire en verre : +4).
-	for _, part in { sites.VillageFountain.Jet, zone.District.Lab.FurnitureTank } do
-		part.Transparency, part.Material = 0, Enum.Material.SmoothPlastic
-	end
-
+local function spawnPad()
 	local spawn = zone.PlayerSpawn
-	spawn.Color, spawn.Material = C.night_blue, Enum.Material.SmoothPlastic
+	surface(spawn, Concrete, C.spawn, "Earth_Concrete")
 	destroyNamed(spawn, { Markings = true })
 	local gui = Instance.new("SurfaceGui")
 	gui.Name, gui.Face = "Markings", Enum.NormalId.Top
 	gui.SizingMode, gui.PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud, PIXELS
 	gui.LightInfluence, gui.MaxDistance = 1, 250
-	for _, ring in { { 0.86, C.turquoise, 6 }, { 0.5, C.off_white, 4 } } do
+	for _, ring in { { 0.86, C.ring, 6 }, { 0.5, C.off_white, 4 } } do
 		local item = Instance.new("Frame")
 		item.AnchorPoint, item.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 		item.Size, item.BackgroundTransparency = UDim2.fromScale(ring[1], ring[1]), 1
@@ -427,12 +523,6 @@ local function embellish()
 end
 
 -- Contrôle des places à laisser libres --------------------------------------------------------------------------------------
-
-local function segmentDistance(px: number, pz: number, a: Vector3, b: Vector3): number
-	local dx, dz = b.X - a.X, b.Z - a.Z
-	local t = math.clamp(((px - a.X) * dx + (pz - a.Z) * dz) / (dx * dx + dz * dz), 0, 1)
-	return math.sqrt((px - a.X - t * dx) ^ 2 + (pz - a.Z - t * dz) ^ 2)
-end
 
 -- Demi-emprise d'une part ou d'un modèle sur les axes X et Z.
 local function footprint(item: Instance): (Vector3, Vector3)
@@ -465,11 +555,6 @@ local function validate(): { string }
 	box(zone.Sign, 2)
 	box(zone.Props, 2)
 	box(zone.LandingPad.Deck, 0.5)
-	for _, hill in zone.Relief:GetChildren() do
-		if hill.Name:match("^Hill") then
-			box(hill, -6)
-		end
-	end
 	for _, site in zone.Sites:GetChildren() do
 		if site.Name ~= "Lake" and site.Name ~= "VillageFountain" then
 			box(site, 1)
@@ -491,11 +576,6 @@ local function validate(): { string }
 	for index, offset in Flight.quests.collectPoints do
 		table.insert(circles, { "ramassage " .. index, offset, 6 })
 	end
-	local paths = {}
-	for _, slab in zone.Paths:GetChildren() do
-		local half = slab.CFrame.LookVector * slab.Size.Z / 2
-		table.insert(paths, { slab.Position + half - spot, slab.Position - half - spot, slab.Size.X / 2 })
-	end
 	local lake = { { -138, 150, 34 }, { -118, 162, 18 }, { -156, 130, 17 } } -- LAKE de earth_terrain.luau, relatif au ShipSpot
 	local center = Flight.zoneCenter
 
@@ -509,15 +589,8 @@ local function validate(): { string }
 				fail("trop près de " .. circle[1])
 			end
 		end
-		-- Sur la place, bancs et lampadaires longent les débouchés des chemins : seule l'emprise de la pièce compte.
-		for _, path in paths do
-			if segmentDistance(item.x, item.z, path[1], path[2]) < path[3] + r * 0.6 then
-				fail("sur un chemin")
-				break
-			end
-		end
 		for _, other in boxes do
-			local margin = other[4] + r * 0.6
+			local margin = other[4] + item.reach * 0.6
 			if item.x > other[2].X - margin and item.x < other[3].X + margin and item.z > other[2].Z - margin
 				and item.z < other[3].Z + margin then
 				fail("dans " .. other[1])
@@ -547,39 +620,57 @@ end
 
 ---------------------------------------------------------------------------------------------------------------------------
 
-removeOldDecor()
+destroyNamed(zone, { Decor = true })
 decor = Instance.new("Folder")
 decor.Name = "Decor"
+buildSites()
 buildPlants()
 buildLamps()
 buildProps()
 decor.Parent = zone
 markings()
-embellish()
+spawnPad()
 
--- Ombres coupées là où elles ne se voient pas (images par seconde) : montagnes, collines et petits rochers.
+-- Ombres coupées sur les parois invisibles.
 for _, part in zone.Edge:GetChildren() do
 	part.CastShadow = false
 end
-for _, part in zone.Relief:GetChildren() do
-	part.CastShadow = part:IsA("BasePart") and part.Size.Y >= 10 and part.Name:match("^Rock") ~= nil
-end
 
-local parts, counts = 0, {}
+local parts, counts, flat = 0, {}, {}
 for _, item in zone:GetDescendants() do
 	if item:IsA("BasePart") then
 		parts += 1
+		if item.Transparency < 1 and (item.Material == Enum.Material.SmoothPlastic or item.Material == Enum.Material.Plastic) then
+			table.insert(flat, item:GetFullName())
+		end
 		if item:IsA("MeshPart") then
-			local mesh = item.MeshId
-			for _, template in kit:GetChildren() do
-				if template.MeshId == mesh and template.Name:match("^E[NP]_") then
-					counts[template.Name] = (counts[template.Name] or 0) + 1
+			local template = kit:FindFirstChild(item.Name)
+			local name = if template then item.Name else nil
+			if not name then
+				for _, candidate in kit:GetChildren() do
+					if candidate.MeshId == item.MeshId then
+						name = candidate.Name
+					end
 				end
 			end
+			counts[name or ("hors kit : " .. item:GetFullName())] = (counts[name or ("hors kit : " .. item:GetFullName())] or 0) + 1
 		end
 	end
 end
-local out = { ("Terre : %d parts en Edit"):format(parts) }
+-- Petites pièces de décor : ni collision, ni requête, ni ombre. Caisses, bancs et pupitres restent solides.
+local LOOSE = { PontoonLantern = true, Wheel = true, Riser = true, PlaquePost = true }
+for _, item in zone:GetDescendants() do
+	if item:IsA("BasePart") and item.Name ~= "PlayerSpawn" then
+		item.CanTouch = false
+		if LOOSE[item.Name] and item:IsDescendantOf(zone.Sites) then
+			item.CanCollide, item.CanQuery, item.CastShadow = false, false, false
+		end
+	end
+end
+local out = { ("Terre : %d parts en Edit, %d surfaces en SmoothPlastic ou Plastic"):format(parts, #flat) }
+for _, name in flat do
+	table.insert(out, "  uni : " .. name)
+end
 for name, count in counts do
 	table.insert(out, ("  %s : %d"):format(name, count))
 end

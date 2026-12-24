@@ -680,7 +680,7 @@ local function buildWalls()
 	end
 end
 
--- Accessoires du lac, posés sur l'eau et la berge (inchangés depuis la case 14.7).
+-- Accessoires du lac, posés sur l'eau et la berge (places de la case 14.7 ; modèles posés par earth_decor.luau, case 14.21).
 local function dressLake()
 	local lake = zone.Sites.Lake
 	for _, child in lake:GetChildren() do
@@ -693,7 +693,6 @@ local function dressLake()
 		part.CFrame = part.CFrame.Rotation + V(x, y, z)
 	end
 	moveTo("BoatHull", -181, WATER_Y + 0.3, 137)
-	moveTo("LilyPad1", -193, WATER_Y + 0.08, 164)
 	for name, place in { Reed1 = { -209.5, 154 }, Reed2 = { -208.5, 160 }, Reed4 = { -166, 180 } } do
 		local height = plainColumn(place[1], place[2], -1, 0, FOOT_MAX)
 		moveTo(name, place[1], height + lake[name].Size.Y / 2 - 0.3, place[2])

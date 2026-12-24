@@ -1,20 +1,16 @@
--- Bâtiments de la zone Terre avec le kit low-poly (case 14.9), à coller EN ENTIER dans execute_luau (datamodel Edit),
+-- Bâtiments de la zone Terre, en semi-réaliste (case 14.21), à coller EN ENTIER dans execute_luau (datamodel Edit),
 -- playtest arrêté. Relançable : chaque bâtiment est reconstruit à sa place (même nom, dossier, Attribute Building, pivot),
 -- puis l'ancien est retiré. STAGE = true : construit d'abord 150 studs plus haut dans Surfaces/Earth/Staging, sans rien
--- retirer, pour contrôler avant de remplacer. Pièces : ServerStorage.Assets.EarthKit (cases 14.3 à 14.5), jamais modifiées.
+-- retirer, pour contrôler avant de remplacer. Pièces : ServerStorage.Assets.EarthKit, jamais modifiées.
 -- Contrôler ensuite avec tools/zone_check.luau.
 --
--- Règles d'assemblage (base du guide de style) :
+-- Règles d'assemblage :
 -- - Repère d'un bâtiment : sol à y = 0, façade vers -Z. Murs de 12 de haut et 1,5 d'épaisseur.
--- - Les murs avant et arrière couvrent toute la largeur ; les murs de côté tiennent entre eux (bord à bord, sans face
---   superposée). Une pièce n'est étirée que de 0,8 à 1,3 en largeur (corniche libre : profil sans détail), et en hauteur
---   pour le hangar seulement.
--- - Sens des pièces importées : murs, façade vers -Z. Serre (entrée), auvent (haut contre le mur), coupole (fente), porte de
---   hangar et panneau : face travaillée vers +Z, donc tournés de 180° (90° pour le hangar).
--- - Visitable : dalle « Floor » dont le dessus est à 0,4 ; les murs sont posés dessus, la porte reste libre (5 × 9 au moins).
--- - Couleurs : palette assets/blender/palette.json. Néon sombre seulement. Ombres coupées sur les petites pièces.
--- - Budget d'affichage : les faces peu regardées sont des Parts pleines (12 triangles) plutôt que des murs du kit ;
---   une vitre en Glass qui n'est pas un pavé coûte des appels de dessin (pignons en SmoothPlastic).
+-- - Les murs avant et arrière couvrent toute la largeur ; les murs de côté tiennent entre eux.
+-- - Sens des pièces (mesuré à l'import) : murs, porte et corniche ont leur face travaillée vers +Z, donc tournés de 180° de
+--   plus que la façade. Coupole, serre, auvent et porte de hangar : face travaillée vers +Z, tournés de 180° (90° au hangar).
+-- - Couleurs : MeshPart.Color teinte le mur ou le toit (SurfaceAppearance en Overlay). Teintes sobres seulement.
+-- - Aucune surface visible en SmoothPlastic ni en Plastic uni : matériaux texturés.
 
 local STAGE = false
 
@@ -24,35 +20,32 @@ local V = Vector3.new
 local rgb = Color3.fromRGB
 
 local C = {
-	off_white = rgb(236, 234, 226),
-	light_gray = rgb(200, 205, 210),
-	mid_gray = rgb(148, 155, 166),
-	dark_gray = rgb(96, 104, 118),
-	anthracite = rgb(52, 58, 70),
-	light_metal = rgb(198, 208, 220),
-	night_blue = rgb(34, 48, 86),
-	blue = rgb(54, 112, 196),
-	light_blue = rgb(124, 180, 236),
-	turquoise = rgb(38, 184, 180),
-	glass_sky = rgb(140, 206, 244),
-	yellow = rgb(250, 206, 72),
-	orange = rgb(244, 142, 52),
-	coral = rgb(246, 122, 102),
-	red = rgb(212, 60, 58),
-	tile_red = rgb(176, 80, 62),
-	sand = rgb(224, 198, 140),
-	beige = rgb(218, 202, 170),
-	wood_light = rgb(208, 164, 108),
-	wood_mid = rgb(166, 118, 72),
-	wood_dark = rgb(112, 76, 50),
-	leaf_mid = rgb(96, 172, 74),
-	stone_light = rgb(190, 186, 176),
+	off_white = rgb(226, 222, 212),
+	beige = rgb(200, 186, 160),
+	bluegrey = rgb(170, 182, 190),
+	weathered = rgb(178, 160, 138),
+	anthracite = rgb(62, 66, 72),
+	brick = rgb(142, 74, 58),
+	slate = rgb(70, 86, 104),
+	concrete = rgb(184, 182, 176),
+	concrete_dark = rgb(112, 112, 114),
+	metal = rgb(168, 174, 182),
+	metal_dark = rgb(78, 82, 90),
+	wood = rgb(146, 110, 76),
+	wood_dark = rgb(104, 78, 56),
+	cobble = rgb(168, 160, 146),
+	sign_bg = rgb(40, 48, 62),
+	red = rgb(172, 60, 48),
+	yellow = rgb(222, 180, 76),
+	glass = rgb(150, 182, 192),
+	leaf = rgb(72, 108, 60),
 	-- Néon sombres : un Néon clair brûle en plein jour.
 	lamp = rgb(152, 132, 92),
 	lamp_cool = rgb(104, 140, 156),
 }
 
-local SMOOTH, NEON, GLASS = Enum.Material.SmoothPlastic, Enum.Material.Neon, Enum.Material.Glass
+local CONCRETE, METAL, WOOD = Enum.Material.Concrete, Enum.Material.Metal, Enum.Material.WoodPlanks
+local NEON, GLASS = Enum.Material.Neon, Enum.Material.Glass
 local FONT = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
 local WALL_HEIGHT = 12
 
@@ -99,15 +92,19 @@ function Builder:mesh(piece: string, x: number, y: number, z: number, opts)
 		item.CanCollide = opts.collide
 	end
 	item.CastShadow = if opts.shadow ~= nil then opts.shadow else item.Size.Magnitude >= 12
-	place(self, item, x, y, z, CFrame.Angles(0, math.rad(opts.yaw or 0), 0))
+	if not item.CanCollide then
+		item.CanQuery = false
+	end
+	place(self, item, x, y, z, opts.rot or CFrame.Angles(0, math.rad(opts.yaw or 0), 0))
 	return item
 end
 
--- Part simple. opts : material, rot, shape, t (transparence), collide, shadow, class.
+-- Part simple. opts : material, variant, rot, shape, t (transparence), collide, shadow, class.
 function Builder:part(name: string, x: number, y: number, z: number, size: Vector3, color: Color3, opts)
 	opts = opts or {}
 	local item = Instance.new(opts.class or "Part")
-	item.Name, item.Size, item.Color, item.Material = name, size, color, opts.material or SMOOTH
+	item.Name, item.Size, item.Color, item.Material = name, size, color, opts.material or CONCRETE
+	item.MaterialVariant = opts.variant or ""
 	item.TopSurface, item.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	if opts.shape then
 		(item :: Part).Shape = opts.shape
@@ -138,43 +135,43 @@ function Builder:walls(axisX: number, front: number, back: number)
 	self.axisX, self.front, self.back = axisX, front, back
 end
 
--- Mur du kit sur un côté ("front", "back", "left", "right") : `along` le long du côté, `length` sa longueur.
-function Builder:wall(piece: string, side: string, along: number, length: number, color: Color3, bottom: number?, height: number?)
-	local x, z, yaw = along, self.front, 0
+local function sideFrame(self, side: string, along: number): (number, number, number)
 	if side == "back" then
-		z, yaw = self.back, 180
+		return along, self.back, 180
 	elseif side == "left" then
-		x, z, yaw = -self.axisX, along, 90
+		return -self.axisX, along, 90
 	elseif side == "right" then
-		x, z, yaw = self.axisX, along, -90
+		return self.axisX, along, -90
 	end
-	local tall = height or WALL_HEIGHT
-	return self:mesh(piece, x, (bottom or 0) + tall / 2, z, { yaw = yaw, size = V(length, tall, 1.5), color = color, shadow = true })
+	return along, self.front, 0
 end
 
--- Mur plein d'une Part (12 triangles) pour les faces peu regardées ; `plinth` ajoute le socle sombre des murs du kit.
-function Builder:plain(side: string, along: number, length: number, color: Color3, plinth: boolean?, bottom: number?, height: number?)
-	local x, z, yaw = along, self.front, 0
-	if side == "back" then
-		z, yaw = self.back, 180
-	elseif side == "left" then
-		x, z, yaw = -self.axisX, along, 90
-	elseif side == "right" then
-		x, z, yaw = self.axisX, along, -90
-	end
-	local tall, low = height or WALL_HEIGHT, bottom or 0
-	local rot = CFrame.Angles(0, math.rad(yaw), 0)
-	self:part("Wall", x, low + tall / 2, z, V(length, tall, 1.5), color, { rot = rot, shadow = true })
-	if plinth then
-		self:part("Plinth", x, low + 0.75, z, V(length + 0.06, 1.5, 1.56), C.dark_gray, { rot = rot, shadow = false })
-	end
+-- Mur du kit sur un côté ("front", "back", "left", "right") : `along` le long du côté, `length` sa longueur.
+function Builder:wall(piece: string, side: string, along: number, length: number, color: Color3, bottom: number?, height: number?)
+	local x, z, yaw = sideFrame(self, side, along)
+	local tall = height or WALL_HEIGHT
+	return self:mesh(piece, x, (bottom or 0) + tall / 2, z,
+		{ yaw = yaw + 180, size = V(length, tall, 1.5), color = color, shadow = true })
+end
+
+-- Mur plein du kit, de la largeur la plus proche.
+function Builder:plain(side: string, along: number, length: number, color: Color3, bottom: number?, height: number?)
+	local piece = if length <= 11 then "EK_Wall8" elseif length <= 20.5 then "EK_Wall16" else "EK_Wall24"
+	return self:wall(piece, side, along, length, color, bottom, height)
+end
+
+-- Grande paroi en tôle (hangar) : une Part, le kit s'étirerait trop.
+function Builder:sheet(side: string, along: number, length: number, color: Color3, height: number)
+	local x, z, yaw = sideFrame(self, side, along)
+	return self:part("Wall", x, height / 2, z, V(length, height, 1.5), color,
+		{ material = METAL, variant = "Earth_Metal", rot = CFrame.Angles(0, math.rad(yaw), 0), shadow = true })
 end
 
 -- Panneau à texte : la face écrite regarde -Z (tourner avec opts.yaw). opts : yaw, bg, fg, distance.
 function Builder:sign(x: number, y: number, z: number, width: number, height: number, text: string, opts)
 	opts = opts or {}
-	local board = self:part("Sign", x, y, z, V(width, height, 0.4), opts.bg or C.night_blue,
-		{ rot = CFrame.Angles(0, math.rad(opts.yaw or 0), 0), shadow = false })
+	local board = self:part("Sign", x, y, z, V(width, height, 0.4), opts.bg or C.sign_bg,
+		{ material = METAL, rot = CFrame.Angles(0, math.rad(opts.yaw or 0), 0), shadow = false })
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -195,8 +192,8 @@ function Builder:sign(x: number, y: number, z: number, width: number, height: nu
 end
 
 -- Dalle d'un visitable : dessus à 0,4 ; `primary` en fait la PrimaryPart sans déplacer le pivot.
-function Builder:floor(width: number, depth: number, color: Color3, primary: boolean?)
-	local slab = self:part("Floor", 0, 0.15, 0, V(width, 0.5, depth), color, { shadow = false })
+function Builder:floor(width: number, depth: number, color: Color3, material: Enum.Material, primary: boolean?)
+	local slab = self:part("Floor", 0, 0.15, 0, V(width, 0.5, depth), color, { material = material, shadow = false })
 	if primary then
 		slab.PivotOffset = slab.CFrame:ToObjectSpace(self.base)
 		self.model.PrimaryPart = slab
@@ -236,32 +233,31 @@ local district = zone.District
 local warm, cool = rgb(255, 224, 170), rgb(205, 228, 255)
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Cantine (visitable) : murs crème, toit corail, baies, auvent et enseigne. 36 × 28.
+-- Cantine (visitable) : murs beiges, toit brique, baies, auvent et enseigne. 36 × 28.
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Canteen", V(130, 20000, 118), 0, "open")
-	b:floor(37, 29, C.wood_light, true)
+	b:floor(37, 29, C.wood, WOOD, true)
 	b:walls(17.25, -13.25, 13.25)
 	b:wall("EK_WallDoor8", "front", 0, 9, C.beige, 0.4)
 	for _, side in { -1, 1 } do
 		b:wall("EK_WallWindow16", "front", side * 11.25, 13.5, C.beige, 0.4)
 	end
-	b:plain("back", 0, 36, C.beige, true, 0.4)
+	b:plain("back", 0, 36, C.beige, 0.4)
 	b:wall("EK_WallBay24", "left", 0, 25, C.beige, 0.4)
 	b:wall("EK_WallBay24", "right", 0, 25, C.beige, 0.4)
-	b:part("Roof", 0, 13, 0, V(38, 1.2, 30), C.coral)
-	b:part("RoofTop", 0, 14.3, 1, V(30, 1.4, 22), C.tile_red)
-	b:mesh("EK_Cornice24", 0, 11.8, -13.27, { size = V(36.1, 1.2, 2), color = C.off_white })
-	b:mesh("EK_Awning", 0, 9.95, -16.52, { yaw = 180, color = C.coral })
-	b:sign(0, 15.2, -14.5, 15, 3, "CANTINE", { bg = C.tile_red })
+	b:mesh("EK_RoofFlat", 0, 13.2, 0, { size = V(38, 1.6, 30), color = C.brick, shadow = true })
+	b:mesh("EK_Cornice24", 0, 11.8, -13.27, { yaw = 180, size = V(36.1, 1.2, 2), color = C.off_white })
+	b:mesh("EK_Awning", 0, 9.95, -16.52, { yaw = 180 })
+	b:sign(0, 15.2, -14.5, 15, 3, "CANTINE", { bg = C.brick })
 	-- Salle : deux tables et leurs bancs, comptoir, menu lisible. Le cuisinier reste au centre.
 	for _, side in { -1, 1 } do
-		b:part("FurnitureTable", side * 11, 2.2, -3.5, V(7, 2.4, 3), C.wood_mid)
-		b:part("FurnitureBenchFront", side * 11, 1.2, -7.3, V(8, 1.6, 1.4), C.coral)
-		b:part("FurnitureBenchBack", side * 11, 1.2, 0.3, V(8, 1.6, 1.4), C.coral)
+		b:part("FurnitureTable", side * 11, 1.6, -3.5, V(7, 2.4, 3), C.wood, { material = WOOD })
+		b:mesh("RP_Bench", side * 11, 1.8, -7.3, { name = "FurnitureBenchFront", size = V(8, 2.8, 2.4), yaw = 180, shadow = false })
+		b:mesh("RP_Bench", side * 11, 1.8, 0.3, { name = "FurnitureBenchBack", size = V(8, 2.8, 2.4), shadow = false })
 	end
-	b:part("FurnitureCounter", -5, 2, 8.2, V(18, 3.2, 2.4), C.wood_mid)
-	b:part("FurnitureCounterTop", -5, 3.85, 8.2, V(19, 0.5, 3.2), C.off_white)
+	b:part("FurnitureCounter", -5, 2, 8.2, V(18, 3.2, 2.4), C.wood_dark, { material = WOOD })
+	b:part("FurnitureCounterTop", -5, 3.85, 8.2, V(19, 0.5, 3.2), C.concrete, { material = Enum.Material.Marble })
 	b:sign(-5, 7.4, 12.25, 13, 5.6, "MENU DU JOUR\nSoupe de lentilles\nPâtes aux herbes\nCompote de pommes",
 		{ bg = C.anthracite, distance = 60 })
 	b:lamp(-9, 12.2, -1, C.lamp, warm)
@@ -270,29 +266,29 @@ do
 end
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Laboratoire (visitable) : blanc et turquoise, antenne, écrans, table holographique. 32 × 28, porte décalée à gauche.
+-- Laboratoire (visitable) : blanc cassé et ardoise, antenne, écrans, table holographique. 32 × 28, porte décalée à gauche.
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Lab", V(102, 20000, -50), 90, "open")
-	b:floor(33, 29, C.light_metal, true)
+	b:floor(33, 29, C.metal, Enum.Material.DiamondPlate, true)
 	b:walls(15.25, -13.25, 13.25)
 	b:wall("EK_WallDoor8", "front", -5, 8, C.off_white, 0.4)
 	b:wall("EK_WallWindow8", "front", -12.5, 7, C.off_white, 0.4)
 	b:wall("EK_WallWindow16", "front", 7.5, 17, C.off_white, 0.4)
-	b:plain("back", 0, 32, C.off_white, true, 0.4)
-	b:plain("left", 0, 25, C.off_white, true, 0.4)
+	b:plain("back", 0, 32, C.off_white, 0.4)
+	b:plain("left", 0, 25, C.off_white, 0.4)
 	b:wall("EK_WallBay24", "right", 0, 25, C.off_white, 0.4)
-	b:part("Roof", 0, 13, 0, V(34, 1.2, 30), C.turquoise)
-	b:mesh("EK_Cornice24", 0, 11.8, -13.27, { size = V(32.1, 1.2, 2), color = C.turquoise })
-	b:mesh("EP_Antenna", 8, 19.6, 4, { color = C.off_white })
-	b:sign(4, 15.1, -14.4, 16, 2.8, "LABORATOIRE", { bg = C.night_blue })
-	b:part("FurnitureBench", -2, 2, 10.9, V(22, 3.2, 3), C.dark_gray)
+	b:mesh("EK_RoofFlat", 0, 13.2, 0, { size = V(34, 1.6, 30), color = C.slate, shadow = true })
+	b:mesh("EK_Cornice24", 0, 11.8, -13.27, { yaw = 180, size = V(32.1, 1.2, 2), color = C.bluegrey })
+	b:mesh("RP_Antenna", 8, 19.9, 4, { shadow = false })
+	b:sign(4, 15.1, -14.4, 16, 2.8, "LABORATOIRE")
+	b:part("FurnitureBench", -2, 2, 10.9, V(22, 3.2, 3), C.metal_dark, { material = METAL })
 	b:part("FurnitureScreenLeft", -7, 7.6, 12.3, V(8, 4.4, 0.3), rgb(18, 58, 80), { material = NEON })
 	b:part("FurnitureScreenRight", 4, 7.6, 12.3, V(8, 4.4, 0.3), rgb(20, 66, 50), { material = NEON })
-	b:cylinder("FurnitureHoloTable", 7.5, 1.7, 0.5, 2.6, 6.4, C.anthracite)
+	b:cylinder("FurnitureHoloTable", 7.5, 1.7, 0.5, 2.6, 6.4, C.anthracite, { material = METAL })
 	b:part("FurnitureHologram", 7.5, 5.2, 0.5, V(3, 3, 3), rgb(34, 82, 118),
 		{ material = NEON, shape = Enum.PartType.Ball, t = 0.35, collide = false })
-	b:cylinder("FurnitureTank", 11.6, 4.6, 9.4, 8.4, 3.6, C.turquoise, { material = GLASS, t = 0.5 })
+	b:cylinder("FurnitureTank", 11.6, 4.6, 9.4, 8.4, 3.6, C.metal, { material = METAL, variant = "Earth_Metal" })
 	b:lamp(-8, 12.2, 0, C.lamp_cool, cool)
 	b:lamp(8, 12.2, 0, C.lamp_cool, cool)
 	done(b, district)
@@ -303,23 +299,24 @@ end
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Observatory", V(-165, 20000, -165), -90, "open")
-	b:floor(25, 25, C.wood_mid)
+	b:floor(25, 25, C.wood_dark, WOOD)
 	b:walls(11.25, -11.25, 11.25)
 	b:wall("EK_WallDoor8", "front", 0, 8, C.off_white, 0.4)
 	b:wall("EK_WallWindow8", "front", -8, 8, C.off_white, 0.4)
 	b:wall("EK_WallWindow8", "front", 8, 8, C.off_white, 0.4)
-	b:plain("back", 0, 24, C.off_white, false, 0.4)
-	b:plain("left", 0, 21, C.off_white, false, 0.4)
-	b:plain("right", 0, 21, C.off_white, false, 0.4)
-	b:part("Roof", 0, 13, 0, V(26, 1.2, 26), C.blue)
-	b:mesh("EK_Dome", 0, 19.62, 0, { yaw = 180, color = C.light_metal })
-	b:sign(0, 14.9, -13, 15, 2.6, "OBSERVATOIRE", { bg = C.night_blue })
+	b:plain("back", 0, 24, C.off_white, 0.4)
+	b:plain("left", 0, 21, C.off_white, 0.4)
+	b:plain("right", 0, 21, C.off_white, 0.4)
+	b:mesh("EK_RoofFlat", 0, 13.1, 0, { size = V(26, 1.4, 26), color = C.anthracite, shadow = true })
+	b:mesh("EK_Dome", 0, 19.62, 0, { yaw = 180 })
+	b:sign(0, 14.9, -13, 15, 2.6, "OBSERVATOIRE")
 	-- La lunette surplombe le point d'intérêt (0 ; 3,4 ; -2) sans le gêner.
-	b:part("Pier", 0, 2.4, 3, V(2.4, 4, 2.4), C.dark_gray)
-	b:cylinder("Telescope", 0, 6.4, 2.2, 8.4, 1.8, C.light_metal,
-		{ rot = CFrame.Angles(math.rad(40), 0, 0) * CFrame.Angles(0, math.rad(90), 0), collide = false })
+	local scope = kit:FindFirstChild("RP_Telescope")
+	if scope then
+		b:mesh("RP_Telescope", 0, 0.4 + scope.Size.Y / 2, 3, { name = "Telescope", collide = true, shadow = false })
+	end
 	b:sign(0, 6.2, 10.3, 13, 6.4, "CARTE DU CIEL\n•   ·   *   ·   •\n·   *   ·   •   ·", { fg = C.yellow, distance = 60 })
-	b:part("Desk", -8.6, 2, 3, V(3, 3.2, 8), C.wood_dark)
+	b:part("Desk", -8.6, 2, 3, V(3, 3.2, 8), C.wood_dark, { material = WOOD })
 	b:lamp(0, 12.2, 0, C.lamp, warm)
 	done(b, district)
 end
@@ -329,37 +326,28 @@ end
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Greenhouse", V(-85, 20000, 186), 0, "open")
-	b:floor(32.8, 20.8, C.stone_light)
+	b:floor(32.8, 20.8, C.cobble, Enum.Material.Cobblestone)
 	-- La boîte englobante de l'ossature couvre toute la salle : elle ne bloque pas, les vitres s'en chargent jusqu'au sol.
-	b:mesh("EK_Greenhouse", 0, 7.4, 0, { yaw = 180, color = C.off_white, collide = false })
-	local function pane(name, x, y, z, size, opts)
-		opts = opts or {}
-		opts.material, opts.t, opts.shadow = opts.material or GLASS, 0.7, false
-		return b:part(name, x, y, z, size, C.glass_sky, opts)
+	b:mesh("EK_Greenhouse", 0, 7.4, 0, { yaw = 180, collide = false })
+	local function pane(name, x, y, z, size)
+		return b:part(name, x, y, z, size, C.glass, { material = GLASS, t = 0.7, shadow = false })
 	end
 	pane("GlassFrontLeft", -9.45, 5, -9.6, V(12.1, 9.2, 0.2))
 	pane("GlassFrontRight", 9.45, 5, -9.6, V(12.1, 9.2, 0.2))
 	pane("GlassBack", 0, 5, 9.6, V(31, 9.2, 0.2))
 	for _, side in { -1, 1 } do
 		pane("GlassSide", side * 15.6, 5, 0, V(0.2, 9.2, 19.4))
-		-- Pignons : deux demi-triangles de verre sous les rampants.
-		-- SmoothPlastic : en Glass, ces quatre coins coûtent 14 appels de dessin (2 sinon).
-		pane("GlassGable", side * 15.6, 11.8, -4.7, V(0.2, 4.4, 9.4), { class = "WedgePart", material = SMOOTH })
-		pane("GlassGable", side * 15.6, 11.8, 4.7, V(0.2, 4.4, 9.4),
-			{ class = "WedgePart", material = SMOOTH, rot = CFrame.Angles(0, math.pi, 0) })
-		b:part("Planter", side * 11.8, 1.2, 1, V(4.2, 1.6, 13), C.wood_mid)
+		b:mesh("RP_PlanterBed", side * 11.8, 1.2, 1, { name = "Planter", size = V(13, 1.6, 4.2), yaw = 90, shadow = false })
 	end
-	b:mesh("EN_BushRound", -11.8, 3.2, -2.6, { size = V(4.4, 2.6, 4.4) })
-	b:mesh("EN_BushFlower", -11.8, 3.2, 4.2, { size = V(4.4, 2.6, 3.6) })
-	b:mesh("EN_BushFlower", 11.8, 3.2, -2.6, { size = V(4.4, 2.6, 3.6) })
-	b:mesh("EN_BushRound", 11.8, 3.2, 4.2, { size = V(4.4, 2.6, 4.4) })
-	b:sign(0, 10.7, -10.2, 7, 2, "SERRE", { bg = C.leaf_mid })
+	b:mesh("RN_Bush", -11.8, 3.2, -2.6, { size = V(3.8, 2.6, 3.8), shadow = false })
+	b:mesh("RN_BushFlower", 11.8, 3.2, 4.2, { size = V(3.8, 2.6, 3.4), shadow = false })
+	b:sign(0, 10.7, -10.2, 7, 2, "SERRE", { bg = C.leaf })
 	b:lamp(0, 12, 0, C.lamp, warm)
 	done(b, district)
 end
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Maisons à toit en pente : une rouge, une bleue. Volumes fermés de 20,8 × 12,5.
+-- Maisons à toit en pente : une brique, une ardoise. Volumes fermés de 20,8 × 12,5.
 ---------------------------------------------------------------------------------------------------------------------------
 local function cottage(name, position, yaw, wall, roof)
 	local b = building(name, position, yaw, "closed")
@@ -367,15 +355,15 @@ local function cottage(name, position, yaw, wall, roof)
 	b:wall("EK_WallDoor8", "front", 0, 8, wall)
 	b:wall("EK_WallWindow8", "front", -7.2, 6.4, wall)
 	b:wall("EK_WallWindow8", "front", 7.2, 6.4, wall)
-	b:plain("back", 0, 20.8, wall, true)
+	b:plain("back", 0, 20.8, wall)
 	b:wall("EK_WallWindow8", "left", 0, 9.5, wall)
 	b:wall("EK_WallWindow8", "right", 0, 9.5, wall)
-	b:mesh("EK_Door", 0, 4.5, -5.5, { color = roof })
+	b:mesh("EK_Door", 0, 4.5, -5.5, { yaw = 180 })
 	b:mesh("EK_RoofGable", 0, 16, 0, { size = V(22.8, 8, 14.4), color = roof })
 	done(b, district)
 end
-cottage("CottageRed", V(82, 20000, 108), -46.2189, C.off_white, C.tile_red)
-cottage("CottageBlue", V(140, 20000, 8), 169.5085, C.sand, C.blue)
+cottage("CottageRed", V(82, 20000, 108), -46.2189, C.off_white, C.brick)
+cottage("CottageBlue", V(140, 20000, 8), 169.5085, C.beige, C.slate)
 
 ---------------------------------------------------------------------------------------------------------------------------
 -- Cabane météo : petite, antenne à parabole.
@@ -388,69 +376,47 @@ do
 	b:plain("back", 0, 16, C.off_white)
 	b:wall("EK_WallWindow8", "left", 0, 10.4, C.off_white)
 	b:wall("EK_WallWindow8", "right", 0, 10.4, C.off_white)
-	b:mesh("EK_Door", -4, 4.5, -5.95, { color = C.turquoise })
-	b:part("Roof", 0, 12.6, 0, V(17.6, 1.2, 15), C.turquoise)
-	b:mesh("EP_Antenna", 4, 19.2, 1.5, { color = C.off_white })
-	b:sign(0, 14.2, -7.1, 8, 2, "MÉTÉO", { bg = C.night_blue })
+	b:mesh("EK_Door", -4, 4.5, -5.95, { yaw = 180 })
+	b:mesh("EK_RoofFlat", 0, 12.7, 0, { size = V(17.6, 1.4, 15), color = C.anthracite, shadow = true })
+	b:mesh("RP_Antenna", 4, 19.4, 1.5, { shadow = false })
+	b:sign(0, 14.2, -7.1, 8, 2, "MÉTÉO")
 	done(b, district)
 end
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Hangar à bateaux : bois, toit en pente, grande porte et barque.
+-- Hangar à bateaux : murs patinés, toit en pente, porte en planches et barque accrochée.
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Boathouse", V(-128, 20000, 198), 44.3969, "closed")
 	b:walls(9.25, -7.15, 7.15)
-	b:plain("front", -3.6, 12.8, C.wood_mid)
-	b:wall("EK_WallWindow8", "front", 6.4, 7.2, C.wood_mid)
-	b:plain("back", 0, 20, C.wood_mid)
-	b:wall("EK_WallWindow16", "left", 0, 12.8, C.wood_mid)
-	b:wall("EK_WallWindow16", "right", 0, 12.8, C.wood_mid)
-	b:mesh("EK_RoofGable", 0, 16, 0, { size = V(21.6, 8, 18), color = C.night_blue })
-	local door = b:part("BoatDoor", -3.6, 4.5, -7.95, V(10.6, 9, 0.3), C.turquoise)
-	-- Double porte à planches, dessinée sans part de plus.
-	local gui = Instance.new("SurfaceGui")
-	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 20
-	gui.LightInfluence, gui.MaxDistance = 1, 140
-	local function stripe(x: number, y: number, width: number, height: number, color: Color3)
-		local frame = Instance.new("Frame")
-		frame.AnchorPoint, frame.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(x, y)
-		frame.Size, frame.BackgroundColor3, frame.BorderSizePixel = UDim2.fromScale(width, height), color, 0
-		frame.Parent = gui
-	end
-	for _, x in { 0.015, 0.25, 0.75, 0.985 } do
-		stripe(x, 0.5, 0.025, 1, rgb(26, 130, 128))
-	end
-	stripe(0.5, 0.015, 1, 0.035, C.off_white)
-	stripe(0.5, 0.5, 0.035, 1, C.off_white)
-	for _, x in { 0.43, 0.57 } do
-		stripe(x, 0.55, 0.035, 0.12, C.anthracite)
-	end
-	gui.Parent = door
-	-- Canoë accroché au mur : un ellipsoïde allongé.
-	local canoe = b:part("Canoe", 10.9, 3.6, 0, V(1.8, 2.4, 12), C.orange)
-	local hull = Instance.new("SpecialMesh")
-	hull.MeshType, hull.Parent = Enum.MeshType.Sphere, canoe
+	b:plain("front", -3.6, 12.8, C.weathered)
+	b:wall("EK_WallWindow8", "front", 6.4, 7.2, C.weathered)
+	b:plain("back", 0, 20, C.weathered)
+	b:wall("EK_WallWindow16", "left", 0, 12.8, C.weathered)
+	b:wall("EK_WallWindow16", "right", 0, 12.8, C.weathered)
+	b:mesh("EK_RoofGable", 0, 16, 0, { size = V(21.6, 8, 18), color = C.slate })
+	b:part("BoatDoor", -3.6, 4.5, -7.95, V(10.6, 9, 0.3), C.wood_dark, { material = WOOD })
+	b:mesh("RP_Rowboat", 10.9, 3.8, 0, { name = "Canoe", size = V(4.2, 1.8, 11), rot = CFrame.Angles(0, 0, math.rad(90)) })
 	done(b, district)
 end
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Dépôt : entrepôt à large porte, voûte bleue et caisse.
+-- Dépôt : entrepôt à large porte roulante, voûte en tôle et caisse.
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("AstroDepot", V(38, 20000, -185), 180, "closed")
 	b:walls(14.25, -8.25, 8.25)
-	b:plain("front", -4, 22, C.sand, true)
-	b:wall("EK_WallDoor8", "front", 11, 8, C.sand)
-	b:plain("back", 0, 30, C.sand)
-	b:plain("left", 0, 15, C.sand, true)
-	b:wall("EK_WallWindow16", "right", 0, 15, C.sand)
-	b:mesh("EK_Door", 11, 4.5, -8.25, { color = C.turquoise })
-	b:part("BigDoor", -5, 4.2, -9.12, V(12.4, 8.4, 0.3), C.anthracite)
-	b:part("Roof", 0, 12.6, 0, V(31.5, 1.2, 19.5), C.dark_gray)
-	b:cylinder("Vault", 0, 13.2, 0, 26.8, 12, C.blue, { rot = CFrame.identity })
-	b:mesh("EP_Crate", 17.4, 2, -5, { color = C.wood_light })
-	b:sign(-5, 10.4, -9.25, 11, 2.4, "DÉPÔT", { bg = C.night_blue, fg = C.yellow })
+	b:plain("front", -4, 22, C.beige)
+	b:wall("EK_WallDoor8", "front", 11, 8, C.beige)
+	b:plain("back", 0, 30, C.beige)
+	b:plain("left", 0, 15, C.beige)
+	b:wall("EK_WallWindow16", "right", 0, 15, C.beige)
+	b:mesh("EK_Door", 11, 4.5, -8.25, { yaw = 180 })
+	b:mesh("EK_HangarDoor", -5, 4.2, -9.12, { name = "BigDoor", size = V(12.4, 8.4, 0.4), yaw = 180, shadow = false })
+	b:mesh("EK_RoofFlat", 0, 12.7, 0, { size = V(31.5, 1.4, 19.5), color = C.anthracite, shadow = true })
+	b:cylinder("Vault", 0, 13.2, 0, 26.8, 12, C.slate, { material = Enum.Material.CorrodedMetal, rot = CFrame.identity })
+	b:mesh("RP_Crate", 17.4, 2, -5, { shadow = false })
+	b:sign(-5, 10.4, -9.25, 11, 2.4, "DÉPÔT", { fg = C.yellow })
 	done(b, district)
 end
 
@@ -459,35 +425,35 @@ end
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("RocketPavilion", V(-122, 20000, -212), -117.4397, "closed")
-	b:cylinder("Base", 0, 0.7, 0, 1.6, 23.4, C.dark_gray)
-	b:cylinder("Drum", 0, 6.4, 0, 12, 22, C.off_white)
-	b:cylinder("WindowBand", 0, 7.4, 0, 2.6, 22.3, C.night_blue)
-	b:cylinder("Rim", 0, 12.9, 0, 1.2, 25, C.turquoise)
-	b:mesh("EK_Dome", 0, 19.22, 0, { size = V(22.8, 11.4, 22.8), color = C.coral })
-	b:part("Porch", 0, 4.9, -11.4, V(7.4, 9.8, 2.6), C.turquoise)
-	b:mesh("EK_Door", 0, 4.5, -12.8, { color = C.off_white })
-	b:cylinder("Spire", 0, 26.4, 0, 3.6, 1.2, C.red)
-	b:sign(0, 11.1, -13, 11, 2.2, "MUSÉE SPATIAL", { bg = C.night_blue })
+	b:cylinder("Base", 0, 0.7, 0, 1.6, 23.4, C.concrete_dark)
+	b:cylinder("Drum", 0, 6.4, 0, 12, 22, C.off_white, { variant = "Earth_Concrete" })
+	b:cylinder("WindowBand", 0, 7.4, 0, 2.6, 22.3, C.slate, { material = GLASS })
+	b:cylinder("Rim", 0, 12.9, 0, 1.2, 25, C.anthracite, { material = METAL })
+	b:mesh("EK_Dome", 0, 19.22, 0, { size = V(22.8, 11.4, 22.8), yaw = 180 })
+	b:part("Porch", 0, 4.9, -11.4, V(7.4, 9.8, 2.6), C.bluegrey)
+	b:mesh("EK_Door", 0, 4.5, -12.8, { yaw = 180 })
+	b:cylinder("Spire", 0, 26.4, 0, 3.6, 1.2, C.red, { material = METAL })
+	b:sign(0, 11.1, -13, 11, 2.2, "MUSÉE SPATIAL")
 	done(b, district)
 end
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Marché : grande vitrine, auvents rayés, étal et caisses.
+-- Marché : grande vitrine, auvents rayés, étal de légumes et caisse.
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Market", V(182, 20000, 34), 118.3008, "closed")
 	b:walls(13.25, -5.25, 10.25)
-	b:wall("EK_WallBay24", "front", 0, 28, C.sand)
-	b:plain("back", 0, 28, C.sand)
-	b:wall("EK_WallWindow16", "left", 2.5, 14, C.sand)
-	b:plain("right", 2.5, 14, C.sand, true)
-	b:part("Roof", 0, 12.6, 2.5, V(29.6, 1.2, 18.6), C.tile_red)
-	b:mesh("EK_Awning", -7, 10.2, -8.52, { yaw = 180, size = V(13.9, 2.5, 5), color = C.coral })
-	b:mesh("EK_Awning", 7, 10.2, -8.52, { yaw = 180, size = V(13.9, 2.5, 5), color = C.yellow })
-	b:part("Stall", -9, 1.3, -9.2, V(8, 2.8, 2.6), C.wood_mid)
-	b:part("Produce", -9, 3.2, -9.2, V(6.6, 1, 2), C.orange)
-	b:mesh("EP_Crate", 8.6, 1.6, -8.2, { size = V(3.2, 3.2, 3.2), color = C.wood_light })
-	b:sign(0, 14.5, -6.6, 13, 2.6, "MARCHÉ", { bg = C.tile_red })
+	b:wall("EK_WallBay24", "front", 0, 28, C.beige)
+	b:plain("back", 0, 28, C.beige)
+	b:wall("EK_WallWindow16", "left", 2.5, 14, C.beige)
+	b:plain("right", 2.5, 14, C.beige)
+	b:mesh("EK_RoofFlat", 0, 12.7, 2.5, { size = V(29.6, 1.4, 18.6), color = C.brick, shadow = true })
+	b:mesh("EK_Awning", -7, 10.2, -8.52, { yaw = 180, size = V(13.9, 2.5, 5) })
+	b:mesh("EK_Awning", 7, 10.2, -8.52, { yaw = 180, size = V(13.9, 2.5, 5) })
+	b:part("Stall", -9, 1.3, -9.2, V(8, 2.8, 2.6), C.wood, { material = WOOD })
+	b:mesh("RP_PlanterBed", -9, 3.3, -9.2, { name = "Produce", size = V(6.6, 1.2, 2.2), shadow = false })
+	b:mesh("RP_Crate", 8.6, 1.6, -8.2, { size = V(3.2, 3.2, 3.2), shadow = false })
+	b:sign(0, 14.5, -6.6, 13, 2.6, "MARCHÉ", { bg = C.brick })
 	done(b, district)
 end
 
@@ -497,46 +463,48 @@ end
 do
 	local b = building("Housing", V(182, 20000, 92), 60.0184, "closed")
 	b:walls(14.65, -9.25, 10.25)
-	b:wall("EK_WallDoor8", "front", 0, 10, C.light_blue)
-	b:wall("EK_WallWindow8", "front", -10.2, 10.4, C.light_blue)
-	b:wall("EK_WallWindow8", "front", 10.2, 10.4, C.light_blue)
-	b:wall("EK_WallWindow16", "front", -7.7, 15.4, C.light_blue, 12)
-	b:wall("EK_WallWindow16", "front", 7.7, 15.4, C.light_blue, 12)
-	b:plain("back", 0, 30.8, C.light_blue, true, 0, 24)
+	b:wall("EK_WallDoor8", "front", 0, 10, C.bluegrey)
+	b:wall("EK_WallWindow8", "front", -10.2, 10.4, C.bluegrey)
+	b:wall("EK_WallWindow8", "front", 10.2, 10.4, C.bluegrey)
+	b:wall("EK_WallWindow16", "front", -7.7, 15.4, C.bluegrey, 12)
+	b:wall("EK_WallWindow16", "front", 7.7, 15.4, C.bluegrey, 12)
+	b:plain("back", 0, 30.8, C.bluegrey)
+	b:plain("back", 0, 30.8, C.bluegrey, 12)
 	for _, side in { "left", "right" } do
-		b:plain(side, 0.5, 18, C.light_blue, true)
-		b:wall("EK_WallWindow16", side, 0.5, 18, C.light_blue, 12)
+		b:plain(side, 0.5, 18, C.bluegrey)
+		b:wall("EK_WallWindow16", side, 0.5, 18, C.bluegrey, 12)
 	end
-	b:mesh("EK_Cornice24", 0, 12, -9.27, { size = V(30.9, 1.2, 2), color = C.off_white })
-	b:mesh("EK_Door", 0, 4.5, -9.25, { size = V(6.25, 9, 0.5), color = C.night_blue })
-	b:mesh("EK_Awning", 0, 10.1, -12.52, { yaw = 180, color = C.yellow })
+	b:mesh("EK_Cornice24", 0, 12, -9.27, { yaw = 180, size = V(30.9, 1.2, 2), color = C.off_white })
+	b:mesh("EK_Door", 0, 4.5, -9.25, { yaw = 180, size = V(6.25, 9, 0.5) })
+	b:mesh("EK_Awning", 0, 10.1, -12.52, { yaw = 180 })
 	b:mesh("EK_RoofGable", 0, 28, 0.5, { size = V(31.2, 8, 23.4), color = C.anthracite })
 	done(b, district)
 end
 
 ---------------------------------------------------------------------------------------------------------------------------
--- Grand hangar (86 × 33 × 126) : murs étirés en hauteur, portes doublées en façade +X.
+-- Grand hangar (86 × 33 × 126) : parois de tôle, portes doublées en façade +X.
 ---------------------------------------------------------------------------------------------------------------------------
 do
 	local b = building("Hangar", V(-170, 20000, -20), 0, "closed")
 	b.model.WorldPivot = b.base + V(0, 16.5, 0)
 	b:walls(39.25, -59.25, 59.25)
 	local tall = 30
+	local steel = { material = METAL, variant = "Earth_Metal" }
 	for _, side in { -1, 1 } do
-		b:wall("EK_WallWindow16", "right", side * 50, 20, C.light_gray, 0, tall)
-		b:mesh("EK_HangarDoor", 39.25, 11, side * 20, { yaw = 90, size = V(40, 22, 1.5), color = C.off_white })
-		b:plain(if side < 0 then "front" else "back", 0, 77, C.light_gray, false, 0, tall)
+		b:wall("EK_WallWindow16", "right", side * 50, 20, C.bluegrey, 0, tall)
+		b:mesh("EK_HangarDoor", 39.25, 11, side * 20, { yaw = 90, size = V(40, 22, 1.5) })
+		b:sheet(if side < 0 then "front" else "back", 0, 77, C.bluegrey, tall)
 		-- Pilastres : ils rythment les grands murs pleins.
-		b:part("Pilaster", -13, 15, side * 60.1, V(3, 30, 0.6), C.dark_gray, { shadow = false })
-		b:part("Pilaster", 13, 15, side * 60.1, V(3, 30, 0.6), C.dark_gray, { shadow = false })
+		b:part("Pilaster", -13, 15, side * 60.1, V(3, 30, 0.6), C.metal_dark, { material = METAL, shadow = false })
+		b:part("Pilaster", 13, 15, side * 60.1, V(3, 30, 0.6), C.metal_dark, { material = METAL, shadow = false })
 	end
-	b:plain("left", 0, 120, C.light_gray, false, 0, tall)
+	b:sheet("left", 0, 120, C.bluegrey, tall)
 	-- Socle : sous les murs des côtés et de l'arrière (la façade a ses portes au sol).
-	b:part("Plinth", -39.25, 1.9, 0, V(1.6, 3.8, 120.06), C.dark_gray)
-	b:part("Lintel", 39.25, 26, 0, V(1.5, 8, 80), C.blue)
-	b:part("Roof", 0, 31, 0, V(83, 2, 123), C.night_blue)
-	b:part("RoofSpine", 0, 32.9, 0, V(36, 1.8, 118), C.dark_gray)
-	b:sign(40.35, 26, 0, 30, 5, "HANGAR", { yaw = -90, bg = C.night_blue, fg = C.yellow, distance = 300 })
+	b:part("Plinth", -39.25, 1.9, 0, V(1.6, 3.8, 120.06), C.concrete_dark)
+	b:part("Lintel", 39.25, 26, 0, V(1.5, 8, 80), C.slate, steel)
+	b:part("Roof", 0, 31, 0, V(83, 2, 123), C.anthracite, { material = METAL })
+	b:part("RoofSpine", 0, 32.9, 0, V(36, 1.8, 118), C.metal_dark, { material = METAL })
+	b:sign(40.35, 26, 0, 30, 5, "HANGAR", { yaw = -90, fg = C.yellow, distance = 300 })
 	done(b, zone)
 end
 
@@ -546,14 +514,14 @@ end
 do
 	local b = building("ControlTower", V(80, 20000, -120), 0, "closed")
 	b.model.WorldPivot = (b.base + V(0, 35, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	b:cylinder("Base", 0, 1.4, 0, 3, 17, C.dark_gray)
-	b:cylinder("Shaft", 0, 22.5, 0, 40, 10.5, C.off_white)
-	b:cylinder("ShaftBand", 0, 27, 0, 3, 11, C.coral)
-	b:cylinder("Collar", 0, 42.6, 0, 1.6, 19, C.anthracite)
-	b:mesh("EK_TowerCab", 0, 50.02, 0, { size = V(26.6, 13.3, 26.6), color = C.off_white })
-	b:mesh("EP_Antenna", 0, 62.6, 0, { color = C.off_white })
-	b:part("Porch", 0, 5, 5.6, V(7.4, 10, 3), C.coral)
-	b:mesh("EK_Door", 0, 4.7, 7.2, { yaw = 180, color = C.off_white })
+	b:cylinder("Base", 0, 1.4, 0, 3, 17, C.concrete_dark)
+	b:cylinder("Shaft", 0, 22.5, 0, 40, 10.5, C.off_white, { variant = "Earth_Concrete" })
+	b:cylinder("ShaftBand", 0, 27, 0, 3, 11, C.brick, { material = METAL })
+	b:cylinder("Collar", 0, 42.6, 0, 1.6, 19, C.anthracite, { material = METAL })
+	b:mesh("EK_TowerCab", 0, 50.02, 0, { size = V(26.6, 13.3, 26.6) })
+	b:mesh("RP_Antenna", 0, 62.6, 0, { shadow = false })
+	b:part("Porch", 0, 5, 5.6, V(7.4, 10, 3), C.bluegrey)
+	b:mesh("EK_Door", 0, 4.7, 7.2, {})
 	done(b, zone)
 end
 
