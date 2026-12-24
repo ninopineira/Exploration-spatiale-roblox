@@ -1,8 +1,36 @@
-# Style graphique : low-poly de jour (modèle : la Terre)
+# Style graphique : semi-réaliste (modèle : la Terre)
 
-> **Direction abandonnée (2026-12-24).** Le jeu passe à une direction semi-réaliste : terrain texturé, modèles texturés, matériaux réalistes (`CLAUDE.md`, section 5). Ce document décrit l'ancien style low-poly, encore en place sur la Terre : ne l'applique à aucune nouvelle zone. La recette complète sera réécrite pendant la phase de la Terre.
+> **Le style « low-poly stylisé » est abandonné (2026-12-24)**, au profit du style semi-réaliste décrit ici. La partie « Ancienne recette », plus bas, décrit ce qui est encore en place sur la Terre : ne l'applique à aucune nouvelle zone. La case 14.22 la remplacera par la recette complète.
 
-Ce document suffit pour refaire une zone dans le style de la Terre (phase 14). Les valeurs sont celles du jeu. Sources : `Config/Lighting`, `ServerStorage/Assets/EarthKit`, `MaterialService`, `assets/blender/palette.json`, `tools/earth_terrain.luau`, `tools/earth_buildings.luau`, `tools/earth_decor.luau`.
+## Direction semi-réaliste
+
+**Référence** : la berge du lac de la Terre (herbe en relief, terre, eau). Tout le reste doit s'accorder avec elle, sans mélange de deux styles.
+
+| Élément | Règle | Interdit |
+|---|---|---|
+| Sol naturel, collines, montagnes, gros rochers | terrain Roblox texturé (herbe, terre, roche, ardoise, sable, boue, neige…), peint selon la pente et l'altitude | sol en Part unie, relief en maillage à facettes |
+| Zones herbeuses | herbe en relief, comme au bord du lac, y compris au pied des bâtiments | pelouse lisse d'une seule couleur |
+| Sentiers | terre ou gravier, transitions douces avec l'herbe | bord net entre deux couleurs unies |
+| Arbres, buissons, petits rochers | vrais modèles texturés : écorce, feuillage, roche | facettes, aplats de couleur |
+| Bâtiments | matériaux texturés (Concrete, Metal, DiamondPlate, Slate, Asphalt, Wood, Glass…) et `MaterialVariant` partagées | surface visible en SmoothPlastic ou en Plastic uni |
+| Objets reconnaissables | vrais modèles 3D : `generate_mesh`, Creator Store nettoyé de tout script, ou Blender | assemblage de pavés et de cylindres |
+| Murs, dalles, plateformes | primitives permises, avec un matériau texturé | |
+
+Chaque astre a ses propres matériaux : pas d'herbe partout (phase 15).
+
+**À compléter par la phase 14** :
+
+- méthode par type d'objet : banc d'essai (14.19), choix de l'utilisateur ;
+- cibles téléphone, images/s et mémoire client : 14.21. D'ici là, cibles provisoires de la phase 13 : 55 images/s en émulation, 30 sur un vrai téléphone, 150 Mo de textures ; la mémoire client totale est mesurée en 14.17, pas encore de cible ;
+- matériaux par type de sol, règles de pente et d'altitude, variantes, règles d'optimisation : 14.22.
+
+---
+
+# Ancienne recette (low-poly, abandonnée)
+
+Restent utiles pour la suite : la lumière (section 2), les règles de placement (section 6) et les pièges (section 8). La palette, le kit, les matériaux et le relief (sections 1, 3, 4 et 5) seront remplacés.
+
+Cette partie décrit le style posé sur la Terre par les cases 14.1 à 14.16. Les valeurs sont celles du jeu. Sources : `Config/Lighting`, `ServerStorage/Assets/EarthKit`, `MaterialService`, `assets/blender/palette.json`, `tools/earth_terrain.luau`, `tools/earth_buildings.luau`, `tools/earth_decor.luau`.
 
 **L'idée en une phrase** : des volumes simples à facettes, des aplats de couleur vifs, une lumière de jour franche, et peu de modèles différents copiés beaucoup de fois.
 

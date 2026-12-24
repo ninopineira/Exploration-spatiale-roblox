@@ -449,7 +449,7 @@ Règles de la phase :
 
 ## Phase 14 — Prototype graphique sur la Terre
 
-But : rendre la zone de surface de la Terre nettement plus travaillée, pour que l'utilisateur juge le rendu avant de l'étendre. Style : low-poly stylisé, lumineux, palette cohérente. **Aucune autre zone ne change.**
+But : rendre la zone de surface de la Terre nettement plus travaillée, pour que l'utilisateur juge le rendu avant de l'étendre. Style : semi-réaliste depuis le 2026-12-24 (cases 14.17 à 14.23) ; les cases 14.1 à 14.16 ont été faites en « low-poly stylisé », abandonné. **Aucune autre zone ne change.**
 
 État relevé dans le lieu solaire le 2026-12-23, avant la phase (lecture seule, rien de modifié) :
 - **Parts** : 480 posées en Edit, plus 105 pour les 15 PNJ, soit 585 sur 600. Le sol, les bords, la nature et les chemins en prennent 158 (1, 45, 48 et 64) : le terrain et les modèles d'une seule pièce doivent en libérer assez pour le kit.
@@ -463,7 +463,7 @@ But : rendre la zone de surface de la Terre nettement plus travaillée, pour que
 - **Import** : `ROBLOX_API_KEY` et `ROBLOX_USER_ID` n'existent pas sur ce PC.
 
 Règles de la phase :
-- Skills lus avant la case concernée : `roblox-building` (monde, lumière, terrain), `roblox-performance` (mesures), `roblox-animation-vfx` (effets), `roblox-cloud` (import) ; skills Blender du dossier utilisateur pour les modèles : `blender-lowpoly-style`, `blender-environment-artist`, `blender-uv-workflow`, `blender-texture-workflow`, `blender-asset-optimization`, `blender-export-pipeline`.
+- Skills lus avant la case concernée (14.1 à 14.16) : `roblox-building` (monde, lumière, terrain), `roblox-performance` (mesures), `roblox-animation-vfx` (effets), `roblox-cloud` (import) ; skills Blender du dossier utilisateur pour les modèles : `blender-lowpoly-style`, `blender-environment-artist`, `blender-uv-workflow`, `blender-texture-workflow`, `blender-asset-optimization`, `blender-export-pipeline`.
 - **Rien de commun ne change pour les autres zones** : aucun gabarit existant de `Assets/Buildings` modifié, aucun matériau de base remplacé pour tout le lieu, aucune couleur de terrain globale (emplacements de `Terrain:SetMaterialSlot` à la place). Une option nouvelle dans un code partagé ne fait rien tant qu'une zone ne la demande pas.
 - **Rôle des bâtiments, PNJ et objets de quête** : rôle et nom des bâtiments, positions des PNJ, des points d'intérêt, des ramassages, des 15 emplacements et du `ShipSpot` inchangés.
 - **Multi-appareils** : tout nouvel élément marche au clavier/souris, au tactile et à la manette.
@@ -517,9 +517,88 @@ Règles de la phase :
 - [x] **14.16 Demande de validation et non-régression complète** `exec: playtest-verifier` (Demande et revue : `principal`) : ajouter à « Demandes à l'utilisateur » « **Valider le rendu de la Terre en jeu, sur PC et sur téléphone** », avec la marche à suivre (packages à republier, publication en privé, quoi regarder, images/s à relever). Puis revue `luau-reviewer` de la phase et non-régression des cases cochées des phases 0 à 14. Le second lieu garde l'ancien code tant que les packages ne sont pas republiés : ses contrôles attendent cette demande.
   - Vérif : la Demande est écrite ; revue : 0 bloquant ; récapitulatif case par case dans `docs/non-regression-phase-14.md` (PASS, partiel ou FAIL, avec sa preuve), 0 FAIL ; empreinte des 9 autres zones identique à 14.1 ; chaque partiel dit ce qui manque et qui peut le tester ; enregistrement « Phase 14 validée », puis arrêt : la phase 15 ne commence pas.
 
+### Passage au semi-réaliste (retours de playtest du 2026-12-24)
+
+Constat de l'utilisateur : deux styles se mélangent. Autour du lac, le terrain Roblox texturé (herbe en relief, terre, eau) est le rendu voulu. Partout ailleurs, sol, collines, montagnes, arbres et rochers sont à facettes, lisses et d'une seule couleur, et les objets reconnaissables, comme le module lunaire, sont faits de pavés et de cylindres. Le style « low-poly stylisé » de 14.1 à 14.16 est donc abandonné : direction dans CLAUDE.md, section 5, et `docs/style-graphique.md`.
+
+Règles de ces cases, en plus de celles de la phase :
+- **Seule la Terre est modifiée.** Les autres zones ne sont que recensées (14.17).
+- Skills : `roblox-world-building`, `roblox-building`, `roblox-performance` ; pour Blender, `realistic-style`, `vegetation-artist`, `lookdev` et les skills `blender-…` cités par l'agent. Jamais `lowpoly-style`.
+- **Terrain et budget** : l'essai de 14.2 avait refusé un terrain de 1 000 × 1 000 studs (632 582 cellules, 224 282 triangles en qualité 1, 27,0 images/s contre 37,9 en qualité 21). L'utilisateur le demande maintenant : le critère devient les images/s et la mémoire client. Appels de dessin et triangles restent mesurés et notés. Réduire le coût avant de renoncer : terrain en couche mince sans volume caché, montagnes creuses, surface limitée à ce qui se voit.
+- **Cibles téléphone provisoires jusqu'à 14.21** : 55 images/s en émulation, 150 Mo de textures. 14.21 fixe les cibles finales et rejoue les mesures de 14.18 et 14.20.
+- **Vérif commune de 14.18, 14.20 et 14.21** : captures avant/après aux 6 points de vue de `Config/Viewpoints` (« avant » : `docs/captures/terre-apres/` ; « après » : `docs/captures/terre-semi-realiste/<case>/`) ; images/s et mémoire client mesurées sur PC (qualités 21 et 10) et en émulation Galaxy A06 (qualité 1), dans les cibles ; sur PC, baisse d'images/s de 15 % au plus par rapport à 14.13 ; empreintes des 9 autres zones identiques ; 600 parts au plus, PNJ compris ; `tools/zone_check.luau` sans défaut ; console sans erreur. La preuve rappelle que le processeur est celui du PC.
+
+- [ ] **14.17 Audit visuel** `exec: principal` : recenser, dans les 19 zones des deux systèmes, (a) les sols et reliefs qui ne sont pas du terrain, (b) les surfaces visibles en `SmoothPlastic` ou en `Plastic`, (c) les modèles low-poly à facettes, (d) les objets reconnaissables faits de primitives. Résultat dans `docs/audit-visuel.md`, une section par zone, pour la phase 15. Lecture seule : rien n'est modifié. Y noter aussi la mémoire client actuelle, par lieu, sur PC et en émulation téléphone. Demande que le second lieu soit ouvert.
+  - Vérif : 19 sections ; pour chaque ligne : chemin de l'instance, nombre de parts, matériau et ce qu'elle représente ; les totaux de (a) et (b) retrouvés par un second comptage automatique ; chaque objet de (d) nommé et vu sur une capture ; empreintes des 19 zones identiques avant et après.
+- [ ] **14.18 Terrain de la Terre** `exec: luau-implementer` (données : `tools/earth_terrain.luau`) : sol, collines, montagnes et gros rochers en terrain texturé, à la place des Parts `Ground` et des pièces `ER_`. Herbe en relief sur le plat et les pentes douces, y compris au pied des bâtiments ; roche et ardoise sur les pentes raides et les sommets ; sentiers en terre ou en gravier ; transitions douces. Positions des PNJ, des objets de quête et des plateformes inchangées. Le client retire toujours ce terrain quand une autre zone est affichée : mesurer ce retrait et cette remise, et les étaler s'ils figent l'image.
+  - Vérif : vérif commune ; sol à 0,25 stud près sous chaque PNJ, point d'intérêt et ramassage, positions identiques ; 40 marches et courses avec sauts vers le bord, toutes arrêtées, et 3 600 rayons sans passage ; trajets à pied entre tous les quartiers et sur les pentes, sans chute ni blocage, au clavier, au tactile et à la manette ; atterrissage, décollage et filet de sécurité rejoués ; terrain invisible depuis Vénus, la Lune et l'espace, entier au retour ; aucune image de plus de 100 ms au retrait ni à la remise ; aucun brin d'herbe à travers un plancher ou la plateforme.
+- [ ] **14.19 Banc d'essai des modèles** `exec: principal` (version Blender : `blender-modeler`) : un arbre, un gros rocher et le module lunaire, chacun de trois façons : `generate_mesh`, un asset gratuit du Creator Store nettoyé de tout script, Blender sans facettes. Les 9 modèles côte à côte, avec leur nom, dans une zone de test à part, hors de `Workspace/Surfaces` et des zones de jeu, retirée une fois le choix fait. Si une version Blender demande un import manuel, l'ajouter aux « Demandes à l'utilisateur ». Ajouter aussi la Demande « **Choisir une méthode par type d'objet** » (végétation, rochers, objets reconnaissables), avec les captures et une recommandation.
+  - Vérif : captures montrées dans la conversation et rangées dans `docs/captures/banc-14.19/` : vue d'ensemble, puis chaque modèle à 10 et à 50 studs, en qualité 21 et 1 ; tableau des 9 modèles : triangles, parts, textures (nombre et taille), mémoire ajoutée (maillages et textures), appels de dessin, origine et ID ; 0 script ; la Demande est écrite. Un modèle qui attend un import manuel est noté « en attente » et ne bloque pas la suite.
+- [ ] **14.20 Végétation, objets et bâtiments de la Terre** `exec: luau-implementer` : remplacer les arbres, buissons, rochers et objets à facettes ou en primitives, d'abord avec la méthode provisoirement la meilleure au banc d'essai, puis avec celle que l'utilisateur aura choisie. Matériaux texturés et `MaterialVariant` partagées sur les 14 bâtiments. Rôle, nom, entrée et position des bâtiments inchangés. Si le choix de l'utilisateur arrive après la case et diffère, elle est rouverte pour les seuls types d'objets concernés.
+  - Vérif : vérif commune ; recensement de 14.17 refait sur la Terre : 0 surface visible en `SmoothPlastic` ou en `Plastic`, 0 modèle à facettes, 0 objet reconnaissable en primitives (PNJ et vaisseaux à part) ; 15 vaisseaux posés sans toucher un objet ; abords des donneurs, ramassages et points d'intérêt libres ; entrée et sortie des 4 bâtiments visitables ; une quête `carry` et une `fix` terminées, récompense exacte ; 0 script dans les modèles ajoutés.
+- [ ] **14.21 Optimisation mobile de la Terre** `exec: principal` : peu de `MaterialVariant`, partagées ; textures de 1 024 px au plus ; `CastShadow`, `CanCollide`, `CanTouch` et `CanQuery` désactivés sur les petits objets de décor ; collisions simplifiées sur les modèles de décor ; nombre d'arbres et de rochers maîtrisé ; lumières et particules limitées. Fixer dans `docs/style-graphique.md` des cibles chiffrées pour téléphone, images/s et mémoire client, d'après le skill `roblox-performance` et la documentation Roblox, sources citées. Dire si l'herbe en relief reste au tactile, où `Effects.light` la retire aujourd'hui, mesure à l'appui.
+  - Vérif : vérif commune, avec les cibles finales ; mesures de 14.18 et 14.20 rejouées avec elles ; tableau avant/après : images/s, 99e centile, mémoire client (total, textures, maillages, terrain), appels de dessin, triangles ; contrôle automatique : aucune texture de plus de 1 024 px, aucun petit objet de décor avec une de ces 4 propriétés active ; un personnage ne traverse aucun gros modèle et ne se coince dans aucun ; nombre de variantes, d'arbres, de rochers, de lumières et de particules par seconde. Cible non tenue : alléger, jamais relever la cible.
+- [ ] **14.22 Recette semi-réaliste** `exec: principal` : réécrire `docs/style-graphique.md` : recette des textures (matériaux par type de sol, règles de pente et d'altitude, variantes), méthode de création des objets, règles d'optimisation et cibles. Retirer l'« Ancienne recette », en gardant ce qui sert encore (lumière, placement, pièges). Dire ce qui change pour un sol sans vie, une station et le second lieu (terrain et variantes hors des packages).
+  - Vérif : chaque valeur chiffrée relue dans le jeu ou la config, sans écart ; un coin de terrain avec un arbre, un rocher et un petit bâtiment refait en suivant le seul document, dans un dossier d'essai, puis supprimé : même aspect sur capture, et les manques trouvés ajoutés au document ; aucune consigne low-poly restante.
+- [ ] **14.23 Validation du rendu semi-réaliste et non-régression** `exec: playtest-verifier` (Demande et revue : `principal`) : remplace la validation de 14.16. Ajouter à « Demandes à l'utilisateur » « **Valider le rendu semi-réaliste de la Terre, sur PC et sur téléphone** » : packages à republier, publication en privé, quoi regarder, images/s et mémoire à relever. Mettre à jour `docs/comparaison-terre.md`. Puis revue `luau-reviewer` et non-régression des cases cochées des phases 0 à 14 ; les Vérif de 14.3 à 14.15 propres à l'ancien style sont remplacées par celles de 14.18 à 14.22.
+  - Vérif : la Demande est écrite ; revue : 0 bloquant ; récapitulatif case par case dans `docs/non-regression-phase-14.md`, 0 FAIL ; empreintes des 9 autres zones identiques à 14.1 ; enregistrement, puis arrêt : la phase 15 ne commence pas.
+
 ## Phase 15 — Déploiement du style
 
-Vide. **Attend la validation du rendu de la Terre par l'utilisateur** (Demande de 14.16) : aucune case n'est écrite ni commencée avant.
+**Attend la validation du rendu semi-réaliste de la Terre (Demande de 14.23) et le choix des méthodes au banc d'essai (Demande de 14.19). Ne pas commencer avant.**
+
+But : traiter, zone par zone, tout ce que recense `docs/audit-visuel.md`, avec les méthodes choisies par l'utilisateur et la recette de `docs/style-graphique.md`. 18 zones : 9 dans le système solaire, 9 dans Zelvaris.
+
+Règles de la phase :
+- **Des matériaux propres à chaque astre, pas d'herbe partout** (tableau ci-dessous, précisé en 15.1). Système solaire : aspect fidèle aux connaissances réelles. Zelvaris : fiction, une ambiance par astre.
+- Rôle et nom des bâtiments, positions des PNJ, des objets de quête, des emplacements et des plateformes inchangés. Aucun matériau de base remplacé pour tout un lieu, aucune couleur de terrain globale.
+- Le terrain et les `MaterialVariant` ne sont pas dans les packages : ceux de Zelvaris se créent dans le second lieu, ouvert par l'utilisateur.
+- L'autorisation d'import par Open Cloud de la phase 14 ne vaut pas ici : la demander à l'utilisateur avant le premier import.
+- **Vérif commune des zones** (15.2 à 15.10) : chaque ligne de l'audit pour la zone est traitée, recensement refait à 0 ; captures avant/après depuis des points de vue ajoutés à `Config/Viewpoints` (arrivée, plateforme, quartier de vie, vue d'ensemble) ; images/s et mémoire client sur PC et en émulation téléphone, dans les cibles de `docs/style-graphique.md` ; bords essayés à pied, sans sortie, chute ni blocage ; sol à 0,25 stud près sous les PNJ et objets de quête ; une quête à pied terminée ; atterrissage, décollage et filet ; terrain invisible depuis les zones voisines et l'espace ; 600 parts au plus ; empreintes des zones non concernées identiques ; console sans erreur.
+
+| Astre | Sol et matériaux | Zone |
+|---|---|---|
+| Lune | régolithe gris, cratères | sol |
+| Mercure | roche brûlée, sombre | sol |
+| Mars | poussière et roche rouges | sol |
+| Ceinture (type Cérès) | roche sombre, poussière | astéroïde |
+| Vénus | métal et verre, dans les nuages | station |
+| Jupiter, Saturne, Uranus, Neptune | métal et verre ; accents propres à chaque planète | stations en orbite |
+| Ondrelle | océan : eau, sable, bois et métal usés par le sel | à préciser en 15.1 |
+| Ignavelle | lave, basalte | à préciser en 15.1 |
+| Sirocelle | désert : sable, grès | à préciser en 15.1 |
+| Cristavel | cristaux, roche claire | à préciser en 15.1 |
+| Frimaze | glace et neige | à préciser en 15.1 |
+| Volutaire | géante à anneaux : métal, verre, givre | station |
+| Nacrine, Tessèle | lunes de Zelvaris : glace et neige si l'astre est glacé, sinon sol propre à sa description | à préciser en 15.1 |
+| Ceinture des Éclats | roche à minerai | astéroïde |
+
+- [ ] **15.1 Matériaux par astre** `exec: principal` : relire l'audit et les choix de l'utilisateur. Écrire dans `docs/style-graphique.md`, pour chaque astre : matériaux du sol, règles de pente et d'altitude, variantes, modèles, lumière, d'après sa description dans `Config/Planets`. Partager les variantes entre astres quand c'est possible. Dire si 12.26 (ancien kit) devient sans objet.
+  - Vérif : 18 fiches ; chaque ligne de l'audit est rattachée à une case de 15.2 à 15.10 ; nombre de variantes et de textures par lieu, avec leur mémoire estimée ; fiches du système solaire sourcées.
+- [ ] **15.2 Lune** `exec: luau-implementer` : première zone après la Terre ; en tirer une projection de mémoire pour l'univers complet.
+  - Vérif : vérif commune ; projection écrite dans `docs/mesure-phase-15.md`.
+- [ ] **15.3 Mercure et Mars** `exec: luau-implementer`
+  - Vérif : vérif commune, pour chaque zone.
+- [ ] **15.4 Ceinture d'astéroïdes et Vénus** `exec: luau-implementer`
+  - Vérif : vérif commune, pour chaque zone.
+- [ ] **15.5 Stations de Jupiter et Saturne** `exec: luau-implementer`
+  - Vérif : vérif commune, pour chaque station ; garde-corps continus.
+- [ ] **15.6 Stations d'Uranus et Neptune** `exec: luau-implementer`
+  - Vérif : comme 15.5.
+- [ ] **15.7 Ondrelle et Nacrine** `exec: luau-implementer` (second lieu)
+  - Vérif : vérif commune, pour chaque zone.
+- [ ] **15.8 Sirocelle et Ignavelle** `exec: luau-implementer` (second lieu)
+  - Vérif : vérif commune, pour chaque zone.
+- [ ] **15.9 Cristavel et Ceinture des Éclats** `exec: luau-implementer` (second lieu)
+  - Vérif : vérif commune, pour chaque zone.
+- [ ] **15.10 Tessèle, Volutaire et Frimaze** `exec: luau-implementer` (second lieu)
+  - Vérif : vérif commune, pour chaque zone.
+- [ ] **15.11 Optimisation mobile de tout l'univers** `exec: principal` : règles de 14.21 appliquées partout, espace et vol compris ; variantes et textures en double fusionnées.
+  - Vérif : en émulation téléphone, tableau des 19 zones et de l'espace, dans les deux lieux : images/s, 99e centile et mémoire client, chacun dans les cibles de `docs/style-graphique.md` ; contrôles automatiques de 14.21 à 0 défaut ; sur PC, baisse d'images/s de 15 % au plus.
+- [ ] **15.12 Mémoire de l'univers complet** `exec: principal` : mesurer la mémoire client de chaque lieu entièrement chargé, sur PC et en émulation téléphone, à l'arrivée puis après la visite de toutes les zones. **Si elle dépasse la cible mobile** : écrire une solution dans « Questions ouvertes » (par exemple activer `StreamingEnabled` en gardant les planètes en mode `Persistent` et en appelant `RequestStreamAroundAsync` avant chaque atterrissage ou saut), avec son gain estimé et ses risques, **sans l'appliquer avant la réponse de l'utilisateur** : elle revient sur une décision de CLAUDE.md, section 3. Continuer le reste de la phase en attendant.
+  - Vérif : tableau par lieu et par catégorie (textures, maillages, terrain, parts, interface), comparé à la cible et à la mesure de 14.17 ; si la cible est dépassée, la Question est écrite et `StreamingEnabled` vaut toujours `false` dans les deux lieux.
+- [ ] **15.13 Non-régression et test sur téléphone** `exec: playtest-verifier` (Demande et revue : `principal`) : revue `luau-reviewer` de la phase, non-régression des phases 0 à 15 dans les deux lieux, puis ajout à « Demandes à l'utilisateur » de « **Tester tout l'univers sur mon téléphone** » : packages à republier, publication en privé des deux lieux, zones à visiter, saut entre systèmes, images/s et mémoire à relever, cibles.
+  - Vérif : récapitulatif dans `docs/non-regression-phase-15.md`, 0 FAIL ; empreintes du code identiques dans les deux lieux ; la Demande est écrite.
 
 ---
 
@@ -911,7 +990,7 @@ Vide. **Attend la validation du rendu de la Terre par l'utilisateur** (Demande d
   7. Noter le modèle du téléphone et les images/s (menu Roblox > Paramètres > statistiques de performance, si l'option y est), à pied sur la Terre et en vol. Cible : 30 au moins.
   8. Dire à Claude ce qui gêne : bouton trop petit ou mal placé, sensibilité, texte illisible, ralentissement. Une capture d'écran aide.
 - [ ] **Test avec une vraie manette (phase 13, facultatif, après 13.14)** : manette branchée au PC ou reliée au téléphone, mêmes essais ; dire si la sensibilité du stick droit convient (`Config/Controls`). À vérifier aussi, car aucun vrai bouton ne se simule : A valide sans faire sauter le personnage, B ferme les panneaux, la fenêtre d'achat de Roblox s'ouvre et se ferme, le HUD reste visible sur un téléviseur (ses boutons sont à 1 ou 2 % des bords).
-- [ ] **Valider le rendu de la Terre en jeu, sur PC et sur téléphone** (phase 14). La phase 15 attend cette réponse.
+- [x] (Répondu le 2026-12-24 : style low-poly refusé, rendu semi-réaliste demandé sur le modèle de la berge du lac ; cases 14.17 à 14.23. Une nouvelle Demande viendra avec 14.23, la marche à suivre ci-dessous y servira) **Valider le rendu de la Terre en jeu, sur PC et sur téléphone** (phase 14).
   1. Dire à Claude de republier les 4 packages (`Shared`, `Server`, `Client`, `Assets`), ou le faire à la main dans le lieu solaire (« Publish to Package », puis recocher `AutoUpdate`). Ouvrir aussi le second lieu : il garde l'ancien code d'ici là, et Claude y refera ses contrôles après.
   2. Creator Dashboard : vérifier que l'expérience est **privée**. Dans Studio, publier les **deux** lieux (File > Publish to Roblox).
   3. Sur PC, dans l'application Roblox et non dans Studio : `https://www.roblox.com/games/125713626224529`. Regarder l'arrivée, la plateforme et ses numéros, le village, le lac, la pelouse (de petits triangles d'herbe doivent se voir ; si elle est d'un vert uni, le dire), l'intérieur de la cantine, du laboratoire, de l'observatoire et de la serre, les 15 PNJ. Décoller, se poser sur la Lune, revenir : le lac doit être entier et le ciel de nouveau bleu.
@@ -921,7 +1000,9 @@ Vide. **Attend la validation du rendu de la Terre par l'utilisateur** (Demande d
 
 ## Questions ouvertes
 <!-- Choix de game design à faire valider. Les choix ci-dessous sont appliqués à titre provisoire (ou prévus, pour les phases 9 à 11) et ne bloquent rien. -->
-- **Relief de la Terre (14.2, 14.7)** : montagnes, collines et rochers en maillages low-poly ; le terrain Roblox ne sert qu'au lac. Un terrain de zone entière coûtait 224 000 triangles sur téléphone, pour 40 000 permis.
+- **Relief de la Terre (14.2, 14.7)** : tranché par l'utilisateur le 2026-12-24 : tout le sol et le relief passent en terrain Roblox texturé (14.18), à la place des maillages low-poly.
+- **Budget téléphone et terrain complet (14.18, 14.21)** : un terrain de zone entière coûtait 224 000 triangles sur téléphone, pour 40 000 permis. Choix provisoire : pour les zones semi-réalistes, les cibles d'images/s et de mémoire client décident ; les triangles et les appels de dessin deviennent des repères. L'émulation tourne sur le processeur et la carte graphique du PC : seul un vrai téléphone confirmera.
+- **PNJ et vaisseaux (14.17, 14.20)** : laissés hors du passage au semi-réaliste, car les retours ne portent que sur le sol, la végétation, les bâtiments et les objets. À dire s'ils doivent suivre.
 - **Textures des matériaux (14.8)** : faites dans Blender, car la génération de matériaux de Studio était en panne. À refaire si un rendu plus détaillé est voulu.
 - **Marquages de la plateforme (14.10)** : les numéros 01 à 15 se lisent depuis l'apparition du joueur ; ils sont à l'envers depuis le village.
 - **Ambiance (14.11)** : seuls les 3 émetteurs les plus proches de la caméra sont allumés, pour tenir le budget du téléphone. Une fumée lointaine n'apparaît donc qu'en approchant.
