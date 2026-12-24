@@ -150,7 +150,7 @@ ReplicatedStorage/
 ServerStorage/
   Assets/            -- [package] modèles sources (vaisseaux, station, astéroïde), imports Blender
     Buildings/       -- kit de bâtiments des quartiers
-    EarthKit/        -- ancienne direction, à remplacer (case 14.20) : maillages à facettes et palette commune, pièces de bâtiment (EK_), accessoires (EP_), nature (EN_), relief (ER_)
+    EarthKit/        -- ancienne direction, à remplacer (case 14.21) : maillages à facettes et palette commune, pièces de bâtiment (EK_), accessoires (EP_), nature (EN_), relief (ER_)
     Npc              -- gabarit des PNJ
   DevBridge          -- BindableFunction créée par DevCommands (Studio uniquement)
 
@@ -251,12 +251,14 @@ Utilisé uniquement par l'agent `blender-modeler` pour préparer des modèles ex
 
 ### Visuel
 - **Direction artistique : semi-réaliste.** La référence est la berge du lac de la Terre : herbe en relief, terre, eau. Recette dans `docs/style-graphique.md`. N'utilise pas le skill `lowpoly-style` dans ce projet.
-- **Sol et relief** : terrain Roblox texturé pour tout le sol naturel, les collines, les montagnes et les gros rochers, peint selon la pente et l'altitude, avec l'herbe en relief sur les zones herbeuses. Aucun relief en maillage à facettes.
-- **Arbres, buissons, petits rochers** : vrais modèles texturés (écorce, feuillage, roche), sans facettes.
+- **Sol et relief** : terrain Roblox texturé pour tout le sol naturel, les collines, les montagnes, les falaises, les affleurements et les rochers intégrés au relief ou de plus de 10 studs environ (roche, ardoise), peint selon la pente et l'altitude, avec l'herbe en relief sur les zones herbeuses. Aucun relief en maillage à facettes.
+- **Arbres, buissons, rochers isolés de moins de 10 studs environ** : vrais modèles texturés (écorce, feuillage, roche), sans facettes.
 - **Bâtiments et objets** : matériaux texturés (`Concrete`, `Metal`, `DiamondPlate`, `Slate`, `Asphalt`, `Wood`, `Glass`…) et `MaterialVariant` partagées. Aucune surface visible en `SmoothPlastic` ni en `Plastic` uni.
 - **Objets reconnaissables** (module lunaire, véhicules, machines…) : vrais modèles 3D, par `generate_mesh`, Creator Store nettoyé de tout script, ou Blender, selon la méthode choisie par l'utilisateur au banc d'essai (case 14.19). Les primitives sont réservées aux formes réellement simples (murs, dalles, plateformes) et aux modèles provisoires.
+- **Vaisseaux** : modèles 3D texturés, faits avec la méthode retenue au banc d'essai, sans changer le vol : une seule assembly, mêmes PrimaryPart, siège pilote et attachments (`Config/Flight.names`), masse et collisions équivalentes (cases 14.20 et 15.11).
+- **PNJ** : proportions Roblox R15, tenue cohérente avec le rôle, visages et couleurs variés, peu d'accessoires et de vêtements superposés ; `generate_avatar` ou articles du Creator Store nettoyés de tout script (cases 14.22, 15.12 et 15.13).
 - **Matériaux propres à chaque astre** : pas d'herbe partout (phase 15).
-- Terre (phase 14, construite dans l'ancienne direction, à refaire en semi-réaliste) : kit `Assets/EarthKit`, variantes de matériau `Earth_…` (MaterialService du lieu, hors packages, réservées à la Terre ; aucun matériau de base remplacé). Jusqu'aux cases 14.18 et 14.20, la zone se rebâtit par `tools/earth_terrain.luau`, `earth_buildings.luau`, puis `earth_decor.luau`, dans cet ordre.
+- Terre (phase 14, construite dans l'ancienne direction, à refaire en semi-réaliste) : kit `Assets/EarthKit`, variantes de matériau `Earth_…` (MaterialService du lieu, hors packages, réservées à la Terre ; aucun matériau de base remplacé). Jusqu'aux cases 14.18 et 14.21, la zone se rebâtit par `tools/earth_terrain.luau`, `earth_buildings.luau`, puis `earth_decor.luau`, dans cet ordre.
 - Planètes : sphères aux matériaux et couleurs distincts, anneaux pour Saturne, atmosphère simulée par une sphère légèrement transparente.
 - Espace : skybox étoilée, éclairage sombre, Soleil en Neon (voir section 3).
 

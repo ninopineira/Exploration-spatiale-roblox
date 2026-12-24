@@ -1,6 +1,6 @@
 # Style graphique : semi-réaliste (modèle : la Terre)
 
-> **Le style « low-poly stylisé » est abandonné (2026-12-24)**, au profit du style semi-réaliste décrit ici. La partie « Ancienne recette », plus bas, décrit ce qui est encore en place sur la Terre : ne l'applique à aucune nouvelle zone. La case 14.22 la remplacera par la recette complète.
+> **Le style « low-poly stylisé » est abandonné (2026-12-24)**, au profit du style semi-réaliste décrit ici. La partie « Ancienne recette », plus bas, décrit ce qui est encore en place sur la Terre : ne l'applique à aucune nouvelle zone. La case 14.24 la remplacera par la recette complète.
 
 ## Direction semi-réaliste
 
@@ -8,21 +8,29 @@
 
 | Élément | Règle | Interdit |
 |---|---|---|
-| Sol naturel, collines, montagnes, gros rochers | terrain Roblox texturé (herbe, terre, roche, ardoise, sable, boue, neige…), peint selon la pente et l'altitude | sol en Part unie, relief en maillage à facettes |
+| Sol naturel, collines, montagnes, falaises, affleurements, gros rochers | terrain Roblox texturé (herbe, terre, roche, ardoise, sable, boue, neige…), peint selon la pente et l'altitude | sol en Part unie, relief en maillage à facettes |
 | Zones herbeuses | herbe en relief, comme au bord du lac, y compris au pied des bâtiments | pelouse lisse d'une seule couleur |
 | Sentiers | terre ou gravier, transitions douces avec l'herbe | bord net entre deux couleurs unies |
-| Arbres, buissons, petits rochers | vrais modèles texturés : écorce, feuillage, roche | facettes, aplats de couleur |
+| Arbres, buissons, petits rochers isolés | vrais modèles texturés : écorce, feuillage, roche | facettes, aplats de couleur |
 | Bâtiments | matériaux texturés (Concrete, Metal, DiamondPlate, Slate, Asphalt, Wood, Glass…) et `MaterialVariant` partagées | surface visible en SmoothPlastic ou en Plastic uni |
 | Objets reconnaissables | vrais modèles 3D : `generate_mesh`, Creator Store nettoyé de tout script, ou Blender | assemblage de pavés et de cylindres |
 | Murs, dalles, plateformes | primitives permises, avec un matériau texturé | |
+| Vaisseaux | modèles 3D texturés, comportement en vol inchangé | assemblage de primitives, surface unie en SmoothPlastic |
+| PNJ | proportions Roblox R15, tenue cohérente avec le rôle, visages et couleurs variés | accessoires et vêtements superposés en nombre |
+
+**Règle des rochers** :
+
+- falaise, affleurement, rocher intégré au relief, ou rocher de plus de 10 studs environ : **terrain** (roche, ardoise), pour garder la même texture que le sol ;
+- rocher isolé plus petit : **modèle**, fait avec la méthode retenue au banc d'essai (14.19).
 
 Chaque astre a ses propres matériaux : pas d'herbe partout (phase 15).
 
 **À compléter par la phase 14** :
 
 - méthode par type d'objet : banc d'essai (14.19), choix de l'utilisateur ;
-- cibles téléphone, images/s et mémoire client : 14.21. D'ici là, cibles provisoires de la phase 13 : 55 images/s en émulation, 30 sur un vrai téléphone, 150 Mo de textures ; la mémoire client totale est mesurée en 14.17, pas encore de cible ;
-- matériaux par type de sol, règles de pente et d'altitude, variantes, règles d'optimisation : 14.22.
+- recette des PNJ (tenue par rôle, source des vêtements, nombre d'accessoires, coût d'un PNJ) : 14.22, reprise dans les autres zones par la phase 15 ;
+- cibles téléphone, images/s et mémoire client : 14.23. D'ici là, cibles provisoires de la phase 13 : 55 images/s en émulation, 30 sur un vrai téléphone, 150 Mo de textures ; la mémoire client totale est mesurée en 14.17, pas encore de cible ;
+- matériaux par type de sol, règles de pente et d'altitude, variantes, règles d'optimisation : 14.24.
 
 ---
 
