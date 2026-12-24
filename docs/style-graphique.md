@@ -60,18 +60,24 @@ Contrôles : l'ombre au sol vaut 25 à 40 % de la partie éclairée (Terre : 35 
 | EP_Lamppost · Bench · Crate · Antenna · Sign · Barrier | 2 × 10 × 2 · 6 × 3 × 2,4 · 4 × 4 × 4 · 4 × 12 × 4 · 4 × 7 × 0,8 · 8 × 3,5 × 0,6 |
 | EN_TreeRound · TreePine · TreeBirch | 12 × 18 × 12 · 9 × 20 × 9 · 8 × 16 × 8 |
 | EN_BushRound · BushFlower | 5 × 3 × 5 · 5 × 3 × 4 |
+| EN_RockSmall · RockMedium · RockLarge | 3 × 2 × 3 · 7 × 5 × 6 · 14 × 11 × 12 |
+| ER_MountainA · B · C | 130 de large, 90 de profondeur, 95 · 72 · 108 de haut |
+| ER_HillA · HillB | 70 × 12 × 52 · 44 × 8 × 38 |
 
 **Assembler un bâtiment de 24 × 16** (repère : sol à Y = 0, façade vers -Z) :
 
 1. Murs : axes à x = ±12 et z = ±8, centre à Y = 6. Façade à lacet 0, arrière 180, côté x = -12 à +90, côté x = +12 à -90. Les murs avant et arrière couvrent toute la largeur ; ceux des côtés tiennent entre eux.
-2. Angles aux 4 coins ; corniche à Y = 12,6 (elle peut être omise).
-3. Toit plat 22 × 2 × 14 à Y = 13, ou toit en pente 27 × 8 × 20,4 à Y = 17,2.
+2. Angles aux 4 coins (`Color` laissée blanche) ; corniche à Y = 12,6, facultative.
+3. Toit plat 22 × 2 × 14 à Y = 13, ou toit en pente 27 × 8 × 20,4 à Y = 17,2 au-dessus d'une corniche. **Sans corniche, le toit en pente descend à Y = 16**, sinon un jour de 1,2 stud reste visible.
 4. Porte à Y = 4,5. Bâtiment visitable : pas de porte, dalle dont le dessus est à +0,4, ouverture de 5 × 9 au moins, circulation de 5 studs.
-5. Une enseigne (`SurfaceGui` sur une Part) et un détail de métier : la silhouette doit suffire à reconnaître le lieu.
+5. Auvent : lacet 180, centre à Y = 10,4 et 3,25 studs devant l'axe du mur ; `Color` donne la couleur des bandes (coral ou yellow), l'autre bande reste blanche.
+6. Une enseigne (`SurfaceGui` sur une Part) et un détail de métier : la silhouette doit suffire à reconnaître le lieu.
 
 Règles : une pièce ne s'étire que de 0,8 à 1,3 en largeur. Les faces peu regardées sont des Parts pleines (12 triangles). Deux faces ne sont jamais coplanaires : 0,02 à 0,05 stud d'écart. `CastShadow` est coupé sur ce qui mesure moins de 12 studs.
 
 **Sens** : face travaillée vers -Z pour les murs et la porte ; vers **+Z** pour l'auvent, la coupole, l'entrée de la serre, la porte de hangar, le panneau et la falaise des montagnes. Il faut donc les tourner de 180°.
+
+**Banc** : à lacet 0, le dossier est du côté -Z et l'assise regarde +Z.
 
 **Lampadaire** : `EP_LamppostLight` à +3,9 du centre de `EP_Lamppost`.
 
@@ -79,14 +85,14 @@ Règles : une pièce ne s'étire que de 0,8 à 1,3 en largeur. Les faces peu reg
 
 Par défaut, `SmoothPlastic`. Chaque matériau de plus coûte un appel de dessin.
 
-| Variante (`MaterialService`) | Base | Studs par motif | Emploi |
+| Variante (`MaterialService`) | Base | Studs par motif | Emploi et couleur de la Part |
 |---|---|---|---|
-| Earth_Tarmac | Asphalt | 16 | plateforme |
-| Earth_Concrete | Concrete | 16 | chemins, place, socle |
-| Earth_Metal | Metal | 16 | cuves, fusée, éoliennes |
-| Earth_Lawn | LeafyGrass | 32 | sol et pelouse du terrain |
+| Earth_Tarmac | Asphalt | 16 | plateforme 116,124,138 |
+| Earth_Concrete | Concrete | 16 | chemins 232,214,176 · place 240,226,194 · socle 214,216,218 |
+| Earth_Metal | Metal | 16 | cuves 240,243,248 · fusée et éoliennes 244,246,250 |
+| Earth_Lawn | LeafyGrass | 32 | sol et pelouse du terrain 122,188,80 |
 
-La texture est presque blanche : la couleur vient de la Part. Aucun matériau de base n'est remplacé (`SetBaseMaterialOverride` interdit) : il changerait toutes les zones. Néons : couleurs sombres seulement (152,132,92 au chaud, 104,140,156 au froid) ; un Néon clair brûle.
+La texture est presque blanche : la couleur vient de la Part. Aucun matériau de base n'est remplacé (`SetBaseMaterialOverride` interdit) : il changerait toutes les zones. Néons : couleurs sombres seulement (152,132,92 au chaud, 104,140,156 au froid, 196,168,104 pour les lampadaires) ; un Néon clair brûle.
 
 ## 5. Sol, relief et terrain
 
@@ -143,3 +149,5 @@ Ce qui change :
 - **Sol sans vie (Lune, Mars, Mercure)** : ni végétation ni lac ; rochers et relief seuls. Le relief `ER_` a de l'herbe dans sa texture et ne se teinte pas : il faut en exporter une version de roche nue depuis Blender.
 - **Station (Vénus, géantes gazeuses)** : ni sol ni montagnes ; garde-corps, plateforme en `Metal`, bâtiments compacts, lumière d'espace ou de nuages.
 - **Second lieu** : le kit et la config arrivent par les packages, une fois ceux-ci republiés. Les **variantes de matériau, le terrain et les réglages d'eau ne sont pas dans les packages** : il faut les recréer dans ce lieu.
+
+**Essai du 2026-12-24** : une maison de 24 × 16, son chemin, deux arbres, un buisson, un lampadaire et un banc refaits avec ce seul document ([capture](captures/essai-style-14.15.jpg)), puis supprimés. Les manques trouvés sont ajoutés ci-dessus : hauteur du toit sans corniche, teinte et place de l'auvent, sens du banc, couleurs des sols.
